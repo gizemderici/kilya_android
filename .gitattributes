@@ -1,0 +1,12 @@
+# Depoda satır sonları LF; Windows'ta çalışma kopyası CRLF olabilir.
+* text=auto eol=lf
+
+# gradlew Linux/CI'da çalıştırılıyor, CRLF olursa bozulur
+gradlew text eol=lf
+*.bat text eol=crlf
+
+# İkili dosyalara dokunma
+*.jar -text
+*.webp -text
+*.png -text
+*.keep -text
