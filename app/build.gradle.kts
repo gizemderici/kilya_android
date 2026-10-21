@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,24 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
 }
+
+// --- Geliştirme sunucusu adresi -------------------------------------------
+// Öncelik: -Pkilya.devHost=... > local.properties içindeki kilya.devHost > 10.0.2.2
+//   10.0.2.2   : emülatörden bilgisayarın localhost'u (varsayılan)
+//   localhost  : USB'li telefon + `adb reverse tcp:3000 tcp:3000`
+//   192.168.x.y: aynı Wi-Fi'daki telefon (bilgisayarın yerel IP'si)
+// local.properties git'e girmediği için yerel IP depoya yazılmaz.
+val localProps = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText.orNull?.let { load(it.reader()) }
+}
+fun devSetting(key: String, default: String): String =
+    providers.gradleProperty(key).orNull?.takeIf { it.isNotBlank() }
+        ?: localProps.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: default
+
+val devHost = devSetting("kilya.devHost", "10.0.2.2")
+val devPort = devSetting("kilya.devPort", "3000")
 
 android {
     namespace = "app.kilya"
@@ -24,7 +44,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "BASE_URL", "\"http://$devHost:$devPort/api/v1/\"")
+        }
         release {
+            // Aşama 15.4: üretim sunucusu yayına alınınca gerçek adres yazılacak
+            buildConfigField("String", "BASE_URL", "\"https://api.kilya.invalid/api/v1/\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -37,6 +62,51 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+/**
+ * Debug ağ ayarını üretir: Android 9'dan beri düz HTTP kapalı; geliştirme
+ * sunucusuyla konuşabilmek için yalnızca bu adreslere izin verilir. Yayın
+ * sürümüne girmez, üretimde yalnızca HTTPS kullanılır. IP aralığı yazılamadığı
+ * için dev host'un tam adresi eklenir.
+ */
+abstract class GenerateDevNetworkConfig : DefaultTask() {
+    @get:Input
+    abstract val hosts: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val domains = hosts.get().distinct().joinToString("\n") {
+            "        <domain includeSubdomains=\"false\">$it</domain>"
+        }
+        val file = outputDir.file("xml/network_security_config.xml").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |<?xml version="1.0" encoding="utf-8"?>
+            |<!-- Üretilmiş dosya (app/build.gradle.kts), elle düzenleme. Yalnızca debug. -->
+            |<network-security-config>
+            |    <domain-config cleartextTrafficPermitted="true">
+            |$domains
+            |    </domain-config>
+            |</network-security-config>
+            |""".trimMargin(),
+        )
+    }
+}
+
+val generateDevNetworkConfig = tasks.register<GenerateDevNetworkConfig>("generateDevNetworkConfig") {
+    hosts.set(listOf("10.0.2.2", "localhost", "127.0.0.1", devHost))
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(generateDevNetworkConfig, GenerateDevNetworkConfig::outputDir)
     }
 }
 

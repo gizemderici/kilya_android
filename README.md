@@ -35,9 +35,24 @@ Emülatörde **BLE çalışmaz** (sanal cihazın Bluetooth radyosu yok). Kayıt,
 giriş ve istatistik ekranları emülatörde geliştirilebilir; cihaz testi
 gerçek telefonda USB ile yapılır.
 
-Geliştirme sırasında backend'e bağlanma: emülatörde bilgisayarın
-`localhost`'u `10.0.2.2` olarak görünür. Düz HTTP yalnızca debug
-sürümünde açıktır (`app/src/debug/res/xml/network_security_config.xml`).
+## Backend adresi
+
+Debug sürümü `BuildConfig.BASE_URL = http://<devHost>:3000/api/v1/` kullanır.
+`devHost`'u `local.properties` dosyasına yazarak değiştir (bu dosya git'e girmez):
+
+| Nerede çalışıyor | `local.properties` |
+|---|---|
+| Emülatör (varsayılan) | hiçbir şey yazma → `10.0.2.2` |
+| USB ile bağlı telefon | `kilya.devHost=localhost`, sonra `adb reverse tcp:3000 tcp:3000` |
+| Aynı Wi-Fi'daki telefon | `kilya.devHost=192.168.x.y` (bilgisayarın IPv4'ü, `ipconfig`) |
+
+Port farklıysa `kilya.devPort=3001`. Tek seferlik denemek için
+`.\gradlew installDebug -Pkilya.devHost=192.168.x.y` de olur.
+
+Düz HTTP yalnızca debug sürümünde ve yalnızca bu adreslere açıktır: ağ ayarı
+dosyası derleme sırasında `devHost`'tan üretilir (`app/build.gradle.kts`,
+`generateDevNetworkConfig`). Wi-Fi yönteminde Windows güvenlik duvarında 3000
+portuna izin vermen gerekir. Yayın sürümünde yalnızca HTTPS vardır.
 
 ## Backend sözleşmesi
 
