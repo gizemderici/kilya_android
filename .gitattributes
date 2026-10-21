@@ -9,4 +9,4 @@ gradlew text eol=lf
 *.jar -text
 *.webp -text
 *.png -text
-*.keep -text
+# rules.keep (R8 kuralları) düz metindir, diff'te görünsün diye ikili sayılmaz

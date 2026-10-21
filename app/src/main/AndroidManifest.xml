@@ -36,6 +36,7 @@
          kararıyla çelişir. Veri kaybı riski yok: kayıtlar backend'e
          gönderiliyor, telefon değişince sunucudan geliyor. -->
     <application
+        android:name=".KilyaApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
