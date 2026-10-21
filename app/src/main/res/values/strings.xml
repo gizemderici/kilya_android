@@ -16,6 +16,17 @@
     <string name="error_generic_message">Lütfen biraz sonra tekrar dene.</string>
     <string name="error_network_title">İnternet bağlantısı yok</string>
     <string name="error_network_message">Bağlantını kontrol edip tekrar dene. Duruş verilerin telefonda saklanıyor, bağlantı gelince gönderilecek.</string>
+    <string name="error_validation">Girdiğin bilgileri kontrol et.</string>
+    <string name="error_unauthorized">Oturumun sona erdi. Lütfen tekrar giriş yap.</string>
+    <string name="error_consent_required">Duruş verilerini kaydedebilmemiz için sağlık verisi onayı gerekiyor.</string>
+    <string name="error_not_found">Aradığın kayıt bulunamadı.</string>
+    <string name="error_conflict">Bu kayıt zaten var.</string>
+    <string name="error_rate_limited">Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.</string>
+    <plurals name="error_rate_limited_seconds">
+        <item quantity="one">Çok fazla deneme yapıldı. %d saniye sonra tekrar dene.</item>
+        <item quantity="other">Çok fazla deneme yapıldı. %d saniye sonra tekrar dene.</item>
+    </plurals>
+    <string name="error_server">Sunucuda bir sorun oluştu. Biraz sonra tekrar dene.</string>
     <string name="empty_title">Henüz veri yok</string>
     <string name="empty_message">Cihazını taktığında duruş verilerin burada görünecek.</string>
 

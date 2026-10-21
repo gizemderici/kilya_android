@@ -1,6 +1,7 @@
 package app.kilya
 
 import android.app.Application
+import app.kilya.core.logging.Logging
 import dagger.hilt.android.HiltAndroidApp
 
 /**
@@ -8,4 +9,9 @@ import dagger.hilt.android.HiltAndroidApp
  * manifest'te `android:name=".KilyaApp"` ile bağlanır.
  */
 @HiltAndroidApp
-class KilyaApp : Application()
+class KilyaApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Logging.init(debug = BuildConfig.DEBUG)
+    }
+}
