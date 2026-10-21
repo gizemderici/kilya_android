@@ -23,8 +23,8 @@ import app.kilya.R
 import app.kilya.ui.theme.KilyaTheme
 
 /**
- * Ortak bileşenlerin vitrini. İş 1.4'te gezinme gelene kadar uygulama bu
- * ekranla açılır; ardından silinir, önizlemeler bileşen dosyalarına taşınır.
+ * Ortak bileşenlerin vitrini; yalnızca Android Studio önizlemesi için.
+ * Bileşenleri tasarımla yan yana karşılaştırmak için buradaki @Preview'ları aç.
  */
 @Composable
 fun ComponentGallery(modifier: Modifier = Modifier) {

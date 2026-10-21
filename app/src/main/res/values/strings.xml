@@ -35,4 +35,31 @@
     <string name="auth_password_hint">Parolanı gir</string>
     <string name="auth_password_helper">En az 8 karakter olmalı</string>
     <string name="auth_sign_in_google">Google ile giriş yap</string>
+    <string name="auth_forgot_password">Parolamı unuttum</string>
+
+    <!-- Alt menü -->
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_stats">İstatistik</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Ekran başlıkları -->
+    <string name="title_register">Kayıt ol</string>
+    <string name="title_login">Oturum aç</string>
+    <string name="title_forgot">Parolamı unuttum</string>
+    <string name="title_reset">Yeni parola belirle</string>
+    <string name="title_goals">Hedefin ne?</string>
+    <string name="title_consent">Verilerin ve onayın</string>
+    <string name="title_device_connect">Cihazını bağla</string>
+    <string name="title_permissions">Bluetooth izni gerekli</string>
+    <string name="title_calibration">Kalibrasyon</string>
+    <string name="title_home">Ana sayfa</string>
+    <string name="title_stats">İstatistikler</string>
+    <string name="title_profile">Profil</string>
+
+    <!-- Geçici yer tutucu ekranlar (Aşama 3–10'da gerçekleriyle değişecek) -->
+    <string name="placeholder_message">Bu ekran henüz hazır değil. Akışı denemek için aşağıdaki adımları kullan.</string>
+    <string name="placeholder_reset_code">Kodu girdim</string>
+    <string name="placeholder_allow">İzin ver</string>
+    <string name="placeholder_finish_setup">Kurulumu bitir</string>
+    <string name="action_sign_out">Çıkış yap</string>
 </resources>
