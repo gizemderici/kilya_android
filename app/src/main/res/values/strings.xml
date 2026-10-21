@@ -1,3 +1,38 @@
 <resources>
     <string name="app_name">Kilya</string>
+
+    <!-- Ortak -->
+    <string name="action_continue">Devam et</string>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="action_close">Kapat</string>
+    <string name="divider_or">veya</string>
+    <string name="loading">Yükleniyor</string>
+    <string name="cd_show_password">Parolayı göster</string>
+    <string name="cd_hide_password">Parolayı gizle</string>
+    <string name="field_required">Zorunlu alan</string>
+
+    <!-- Durum kartları -->
+    <string name="error_generic_title">Bir şeyler ters gitti</string>
+    <string name="error_generic_message">Lütfen biraz sonra tekrar dene.</string>
+    <string name="error_network_title">İnternet bağlantısı yok</string>
+    <string name="error_network_message">Bağlantını kontrol edip tekrar dene. Duruş verilerin telefonda saklanıyor, bağlantı gelince gönderilecek.</string>
+    <string name="empty_title">Henüz veri yok</string>
+    <string name="empty_message">Cihazını taktığında duruş verilerin burada görünecek.</string>
+
+    <!-- 01 Karşılama -->
+    <string name="welcome_title">KILYA\'ya hoş geldin</string>
+    <string name="welcome_subtitle">KILYA duruşunu iyileştirmene yardım eder.</string>
+    <string name="welcome_sign_up">Kayıt ol</string>
+    <string name="welcome_continue_anonymous">Hesapsız devam et</string>
+    <string name="welcome_have_account">Zaten hesabın var mı?</string>
+    <string name="welcome_log_in">Giriş yap</string>
+    <string name="brand_tagline" translatable="false">THE HUMAN KEEL</string>
+
+    <!-- 02–03 Kayıt / giriş formu -->
+    <string name="auth_email_label">E-posta</string>
+    <string name="auth_email_hint">E-posta adresini gir</string>
+    <string name="auth_password_label">Parola</string>
+    <string name="auth_password_hint">Parolanı gir</string>
+    <string name="auth_password_helper">En az 8 karakter olmalı</string>
+    <string name="auth_sign_in_google">Google ile giriş yap</string>
 </resources>
