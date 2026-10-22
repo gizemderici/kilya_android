@@ -1,8 +1,5 @@
 package app.kilya.data.remote.auth
 
-import javax.inject.Inject
-import javax.inject.Singleton
-
 /** Sunucunun verdiği token çifti. */
 data class TokenPair(val accessToken: String, val refreshToken: String)
 
@@ -21,24 +18,4 @@ interface TokenStore {
     suspend fun save(pair: TokenPair)
 
     suspend fun clear()
-}
-
-/**
- * Geçici: yalnızca bellekte tutar, uygulama kapanınca oturum düşer. İş 2.3'te
- * refresh token'ı şifreli depoda saklayan uygulamayla değişecek.
- */
-@Singleton
-class InMemoryTokenStore @Inject constructor() : TokenStore {
-    @Volatile private var pair: TokenPair? = null
-
-    override val accessToken: String? get() = pair?.accessToken
-    override val refreshToken: String? get() = pair?.refreshToken
-
-    override suspend fun save(pair: TokenPair) {
-        this.pair = pair
-    }
-
-    override suspend fun clear() {
-        pair = null
-    }
 }

@@ -154,6 +154,7 @@ dependencies {
     implementation(libs.googleid)
 
     implementation(libs.timber)
+    implementation(libs.tink.android)
     implementation(project(":api"))
 
     testImplementation(libs.junit)

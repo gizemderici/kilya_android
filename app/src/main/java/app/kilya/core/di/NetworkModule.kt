@@ -10,10 +10,8 @@ import app.kilya.api.endpoint.PostureApi
 import app.kilya.api.endpoint.RecommendationsApi
 import app.kilya.api.endpoint.StatsApi
 import app.kilya.data.remote.HttpClients
-import app.kilya.data.remote.auth.InMemoryTokenStore
 import app.kilya.data.remote.auth.SessionEvents
 import app.kilya.data.remote.auth.TokenStore
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -62,12 +60,4 @@ object NetworkModule {
     @Provides fun eventsApi(retrofit: Retrofit): EventsApi = retrofit.create(EventsApi::class.java)
     @Provides fun recommendationsApi(retrofit: Retrofit): RecommendationsApi =
         retrofit.create(RecommendationsApi::class.java)
-}
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class TokenModule {
-    // Geçici: İş 2.3'te şifreli depoyla değişecek
-    @Binds
-    abstract fun tokenStore(impl: InMemoryTokenStore): TokenStore
 }

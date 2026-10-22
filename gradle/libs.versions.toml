@@ -25,6 +25,7 @@ mockk = "1.14.11"
 turbine = "1.2.1"
 timber = "5.0.1"
 openapiGenerator = "7.26.0"
+tink = "1.24.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -76,6 +77,9 @@ androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", vers
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
+
+# Şifreleme (refresh token, İş 2.3)
+tink-android = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink" }
 
 # Loglama
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
