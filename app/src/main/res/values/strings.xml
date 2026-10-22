@@ -82,6 +82,19 @@
     <string name="ble_location_off_body">Android 10 ve 11\'de konum servisi kapalıyken Bluetooth cihazları bulunamaz. Konumu açman yeterli; KILYA konumunu kullanmaz.</string>
     <string name="ble_open_location_settings">Konum ayarlarını aç</string>
 
+    <!-- Cihaz (BLE) hataları (İş 5.5) -->
+    <string name="ble_error_not_connected">Cihaz bağlı değil.</string>
+    <string name="ble_error_timeout">Cihaz yanıt vermedi. Açık ve yakında olduğundan emin ol.</string>
+    <string name="ble_error_unsupported">Bu cihaz bu işlemi desteklemiyor.</string>
+    <string name="ble_error_io">Cihazla iletişim kurulamadı. Tekrar dene.</string>
+    <string name="ble_status_unknown_command">Cihaz bu komutu tanımıyor. Uygulamayı ya da cihaz yazılımını güncellemen gerekebilir.</string>
+    <string name="ble_status_bad_parameter">Cihaz bu ayarı kabul etmedi.</string>
+    <string name="ble_status_busy">Cihaz meşgul, kalibrasyon sürüyor. Biraz bekle.</string>
+    <string name="ble_status_moving">Hareket algılandı. Dik dur, kıpırdamadan tekrar dene.</string>
+    <string name="ble_status_storage_error">Cihaz ayarı kaydedemedi. Tekrar dene.</string>
+    <string name="ble_status_sensor_error">Cihazın sensöründe bir sorun var. Cihazı kapatıp aç.</string>
+    <string name="ble_status_unknown">Cihaz beklenmeyen bir hata bildirdi.</string>
+
     <!-- Geçici yer tutucu ekranlar (Aşama 3–10'da gerçekleriyle değişecek) -->
     <string name="placeholder_message">Bu ekran henüz hazır değil. Akışı denemek için aşağıdaki adımları kullan.</string>
     <string name="placeholder_reset_code">Kodu girdim</string>
