@@ -33,6 +33,10 @@ kotlin {
  *    eklenir: `getTodayStats`, `getTodayRecommendations`.
  * 2. Varsayılanı tam sayı olan `number` sorgu parametreleri (ör. `weeks=8`)
  *    `integer` yapılır; üretici `Double` varsayılanı için derlenmeyen kod yazıyor.
+ * 3. İçeriği tanımsız `object` alanlar `Any` olarak üretilir ve kotlinx
+ *    bunları çözemez (çalışma anında hata). Bilinenler burada tiplenir
+ *    (`regionLoads`: bölge → 0–1 yük, null olabilir); bilinmeyen yeni bir
+ *    tanesi gelirse derleme durur, fark edilmeden geçmez.
  */
 abstract class PrepareSpec : DefaultTask() {
     @get:InputFile
@@ -63,6 +67,27 @@ abstract class PrepareSpec : DefaultTask() {
             .mapNotNull { it["schema"] as? MutableMap<String, Any?> }
             .filter { it["type"] == "number" && (it["default"] as? Number)?.let { d -> d.toDouble() % 1.0 == 0.0 } == true }
             .forEach { it["type"] = "integer" }
+
+        val schemas = (spec["components"] as Map<String, Any?>)["schemas"] as Map<String, Map<String, Any?>>
+        val untyped = mutableListOf<String>()
+        schemas.forEach { (schemaName, schema) ->
+            (schema["properties"] as? Map<String, MutableMap<String, Any?>>)?.forEach { (prop, def) ->
+                val typed = listOf("properties", "additionalProperties", "allOf", "oneOf", "anyOf", "\$ref").any { it in def }
+                if (def["type"] == "object" && !typed) {
+                    when (prop) {
+                        "regionLoads" -> {
+                            def["additionalProperties"] = mapOf("type" to "number")
+                            def["nullable"] = true
+                        }
+                        else -> untyped += "$schemaName.$prop"
+                    }
+                }
+            }
+        }
+        check(untyped.isEmpty()) {
+            "openapi.json'da içeriği tanımsız object alan(lar): $untyped. Kotlin'de Any olur ve " +
+                "çözülemez; backend DTO'suna tip ekle ya da api/build.gradle.kts PrepareSpec'te tiple."
+        }
 
         target.get().asFile.apply {
             parentFile.mkdirs()

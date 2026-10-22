@@ -1,12 +1,13 @@
 package app.kilya.api
 
 import app.kilya.api.endpoint.AuthApi
+import app.kilya.api.endpoint.MeApi
 import app.kilya.api.endpoint.PostureApi
 import app.kilya.api.endpoint.StatsApi
-import app.kilya.api.infrastructure.Serializer
 import app.kilya.api.model.PostureBatchDto
 import app.kilya.api.model.PostureMinuteDto
 import app.kilya.api.model.RegisterDto
+import app.kilya.api.model.UpdateProfileDto
 import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -18,6 +19,7 @@ import mockwebserver3.MockWebServer
 import okhttp3.MediaType.Companion.toMediaType
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -41,7 +43,7 @@ class ApiContractTest {
         retrofit = Retrofit.Builder()
             // Uygulamadaki BuildConfig.BASE_URL gibi: sunucu kökü
             .baseUrl(server.url("/"))
-            .addConverterFactory(Serializer.kotlinxSerializationJson.asConverterFactory("application/json".toMediaType()))
+            .addConverterFactory(ApiJson.asConverterFactory("application/json".toMediaType()))
             .build()
     }
 
@@ -156,5 +158,47 @@ class ApiContractTest {
         retrofit.create(StatsApi::class.java).getWeekly()
 
         assertEquals("8", server.takeRequest().url.queryParameter("weeks"))
+    }
+
+    @Test
+    fun partialProfileUpdateSendsOnlyGivenFields() = runTest {
+        // Backend null gelen alanı siliyor; gönderilmeyen alan dokunulmadan kalmalı
+        server.enqueue(
+            MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body(
+                    """{"id":"u-1","email":"a@b.c","isAnonymous":false,"displayName":"Ayşe","birthYear":1998,
+                       "heightCm":168,"weightKg":62,"timezone":"Europe/Istanbul","hasPassword":true,
+                       "hasGoogle":false,"createdAt":"2026-10-01T08:00:00.000Z"}""",
+                )
+                .build(),
+        )
+
+        retrofit.create(MeApi::class.java).updateProfile(UpdateProfileDto(displayName = "Ayşe"))
+
+        val body = server.takeRequest().body!!.utf8()
+        assertEquals("""{"displayName":"Ayşe"}""", body)
+        assertFalse(body.contains("null"))
+    }
+
+    @Test
+    fun postureMinutesParseRegionLoadsNullOrMap() = runTest {
+        server.enqueue(
+            MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body(
+                    """{"minutes":[
+                       {"deviceId":"d-1","minuteStart":"2026-10-22T09:15:00.000Z","goodSeconds":42,"badSeconds":18,
+                        "avgPitch":12.3,"avgRoll":-3.5,"score":70,"vibrationCount":0,"regionLoads":null},
+                       {"deviceId":"d-1","minuteStart":"2026-10-22T09:16:00.000Z","goodSeconds":60,"badSeconds":0,
+                        "avgPitch":4.1,"avgRoll":0.2,"score":100,"vibrationCount":0,"regionLoads":{"es_lumb_R":0.62}}]}""",
+                )
+                .build(),
+        )
+
+        val minutes = retrofit.create(PostureApi::class.java)
+            .findMinutes("2026-10-22T09:00:00.000Z", "2026-10-22T10:00:00.000Z")
+            .body()!!.minutes
+
+        assertNull(minutes[0].regionLoads)
+        assertEquals(0.62, minutes[1].regionLoads!!["es_lumb_R"]!!, 0.0)
     }
 }

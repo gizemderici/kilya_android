@@ -1,7 +1,7 @@
 package app.kilya.data.remote
 
 import app.kilya.api.endpoint.AuthApi
-import app.kilya.api.infrastructure.Serializer
+import app.kilya.api.ApiJson
 import app.kilya.data.remote.auth.ApiTokenRefresher
 import app.kilya.data.remote.auth.AuthInterceptor
 import app.kilya.data.remote.auth.SessionExpiredListener
@@ -71,7 +71,7 @@ object HttpClients {
         Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(client)
-            .addConverterFactory(Serializer.kotlinxSerializationJson.asConverterFactory("application/json".toMediaType()))
+            .addConverterFactory(ApiJson.asConverterFactory("application/json".toMediaType()))
             .build()
 
     /** Backend oturumu açan cihazı bu başlıktan kaydediyor; tüm isteklere eklenir. */
