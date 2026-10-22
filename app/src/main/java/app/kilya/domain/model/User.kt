@@ -1,0 +1,56 @@
+package app.kilya.domain.model
+
+/** Giriş/kayıt sonrası sunucunun döndürdüğü kısa kullanıcı bilgisi. */
+data class AuthUser(
+    val id: String,
+    val email: String?,
+    val isAnonymous: Boolean,
+)
+
+data class User(
+    val id: String,
+    val email: String?,
+    val isAnonymous: Boolean,
+    val displayName: String?,
+    val birthYear: Int?,
+    val heightCm: Int?,
+    val weightKg: Int?,
+    /** IANA saat dilimi, ör. `Europe/Istanbul`; günlük istatistikler buna göre. */
+    val timezone: String,
+    val hasPassword: Boolean,
+    val hasGoogle: Boolean,
+)
+
+/**
+ * Kısmi profil güncellemesi: `null` alan **değişmez**. Bir alanı silmek bu
+ * istemciyle mümkün değil (Ek C #21).
+ */
+data class ProfileUpdate(
+    val displayName: String? = null,
+    val birthYear: Int? = null,
+    val heightCm: Int? = null,
+    val weightKg: Int? = null,
+    val timezone: String? = null,
+)
+
+enum class GoalType { POSTURE, BACK_PAIN, KYPHOSIS }
+
+data class Goal(
+    val type: GoalType,
+    /** Yalnızca [GoalType.POSTURE] için; günlük iyi duruş hedefi (dk). */
+    val dailyTargetMinutes: Int? = null,
+)
+
+enum class ConsentType { HEALTH_DATA, RESEARCH_SHARING }
+
+/**
+ * Onay metninin sürümü. Metin değişince yükseltilir; kullanıcıdan yeniden
+ * onay istenir (İş 4.2). Etik kurul gönüllü olur formuyla tutarlı olmalı.
+ */
+const val CONSENT_VERSION = "2026-09"
+
+data class Consent(
+    val type: ConsentType,
+    val version: String,
+    val isActive: Boolean,
+)
