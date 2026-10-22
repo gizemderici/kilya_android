@@ -37,7 +37,8 @@ gerçek telefonda USB ile yapılır.
 
 ## Backend adresi
 
-Debug sürümü `BuildConfig.BASE_URL = http://<devHost>:3000/api/v1/` kullanır.
+Debug sürümü `BuildConfig.BASE_URL = http://<devHost>:3000/` kullanır (API yolları
+`/api/v1/...` olarak üretilen istemcide).
 `devHost`'u `local.properties` dosyasına yazarak değiştir (bu dosya git'e girmez):
 
 | Nerede çalışıyor | `local.properties` |
@@ -56,7 +57,22 @@ portuna izin vermen gerekir. Yayın sürümünde yalnızca HTTPS vardır.
 
 ## Backend sözleşmesi
 
-API kuralları ayrı depoda, `kilya-backend/docs/MOBIL-SOZLESME.md` içinde:
-token yenileme, tarih biçimleri, toplu gönderim kuralları, cihazdan gelen
-alanların BLE karşılıkları ve Google ile giriş ayrıntıları. Kotlin istemcisi
-backend'in `openapi.json` dosyasından üretilir, elle değiştirilmez.
+API kuralları backend deposunda, `kilya-backend/docs/MOBIL-SOZLESME.md` içinde.
+
+Kotlin istemcisi `:api` modülünde, backend'in `openapi.json` dosyasından derleme
+sırasında üretilir (`api/build/generated/openapi`) ve **elle değiştirilmez**.
+Sınıflar: `AuthApi`, `MeApi`, `DevicesApi`, `PostureApi`, `StatsApi`, `EventsApi`,
+`RecommendationsApi`; modeller `app.kilya.api.model` paketinde.
+
+Backend API'si değişince:
+
+```powershell
+cd ..\..\Backend\kilya-backend; npm run openapi:check   # güncel değilse: npm run openapi
+cd ..\..\Android\kilya_android; .\scripts\sync-openapi.ps1
+.\gradlew :api:test assembleDebug
+```
+
+Üretimden önce spec'in bir kopyası düzeltilir (`api/build.gradle.kts`,
+`prepareOpenApiSpec`): metot adları sadeleşir (`AuthController_register_v1` →
+`register`), spec'teki `number` alanları `Double` olur. `/health` uç noktası
+üretilmez (`api/.openapi-generator-ignore`).

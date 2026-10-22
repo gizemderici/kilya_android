@@ -1,0 +1,3084 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_check_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The Health Check is successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "degraded"
+                      ],
+                      "example": "ok"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {},
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "shutting_down"
+                      ],
+                      "example": "error"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Uygulamanın ve veritabanının ayakta olup olmadığını döner.\nHer şey yolundaysa 200, veritabanına ulaşılamıyorsa 503.",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "E-posta ve parolayla yeni hesap açar; token çifti döner.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E-posta veya parola hatalı"
+          }
+        },
+        "summary": "E-posta ve parolayla giriş yapar; token çifti döner.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/google": {
+      "post": {
+        "operationId": "AuthController_google_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Google kimliği doğrulanamadı"
+          },
+          "503": {
+            "description": "GOOGLE_WEB_CLIENT_ID sunucuda tanımlı değil"
+          }
+        },
+        "summary": "Google ile giriş. Android, Credential Manager'dan aldığı ID token'ı\ngönderir; hesap yoksa oluşturulur, aynı e-postalı hesap varsa bağlanır.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/anonymous": {
+      "post": {
+        "operationId": "AuthController_anonymous_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hesapsız devam et: anonim kullanıcı açar, token çifti döner.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/upgrade": {
+      "post": {
+        "operationId": "AuthController_upgrade_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpgradeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hesap zaten kalıcı ya da eksik alan"
+          },
+          "409": {
+            "description": "E-posta ya da Google hesabı başka bir kullanıcıda"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Anonim hesabı kalıcı yapar (e-posta + parola ya da Google idToken).\nAynı kullanıcı kaydı güncellenir; önceki veriler korunur.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token geçersiz, süresi dolmuş ya da iptal edilmiş"
+          }
+        },
+        "summary": "Refresh token ile yeni access + refresh çifti alır. Eski refresh token\niptal edilir; iptal edilmiş bir token yeniden kullanılırsa kullanıcının\ntüm oturumları kapatılır.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Çıkış: bu cihazın refresh token'ını iptal eder.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Parola sıfırlama kodu ister. E-posta kayıtlı olsun olmasın 204 döner;\nkayıtlıysa 6 haneli kod e-postayla gönderilir (15 dakika geçerli).",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "Kod geçersiz ya da süresi dolmuş"
+          }
+        },
+        "summary": "E-postayla gelen kodla parolayı değiştirir. Kod tek kullanımlık;\nbaşarılı olunca kullanıcının tüm oturumları kapatılır.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "MeController_getProfile_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Profil bilgisi.",
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_updateProfile_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Profili günceller; yalnızca gönderilen alanlar değişir.",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "MeController_deleteAccount_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hesabı ve tüm verilerini kalıcı olarak siler (geri alınamaz).\nElindeki access token da bundan sonra 401 alır.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "operationId": "MeController_exportData_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserExportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kullanıcının tüm verilerini JSON olarak indirir (KVKK veri taşınabilirliği).",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/change-password": {
+      "post": {
+        "operationId": "MeController_changePassword_v1",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hesapta parola yok (Google ile açılmış)"
+          },
+          "401": {
+            "description": "Mevcut parola hatalı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Parolayı değiştirir. Tüm oturumlar kapatılır; yanıttaki yeni token çifti\nkullanılmalıdır.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/goals": {
+      "get": {
+        "operationId": "MeController_getGoals_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "MeController_putGoals_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutGoalsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hedef listesinin tamamını değiştirir; gönderilmeyenler silinir.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/consents": {
+      "get": {
+        "operationId": "MeController_getConsents_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "MeController_grantConsent_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Onay verir. Aynı tür+sürüm zaten aktifse mevcut kaydı döner.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/consents/{type}": {
+      "delete": {
+        "operationId": "MeController_revokeConsent_v1",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "HEALTH_DATA",
+                "RESEARCH_SHARING"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "Aktif onay yok"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Onayı geri alır; aktif onay yoksa 404.",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/devices": {
+      "post": {
+        "operationId": "DevicesController_pair_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Cihaz başka bir hesaba bağlı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cihaz eşleştirir; zaten bu hesaba bağlıysa bilgilerini günceller.",
+        "tags": [
+          "devices"
+        ]
+      },
+      "get": {
+        "operationId": "DevicesController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kullanıcının eşleştirilmiş cihazları.",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{id}": {
+      "get": {
+        "operationId": "DevicesController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tek cihaz.",
+        "tags": [
+          "devices"
+        ]
+      },
+      "patch": {
+        "operationId": "DevicesController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cihaz adı ve firmware sürümünü günceller.",
+        "tags": [
+          "devices"
+        ]
+      },
+      "delete": {
+        "operationId": "DevicesController_unpair_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Eşleştirmeyi kaldırır. Cihazın duruş geçmişi silinmez; aynı cihaz tekrar\neşleştirilirse kayıtlar geri gelir.",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{id}/settings": {
+      "get": {
+        "operationId": "DevicesController_getSettings_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "devices"
+        ]
+      },
+      "put": {
+        "operationId": "DevicesController_putSettings_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutDeviceSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceSettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Aralık dışı değer"
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ayarların tamamını değiştirir. Telefon yanıttaki `updatedAt` değerine\nbakarak ayarları ESP32'ye yeniden gönderip göndermeyeceğine karar verir.",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{id}/calibrations": {
+      "post": {
+        "operationId": "DevicesController_createCalibration_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCalibrationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibrationResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "devices"
+        ]
+      },
+      "get": {
+        "operationId": "DevicesController_getCalibrations_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibrationsResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kalibrasyon geçmişi (son 20, en yeni önce).",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{id}/calibrations/active": {
+      "get": {
+        "operationId": "DevicesController_getActiveCalibration_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibrationResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cihaz ya da kalibrasyon bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cihazın o an kullandığı kalibrasyon; hiç yapılmamışsa 404.",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/posture/batch": {
+      "post": {
+        "operationId": "PostureController_saveBatch_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostureBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostureBatchResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz dakika verisi"
+          },
+          "403": {
+            "description": "HEALTH_DATA onayı yok"
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Telefonun biriktirdiği dakikalık özetleri toplu gönderir.\nAynı paket iki kez gelirse ikinci seferde hiçbir satır yazılmaz.",
+        "tags": [
+          "posture"
+        ]
+      }
+    },
+    "/api/v1/posture/minutes": {
+      "get": {
+        "operationId": "PostureController_findMinutes_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Aralığın başlangıcı (dahil), ISO 8601.",
+            "schema": {
+              "example": "2026-09-16T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Aralığın sonu (hariç), ISO 8601. from ile arası en fazla 24 saat.",
+            "schema": {
+              "example": "2026-09-17T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceId",
+            "required": false,
+            "in": "query",
+            "description": "Yalnızca bu cihazın verisi; verilmezse tüm cihazlar.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostureMinutesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz ya da 24 saatten uzun aralık"
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Belirli bir aralıktaki dakika detayları (grafik için). Aralık en fazla\n24 saat olabilir; daha uzun dönemler için istatistik uç noktaları kullanılır.",
+        "tags": [
+          "posture"
+        ]
+      }
+    },
+    "/api/v1/stats/today": {
+      "get": {
+        "operationId": "StatsController_getToday_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayStatsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ana ekran: bugünün skoru, süresi, titreşim sayısı, hedef ve kas yükü.",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
+    "/api/v1/stats/daily": {
+      "get": {
+        "operationId": "StatsController_getDaily_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Başlangıç günü (dahil), kullanıcının saat dilimine göre.",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2026-09-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Bitiş günü (dahil). from ile arası en fazla 366 gün.",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2026-09-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyStatsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz ya da 366 günden uzun aralık"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gün gün istatistik (en fazla 366 gün). Veri olmayan günler de listede\nyer alır; grafikte boşluk doğru görünsün.",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
+    "/api/v1/stats/weekly": {
+      "get": {
+        "operationId": "StatsController_getWeekly_v1",
+        "parameters": [
+          {
+            "name": "weeks",
+            "required": true,
+            "in": "query",
+            "description": "Kaç haftalık geçmiş (bu hafta dahil).",
+            "schema": {
+              "minimum": 1,
+              "maximum": 52,
+              "default": 8,
+              "example": 8,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyStatsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "weeks 1-52 arasında olmalı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hafta hafta özet (pazartesi başlangıçlı), varsayılan son 8 hafta.",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
+    "/api/v1/events/falls": {
+      "post": {
+        "operationId": "EventsController_createFall_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFallEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Olay zaten kayıtlı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FallEventResponseDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FallEventResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz olay verisi"
+          },
+          "403": {
+            "description": "HEALTH_DATA onayı yok"
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Düşme olayını kaydeder. Aynı `clientEventId` ikinci kez gelirse yeni kayıt\naçılmaz: mevcut olay 200 ile döner (ilk kayıtta 201).",
+        "tags": [
+          "events"
+        ]
+      },
+      "get": {
+        "operationId": "EventsController_findFalls_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Başlangıç (dahil), ISO 8601. Verilmezse son 30 gün.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Bitiş (hariç), ISO 8601.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FallEventsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Geçersiz aralık"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Olayları listeler; aralık verilmezse son 30 gün.",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/events/falls/{id}": {
+      "patch": {
+        "operationId": "EventsController_updateFall_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFallEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FallEventResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Olay bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Kullanıcı olayı onaylar ya da \"yanlış alarm\" der.",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/recommendations/today": {
+      "get": {
+        "operationId": "RecommendationsController_getToday_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayRecommendationsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bugünkü kas yüküne göre en fazla 3 öneri. Eşiği aşan bölge yoksa ya da\nbugün hiç veri gelmediyse liste boş döner.",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Kilya API",
+    "description": "KILYA duruş takip uygulamasının backend API’si",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "gizem@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "En az 8 karakter.",
+            "example": "Gizli-Parola-123",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "AuthUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "5f7d4c2e-1b3a-4d8e-9f0a-2c3b4d5e6f70"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Anonim kullanıcıda null.",
+            "example": "gizem@example.com"
+          },
+          "isAnonymous": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "isAnonymous"
+        ]
+      },
+      "AuthResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "15 dakika geçerli JWT; \"Authorization: Bearer ...\" başlığında gönderilir."
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "30 gün geçerli, tek kullanımlık; /auth/refresh ile yenisi alınır."
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "user"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "gizem@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "example": "Gizli-Parola-123",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "GoogleLoginDto": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string",
+            "description": "Android Credential Manager'dan alınan Google ID token (JWT).",
+            "minLength": 20
+          }
+        },
+        "required": [
+          "idToken"
+        ]
+      },
+      "UpgradeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "gizem@example.com",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "example": "Gizli-Parola-123",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "idToken": {
+            "type": "string",
+            "description": "Google ID token; e-posta/parola yerine.",
+            "minLength": 20
+          }
+        }
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Kayıt/giriş yanıtındaki refresh token. Tek kullanımlık.",
+            "minLength": 20
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "LogoutDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Cihazdaki refresh token; iptal edilir.",
+            "minLength": 20
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "gizem@example.com",
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "gizem@example.com",
+            "format": "email"
+          },
+          "code": {
+            "type": "string",
+            "description": "E-postayla gelen 6 haneli kod.",
+            "example": "482913",
+            "pattern": "^\\d{6}$"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "Yeni-Parola-456",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "newPassword"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Anonim kullanıcıda null."
+          },
+          "isAnonymous": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 1998
+          },
+          "heightCm": {
+            "type": "number",
+            "nullable": true,
+            "example": 170
+          },
+          "weightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": 65
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA saat dilimi.",
+            "example": "Europe/Istanbul"
+          },
+          "hasPassword": {
+            "type": "boolean",
+            "description": "E-posta/parola ile giriş yapılabiliyor mu (Google-only hesapta false)."
+          },
+          "hasGoogle": {
+            "type": "boolean",
+            "description": "Hesaba Google bağlı mı."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "isAnonymous",
+          "displayName",
+          "birthYear",
+          "heightCm",
+          "weightKg",
+          "timezone",
+          "hasPassword",
+          "hasGoogle",
+          "createdAt"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Gizem",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "birthYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 1998,
+            "minimum": 1900,
+            "maximum": 2026
+          },
+          "heightCm": {
+            "type": "number",
+            "nullable": true,
+            "example": 170,
+            "minimum": 50,
+            "maximum": 250
+          },
+          "weightKg": {
+            "type": "number",
+            "nullable": true,
+            "example": 65,
+            "minimum": 20,
+            "maximum": 300
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA saat dilimi; günlük istatistikler buna göre hesaplanır.",
+            "example": "Europe/Istanbul"
+          }
+        }
+      },
+      "GoalResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "POSTURE",
+              "BACK_PAIN",
+              "KYPHOSIS"
+            ]
+          },
+          "dailyTargetMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "dailyTargetMinutes",
+          "createdAt"
+        ]
+      },
+      "ConsentResponseDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "HEALTH_DATA",
+              "RESEARCH_SHARING"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "grantedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Geri alındıysa tarih, aksi hâlde null."
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "version",
+          "grantedAt",
+          "revokedAt",
+          "isActive"
+        ]
+      },
+      "ExportedSessionDto": {
+        "type": "object",
+        "properties": {
+          "userAgent": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "userAgent",
+          "createdAt",
+          "expiresAt",
+          "revokedAt"
+        ]
+      },
+      "UserExportDto": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "description": "Biçim sürümü; alanlar değişince artırılır.",
+            "example": "kilya-export/1"
+          },
+          "exportedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalResponseDto"
+            }
+          },
+          "consents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentResponseDto"
+            }
+          },
+          "sessions": {
+            "description": "Oturumlar; token değerleri ya da hash'leri dahil değildir.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedSessionDto"
+            }
+          }
+        },
+        "required": [
+          "format",
+          "exportedAt",
+          "profile",
+          "goals",
+          "consents",
+          "sessions"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "example": "Gizli-Parola-123",
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "Yeni-Parola-456",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "GoalsResponseDto": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalResponseDto"
+            }
+          }
+        },
+        "required": [
+          "goals"
+        ]
+      },
+      "GoalDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "POSTURE: duruşumu düzeltmek · BACK_PAIN: sırt ağrısını azaltmak · KYPHOSIS: kifozu önlemek",
+            "enum": [
+              "POSTURE",
+              "BACK_PAIN",
+              "KYPHOSIS"
+            ]
+          },
+          "dailyTargetMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Günlük hedef (dakika); boş bırakılabilir.",
+            "example": 240,
+            "minimum": 5,
+            "maximum": 1440
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PutGoalsDto": {
+        "type": "object",
+        "properties": {
+          "goals": {
+            "uniqueItems": true,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalDto"
+            }
+          }
+        },
+        "required": [
+          "goals"
+        ]
+      },
+      "ConsentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "consents": {
+            "description": "Tüm onay geçmişi, en yeni önce.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "consents"
+        ]
+      },
+      "GrantConsentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "HEALTH_DATA: sağlık verisinin işlenmesi (KVKK) · RESEARCH_SHARING: anonim verinin araştırmada kullanılması",
+            "enum": [
+              "HEALTH_DATA",
+              "RESEARCH_SHARING"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "description": "Kullanıcının onayladığı metnin sürümü (uygulamada gösterilen metinle eşleşir).",
+            "example": "2026-09",
+            "maxLength": 32,
+            "pattern": "^[A-Za-z0-9._-]+$"
+          }
+        },
+        "required": [
+          "type",
+          "version"
+        ]
+      },
+      "PairDeviceDto": {
+        "type": "object",
+        "properties": {
+          "hardwareId": {
+            "type": "string",
+            "description": "Cihazın değişmez kimliği: BLE MAC adresi ya da seri numara.",
+            "example": "AA:BB:CC:DD:EE:FF",
+            "minLength": 4,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9:_-]+$"
+          },
+          "name": {
+            "type": "string",
+            "example": "Kilya",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "firmwareVersion": {
+            "type": "string",
+            "example": "1.2.0",
+            "maxLength": 32
+          },
+          "protocolVersion": {
+            "type": "number",
+            "description": "Cihazın GET_INFO ile bildirdiği BLE protokol sürümü. Uyumsuz firmware'i\ntespit etmek için saklanır.",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 255
+          }
+        },
+        "required": [
+          "hardwareId"
+        ]
+      },
+      "DeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "hardwareId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "firmwareVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "protocolVersion": {
+            "type": "number",
+            "nullable": true,
+            "description": "Cihazın bildirdiği BLE protokol sürümü."
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Cihazdan en son ne zaman veri geldi."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "hardwareId",
+          "name",
+          "firmwareVersion",
+          "protocolVersion",
+          "lastSeenAt",
+          "createdAt"
+        ]
+      },
+      "DevicesResponseDto": {
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceResponseDto"
+            }
+          }
+        },
+        "required": [
+          "devices"
+        ]
+      },
+      "UpdateDeviceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Sırt cihazı",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "firmwareVersion": {
+            "type": "string",
+            "nullable": true,
+            "example": "1.3.0",
+            "maxLength": 32
+          },
+          "protocolVersion": {
+            "type": "number",
+            "nullable": true,
+            "example": 1,
+            "minimum": 1,
+            "maximum": 255
+          }
+        }
+      },
+      "DeviceSettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "streamPeriodMs": {
+            "type": "number"
+          },
+          "streamMode": {
+            "enum": [
+              "ORIENT",
+              "RAW"
+            ],
+            "type": "string"
+          },
+          "angleThresholdDeg": {
+            "type": "number"
+          },
+          "holdSeconds": {
+            "type": "number"
+          },
+          "vibrationMode": {
+            "enum": [
+              "OFF",
+              "SOFT",
+              "STRONG",
+              "PATTERN"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Ayarların son değişme zamanı. Telefon bu değeri saklayıp, değiştiyse\nayarları cihaza yeniden gönderir."
+          }
+        },
+        "required": [
+          "streamPeriodMs",
+          "streamMode",
+          "angleThresholdDeg",
+          "holdSeconds",
+          "vibrationMode",
+          "updatedAt"
+        ]
+      },
+      "PutDeviceSettingsDto": {
+        "type": "object",
+        "properties": {
+          "streamPeriodMs": {
+            "type": "number",
+            "description": "Cihazın kaç milisaniyede bir örnek göndereceği.",
+            "example": 400,
+            "minimum": 20,
+            "maximum": 5000
+          },
+          "streamMode": {
+            "type": "string",
+            "description": "ORIENT: pitch/roll + ivme · RAW: ham ivme ve jiroskop",
+            "enum": [
+              "ORIENT",
+              "RAW"
+            ]
+          },
+          "angleThresholdDeg": {
+            "type": "number",
+            "description": "Referans duruştan bu kadar sapınca kötü duruş sayılır (derece).",
+            "example": 20,
+            "minimum": 5,
+            "maximum": 45
+          },
+          "holdSeconds": {
+            "type": "number",
+            "description": "Kötü duruş bu süreden uzun sürerse cihaz titreşir (saniye).",
+            "example": 5,
+            "minimum": 1,
+            "maximum": 60
+          },
+          "vibrationMode": {
+            "type": "string",
+            "description": "OFF: titreşim yok · SOFT: hafif · STRONG: güçlü · PATTERN: desenli",
+            "enum": [
+              "OFF",
+              "SOFT",
+              "STRONG",
+              "PATTERN"
+            ]
+          }
+        },
+        "required": [
+          "streamPeriodMs",
+          "streamMode",
+          "angleThresholdDeg",
+          "holdSeconds",
+          "vibrationMode"
+        ]
+      },
+      "CreateCalibrationDto": {
+        "type": "object",
+        "properties": {
+          "mountTiltDeg": {
+            "type": "number",
+            "description": "Cihazın gövdeye göre montaj eğimi (derece). Cihaz `tilt` olarak bildirir.",
+            "example": 3.5,
+            "minimum": -180,
+            "maximum": 180
+          },
+          "gyroBiasX": {
+            "type": "number",
+            "description": "Jiroskop sıfır sapması, x ekseni (dps).",
+            "example": -0.42,
+            "minimum": -50,
+            "maximum": 50
+          },
+          "gyroBiasY": {
+            "type": "number",
+            "description": "Jiroskop sıfır sapması, y ekseni (dps).",
+            "example": 0.18,
+            "minimum": -50,
+            "maximum": 50
+          },
+          "gyroBiasZ": {
+            "type": "number",
+            "description": "Jiroskop sıfır sapması, z ekseni (dps).",
+            "example": 0.05,
+            "minimum": -50,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "mountTiltDeg",
+          "gyroBiasX",
+          "gyroBiasY",
+          "gyroBiasZ"
+        ]
+      },
+      "CalibrationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "mountTiltDeg": {
+            "type": "number"
+          },
+          "gyroBiasX": {
+            "type": "number"
+          },
+          "gyroBiasY": {
+            "type": "number"
+          },
+          "gyroBiasZ": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Cihazın o an kullandığı kalibrasyon mu."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "deviceId",
+          "mountTiltDeg",
+          "gyroBiasX",
+          "gyroBiasY",
+          "gyroBiasZ",
+          "isActive",
+          "createdAt"
+        ]
+      },
+      "CalibrationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "calibrations": {
+            "description": "Son 20 kalibrasyon, en yeni önce.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalibrationResponseDto"
+            }
+          }
+        },
+        "required": [
+          "calibrations"
+        ]
+      },
+      "PostureMinuteDto": {
+        "type": "object",
+        "properties": {
+          "minuteStart": {
+            "type": "string",
+            "description": "Dakikanın başlangıcı (UTC, saniye ve milisaniye 00).",
+            "example": "2026-09-16T09:15:00.000Z"
+          },
+          "goodSeconds": {
+            "type": "number",
+            "description": "Bu dakikada iyi duruşta geçen saniye.",
+            "example": 48,
+            "minimum": 0,
+            "maximum": 60
+          },
+          "badSeconds": {
+            "type": "number",
+            "description": "Bu dakikada kötü duruşta geçen saniye. goodSeconds ile toplamı 60'ı aşamaz.",
+            "example": 12,
+            "minimum": 0,
+            "maximum": 60
+          },
+          "avgPitch": {
+            "type": "number",
+            "description": "Ortalama öne-arkaya eğim (derece).",
+            "example": 14.2,
+            "minimum": -90,
+            "maximum": 90
+          },
+          "avgRoll": {
+            "type": "number",
+            "description": "Ortalama yana eğim (derece).\n\nCihaz roll'u `atan2(ay, az)` ile hesaplıyor; doğal aralığı -180…180.\nKişi yan yattığında ya da cihaz ters takıldığında 90'ı aşar.",
+            "example": -2.1,
+            "minimum": -180,
+            "maximum": 180
+          },
+          "score": {
+            "type": "number",
+            "description": "Duruş skoru, telefonda hesaplanır.",
+            "example": 78,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "vibrationCount": {
+            "type": "number",
+            "description": "Bu dakikada cihazın kaç kez titreştiği.",
+            "example": 1,
+            "minimum": 0,
+            "maximum": 60
+          },
+          "regionLoads": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Kas yükü haritası: bölge kimliği → 0-1 arası yük.\nKimlikler PC istemcisindeki etiketlerle aynı (ör. `es_lumb_R`, `trap_L`).",
+            "example": {
+              "es_lumb_R": 0.62,
+              "trap_L": 0.3
+            }
+          }
+        },
+        "required": [
+          "minuteStart",
+          "goodSeconds",
+          "badSeconds",
+          "avgPitch",
+          "avgRoll",
+          "score"
+        ]
+      },
+      "PostureBatchDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "description": "Verinin geldiği cihaz.",
+            "example": "8c1f0f1e-0e5d-4a26-9a33-0b0b0a2b8f11",
+            "format": "uuid"
+          },
+          "minutes": {
+            "description": "Dakikalık özetler; en fazla 500 tane.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostureMinuteDto"
+            }
+          }
+        },
+        "required": [
+          "deviceId",
+          "minutes"
+        ]
+      },
+      "PostureBatchResultDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "number",
+            "description": "Pakette gelen dakika sayısı.",
+            "example": 60
+          },
+          "inserted": {
+            "type": "number",
+            "description": "Veritabanına yazılan yeni dakika sayısı.",
+            "example": 58
+          },
+          "duplicates": {
+            "type": "number",
+            "description": "Zaten kayıtlı olduğu için atlanan dakika sayısı.",
+            "example": 2
+          }
+        },
+        "required": [
+          "received",
+          "inserted",
+          "duplicates"
+        ]
+      },
+      "PostureMinuteResponseDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "minuteStart": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "goodSeconds": {
+            "type": "number"
+          },
+          "badSeconds": {
+            "type": "number"
+          },
+          "avgPitch": {
+            "type": "number"
+          },
+          "avgRoll": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number"
+          },
+          "vibrationCount": {
+            "type": "number"
+          },
+          "regionLoads": {
+            "type": "object",
+            "description": "Kas yükü haritası; gönderilmemişse null."
+          }
+        },
+        "required": [
+          "deviceId",
+          "minuteStart",
+          "goodSeconds",
+          "badSeconds",
+          "avgPitch",
+          "avgRoll",
+          "score",
+          "vibrationCount",
+          "regionLoads"
+        ]
+      },
+      "PostureMinutesResponseDto": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "description": "Aralıktaki dakikalar, eskiden yeniye.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostureMinuteResponseDto"
+            }
+          }
+        },
+        "required": [
+          "minutes"
+        ]
+      },
+      "GoalProgressDto": {
+        "type": "object",
+        "properties": {
+          "targetMinutes": {
+            "type": "number",
+            "description": "Kullanıcının günlük hedefi (dakika).",
+            "example": 240
+          },
+          "goodMinutes": {
+            "type": "number",
+            "description": "Bugün iyi duruşta geçen dakika.",
+            "example": 253
+          }
+        },
+        "required": [
+          "targetMinutes",
+          "goodMinutes"
+        ]
+      },
+      "TodayStatsDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Kullanıcının saat dilimine göre bugünün tarihi.",
+            "example": "2026-09-16"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "description": "Günün ortalama duruş skoru (0-100); veri yoksa null.",
+            "example": 72
+          },
+          "wearMinutes": {
+            "type": "number",
+            "description": "Cihazın takılı olduğu toplam dakika.",
+            "example": 312
+          },
+          "goodRatio": {
+            "type": "number",
+            "nullable": true,
+            "description": "İyi duruş oranı (0-1); veri yoksa null.",
+            "example": 0.81
+          },
+          "vibrationCount": {
+            "type": "number",
+            "description": "Bugün kaç kez titreşim verildi.",
+            "example": 14
+          },
+          "goalProgress": {
+            "nullable": true,
+            "description": "Hedef belirlenmemişse null.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalProgressDto"
+              }
+            ]
+          },
+          "regionLoads": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Bugünkü dakikaların kas yükü ortalaması; veri yoksa alanlar null."
+          }
+        },
+        "required": [
+          "date",
+          "score",
+          "wearMinutes",
+          "goodRatio",
+          "vibrationCount",
+          "goalProgress",
+          "regionLoads"
+        ]
+      },
+      "DailyStatDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-09-16"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "description": "Veri olmayan günlerde null.",
+            "example": 72
+          },
+          "wearMinutes": {
+            "type": "number",
+            "example": 312
+          },
+          "goodRatio": {
+            "type": "number",
+            "nullable": true,
+            "example": 0.81
+          },
+          "vibrationCount": {
+            "type": "number",
+            "example": 14
+          }
+        },
+        "required": [
+          "date",
+          "score",
+          "wearMinutes",
+          "goodRatio",
+          "vibrationCount"
+        ]
+      },
+      "DailyStatsResponseDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "description": "Aralıktaki her gün; veri olmayan günler de null değerlerle yer alır.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyStatDto"
+            }
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "WeeklyStatDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "description": "Haftanın pazartesi günü.",
+            "example": "2026-09-14"
+          },
+          "avgScore": {
+            "type": "number",
+            "nullable": true,
+            "description": "Haftanın ortalama skoru; veri yoksa null.",
+            "example": 74
+          },
+          "wearMinutes": {
+            "type": "number",
+            "description": "Hafta boyunca toplam takılı süre (dakika).",
+            "example": 1860
+          },
+          "vibrationCount": {
+            "type": "number",
+            "example": 62
+          },
+          "daysWithData": {
+            "type": "number",
+            "description": "Veri olan gün sayısı.",
+            "example": 5
+          }
+        },
+        "required": [
+          "weekStart",
+          "avgScore",
+          "wearMinutes",
+          "vibrationCount",
+          "daysWithData"
+        ]
+      },
+      "WeeklyStatsResponseDto": {
+        "type": "object",
+        "properties": {
+          "weeks": {
+            "description": "İstenen haftalar, eskiden yeniye; veri olmayan haftalar da yer alır.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeeklyStatDto"
+            }
+          }
+        },
+        "required": [
+          "weeks"
+        ]
+      },
+      "CreateFallEventDto": {
+        "type": "object",
+        "properties": {
+          "clientEventId": {
+            "type": "string",
+            "description": "Telefonun ürettiği olay kimliği; aynı kimlik iki kez kaydedilmez.",
+            "example": "3f2a9c10-1b44-4e2f-8a77-3c5f0b9d1e22",
+            "minLength": 8,
+            "maxLength": 64
+          },
+          "deviceId": {
+            "type": "string",
+            "description": "Olayın algılandığı cihaz.",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "Olayın gerçekleştiği an (UTC). Duruş verisiyle aynı kurallar: gelecekte\nolamaz (5 dakika saat toleransı), 30 günden eski olamaz.",
+            "example": "2026-09-16T09:15:37.420Z"
+          },
+          "confidence": {
+            "type": "number",
+            "description": "Algılama güveni (0-1).",
+            "example": 0.87,
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "clientEventId",
+          "deviceId",
+          "occurredAt",
+          "confidence"
+        ]
+      },
+      "FallEventResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "clientEventId": {
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "status": {
+            "description": "confirmed · dismissed · pending (kullanıcı henüz yanıtlamadı)",
+            "enum": [
+              "confirmed",
+              "dismissed",
+              "pending"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clientEventId",
+          "deviceId",
+          "occurredAt",
+          "confidence",
+          "status",
+          "createdAt"
+        ]
+      },
+      "FallEventsResponseDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "description": "Olaylar, en yeni önce.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FallEventResponseDto"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "UpdateFallEventDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "confirmed: kullanıcı düştüğünü onayladı · dismissed: yanlış alarm.\nFikir değişebilir; yeni durum eskisinin yerini alır.",
+            "enum": [
+              "confirmed",
+              "dismissed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RecommendationDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Katalog kodu; istemci ikonu buna göre seçebilir.",
+            "example": "NECK_STRETCH_1"
+          },
+          "region": {
+            "type": "string",
+            "description": "neck · upperBack · lowerBack · shoulders",
+            "example": "neck"
+          },
+          "regionLoad": {
+            "type": "number",
+            "description": "Önerinin tetiklendiği bölgenin bugünkü yükü (0-1).",
+            "example": 0.72
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "region",
+          "regionLoad",
+          "title",
+          "body"
+        ]
+      },
+      "TodayRecommendationsDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Kullanıcının saat dilimine göre bugünün tarihi.",
+            "example": "2026-09-16"
+          },
+          "recommendations": {
+            "description": "En fazla 3 öneri; bugün veri yoksa ya da yük düşükse boş dizi.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "recommendations"
+        ]
+      }
+    }
+  }
+}

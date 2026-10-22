@@ -1,0 +1,19 @@
+# Üreticinin hazır istemci kurulumu kullanılmıyor; Retrofit/OkHttp uygulamada
+# kurulur (İş 2.2: token ekleme, yenileme, zaman aşımları, loglama).
+**/infrastructure/ApiClient.kt
+**/auth/**
+README.md
+docs/**
+build.gradle
+settings.gradle
+gradle/**
+gradlew
+gradlew.bat
+
+# /health yanıtı (NestJS Terminus) iç içe additionalProperties içeriyor; üretici
+# bundan derlenmeyen Kotlin çıkarıyor. Uygulama sağlık uç noktasını kullanmıyor,
+# bağlantı sorunları gerçek isteklerden anlaşılıyor.
+**/endpoint/HealthApi.kt
+**/model/Check200Response.kt
+**/model/Check200ResponseInfoValue.kt
+**/model/Check503Response.kt

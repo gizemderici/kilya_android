@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Kilya"
 include(":app")
+include(":api")

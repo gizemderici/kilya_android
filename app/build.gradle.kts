@@ -44,12 +44,13 @@ android {
     }
 
     buildTypes {
+        // Sunucu kökü: üretilen API yolları zaten /api/v1/ ile başlıyor (:api modülü)
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://$devHost:$devPort/api/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"http://$devHost:$devPort/\"")
         }
         release {
             // Aşama 15.4: üretim sunucusu yayına alınınca gerçek adres yazılacak
-            buildConfigField("String", "BASE_URL", "\"https://api.kilya.invalid/api/v1/\"")
+            buildConfigField("String", "BASE_URL", "\"https://api.kilya.invalid/\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -153,6 +154,7 @@ dependencies {
     implementation(libs.googleid)
 
     implementation(libs.timber)
+    implementation(project(":api"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
