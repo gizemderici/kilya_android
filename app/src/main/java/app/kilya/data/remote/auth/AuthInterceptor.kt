@@ -25,18 +25,18 @@ class AuthInterceptor(private val tokenStore: TokenStore) : Interceptor {
 
     companion object {
         const val AUTHORIZATION = "Authorization"
-
-        /** Backend'de `@Public()` olan kimlik uç noktaları. */
-        private val PUBLIC_AUTH_PATHS = setOf(
-            "register", "login", "google", "anonymous", "refresh", "forgot-password", "reset-password",
-        )
-
-        internal fun Request.isPublicAuthEndpoint(): Boolean {
-            val segments = url.pathSegments
-            val authIndex = segments.indexOf("auth")
-            return authIndex >= 0 && segments.getOrNull(authIndex + 1) in PUBLIC_AUTH_PATHS
-        }
     }
+}
+
+/** Backend'de `@Public()` olan kimlik uç noktaları; oturum istemez. */
+private val PUBLIC_AUTH_PATHS = setOf(
+    "register", "login", "google", "anonymous", "refresh", "forgot-password", "reset-password",
+)
+
+internal fun Request.isPublicAuthEndpoint(): Boolean {
+    val segments = url.pathSegments
+    val authIndex = segments.indexOf("auth")
+    return authIndex >= 0 && segments.getOrNull(authIndex + 1) in PUBLIC_AUTH_PATHS
 }
 
 internal fun Request.withBearer(accessToken: String): Request =

@@ -46,8 +46,11 @@ class TokenAuthenticator(
 
     override fun authenticate(route: Route?, response: Response): Request? {
         val failedRequest = response.request
-        // Başlıksız istek (herkese açık uç nokta, ör. yanlış parolayla giriş): yenilenecek bir şey yok
-        val sentAuthorization = failedRequest.header(AuthInterceptor.AUTHORIZATION) ?: return null
+        // Herkese açık uç noktanın 401'i (ör. yanlış parolayla giriş) oturumla ilgili değil
+        if (failedRequest.isPublicAuthEndpoint()) return null
+        // Başlık olmayabilir: uygulama yeniden açılınca access token yoktur (yalnızca
+        // diskteki refresh token); bu istek de yenilemeyi tetiklemeli
+        val sentAuthorization = failedRequest.header(AuthInterceptor.AUTHORIZATION)
         if (response.priorResponseCount() >= 1) {
             Timber.w("Yenilemeden sonra yine 401; vazgeçiliyor")
             return null

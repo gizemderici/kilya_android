@@ -96,6 +96,22 @@ class TokenRefreshTest {
     }
 
     @Test
+    fun afterAppRestartFirstRequestRefreshesWithStoredToken() = runBlocking {
+        // Yeniden açılışta access token yok, yalnızca diskteki refresh token var
+        val backend = FakeBackend(validAccess = "a2", validRefresh = "r1")
+        server.dispatcher = backend
+        tokenStore.save(TokenPair("a1", "r1"))
+        tokenStore.simulateRestart()
+
+        val response = meApi.getProfile()
+
+        assertEquals(200, response.code())
+        assertEquals(1, backend.refreshCalls.get())
+        assertEquals("r-yeni-1", tokenStore.refreshToken)
+        assertEquals(0, sessionExpiredCount.get())
+    }
+
+    @Test
     fun refreshRequestHasNoAuthorizationHeader() = runBlocking {
         val backend = FakeBackend(validAccess = "a2", validRefresh = "r1")
         server.dispatcher = backend
