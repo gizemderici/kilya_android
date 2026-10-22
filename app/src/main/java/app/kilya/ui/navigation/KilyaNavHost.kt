@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import app.kilya.R
+import app.kilya.ui.device.PermissionsScreen
 
 /**
  * Tüm ekranların bağlandığı yer. Ekranlar şimdilik [PlaceholderScreen];
@@ -101,12 +102,14 @@ fun KilyaNavHost(
             )
         }
         composable<Route.Permissions> {
-            PlaceholderScreen(
-                title = R.string.title_permissions,
+            PermissionsScreen(
+                // Hazır olunca izin ekranı yığından çıkar: geri tuşu ona dönmesin
+                onReady = {
+                    navController.navigate(Route.Calibration) {
+                        popUpTo<Route.Permissions> { inclusive = true }
+                    }
+                },
                 onClose = back,
-                actions = listOf(
-                    PlaceholderAction(R.string.placeholder_allow) { navController.navigate(Route.Calibration) },
-                ),
             )
         }
         composable<Route.Calibration> {

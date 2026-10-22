@@ -2,6 +2,7 @@ package app.kilya.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,11 +49,13 @@ fun KilyaWordmark(modifier: Modifier = Modifier, fontSize: TextUnit = 26.sp) {
 /**
  * Ekranların üst satırı: solda logo yazısı, sağda isteğe bağlı kapatma düğmesi.
  * Ekran başlığı bu çubuğun altında, ekranın kendisinde durur ([KilyaScreenTitle]).
+ * Bazı tasarımlarda (07 Bluetooth izni) logo yazısı yok: [showWordmark] = false.
  */
 @Composable
 fun KilyaTopBar(
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
+    showWordmark: Boolean = true,
 ) {
     Row(
         modifier = modifier
@@ -60,7 +63,7 @@ fun KilyaTopBar(
             .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KilyaWordmark(Modifier.weight(1f))
+        if (showWordmark) KilyaWordmark(Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
         if (onClose != null) {
             IconButton(
                 onClick = onClose,

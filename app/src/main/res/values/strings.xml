@@ -67,10 +67,24 @@
     <string name="title_stats">İstatistikler</string>
     <string name="title_profile">Profil</string>
 
+    <!-- 07 Bluetooth izni (İş 5.1) -->
+    <string name="ble_permission_body">KILYA, cihazınla güvenli bir şekilde bağlantı kurmak için Bluetooth erişimine ihtiyaç duyar. Konumunu kullanmayız.</string>
+    <string name="ble_permission_body_location">Android 10 ve 11\'de Bluetooth cihazlarını bulmak için konum izni gerekir. KILYA konumunu kaydetmez ya da göndermez; izin yalnızca cihazını bulmak için.</string>
+    <string name="ble_permission_allow">İzin ver</string>
+    <string name="ble_permission_deny">İzin verme</string>
+    <string name="ble_permission_denied_title">İzin kapalı</string>
+    <string name="ble_permission_denied_body">Bluetooth iznini daha önce reddettin. Cihazını bağlayabilmek için Ayarlar\'dan KILYA\'ya izin vermen gerekiyor.</string>
+    <string name="ble_open_settings">Ayarlar\'a git</string>
+    <string name="ble_off_title">Bluetooth kapalı</string>
+    <string name="ble_off_body">Cihazına bağlanabilmek için telefonunun Bluetooth\'unu aç.</string>
+    <string name="ble_turn_on">Bluetooth\'u aç</string>
+    <string name="ble_location_off_title">Konum servisi kapalı</string>
+    <string name="ble_location_off_body">Android 10 ve 11\'de konum servisi kapalıyken Bluetooth cihazları bulunamaz. Konumu açman yeterli; KILYA konumunu kullanmaz.</string>
+    <string name="ble_open_location_settings">Konum ayarlarını aç</string>
+
     <!-- Geçici yer tutucu ekranlar (Aşama 3–10'da gerçekleriyle değişecek) -->
     <string name="placeholder_message">Bu ekran henüz hazır değil. Akışı denemek için aşağıdaki adımları kullan.</string>
     <string name="placeholder_reset_code">Kodu girdim</string>
-    <string name="placeholder_allow">İzin ver</string>
     <string name="placeholder_finish_setup">Kurulumu bitir</string>
     <string name="action_sign_out">Çıkış yap</string>
 </resources>
