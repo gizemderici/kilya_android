@@ -2,6 +2,20 @@
 <!-- Debug sürümüne özel eklemeler; yayın sürümüne karışmaz. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application android:networkSecurityConfig="@xml/network_security_config" />
+    <!-- Android 17 (API 37) yerel ağ koruması: uygulama bu izin olmadan yerel ağdaki
+         sunuculara (10.0.2.2, 192.168.x.y) bağlanamaz, istek zaman aşımına uğrar.
+         Yalnızca geliştirme sunucusu için; üretim sunucusu internette, release'e
+         girmez. Çalışma anında verilmesi gerekir:
+           adb shell pm grant app.kilya android.permission.ACCESS_LOCAL_NETWORK -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <application android:networkSecurityConfig="@xml/network_security_config">
+
+        <!-- Gerçek backend'e duman testi (İş 2.8); yalnızca adb ile açılır -->
+        <activity
+            android:name=".debug.DebugSmokeActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Kilya" />
+    </application>
 
 </manifest>

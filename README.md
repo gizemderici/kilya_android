@@ -47,6 +47,15 @@ Debug sürümü `BuildConfig.BASE_URL = http://<devHost>:3000/` kullanır (API y
 | USB ile bağlı telefon | `kilya.devHost=localhost`, sonra `adb reverse tcp:3000 tcp:3000` |
 | Aynı Wi-Fi'daki telefon | `kilya.devHost=192.168.x.y` (bilgisayarın IPv4'ü, `ipconfig`) |
 
+**Android 17 yerel ağ izni:** Hedef SDK 37 olduğu için uygulama, izin verilmeden
+yerel ağdaki sunuculara (`10.0.2.2`, `192.168.x.y`) bağlanamaz; istek 15 sn sonra
+zaman aşımına uğrar ve `Network` hatası görünür. İzin yalnızca debug manifest'inde
+tanımlı (üretim sunucusu internette). Her kurulumdan / `pm clear`'dan sonra ver:
+
+```powershell
+adb shell pm grant app.kilya android.permission.ACCESS_LOCAL_NETWORK
+```
+
 Port farklıysa `kilya.devPort=3001`. Tek seferlik denemek için
 `.\gradlew installDebug -Pkilya.devHost=192.168.x.y` de olur.
 
@@ -76,3 +85,16 @@ cd ..\..\Android\kilya_android; .\scripts\sync-openapi.ps1
 `prepareOpenApiSpec`): metot adları sadeleşir (`AuthController_register_v1` →
 `register`), spec'teki `number` alanları `Double` olur. `/health` uç noktası
 üretilmez (`api/.openapi-generator-ignore`).
+
+## Duman testi (gerçek backend)
+
+Debug sürümünde arayüzsüz bir test ekranı var (`app/src/debug/.../DebugSmokeActivity`).
+Backend çalışırken ve yerel ağ izni verilmişken:
+
+```powershell
+adb shell am start -n app.kilya/.debug.DebugSmokeActivity --es action register
+adb shell am start -n app.kilya/.debug.DebugSmokeActivity --es action me
+adb shell am start -n app.kilya/.debug.DebugSmokeActivity --es action poll --ei count 6 --ei every 5
+adb shell am start -n app.kilya/.debug.DebugSmokeActivity --es action logout
+adb logcat -s SMOKE
+```
