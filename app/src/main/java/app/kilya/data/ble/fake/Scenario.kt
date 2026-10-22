@@ -1,0 +1,88 @@
+package app.kilya.data.ble.fake
+
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** Sahte cihazın o anki ölçümü (montaj eğimi düşülmüş, kalibre edilmiş değerler). */
+data class FakeReading(val pitch: Double, val roll: Double, val moving: Boolean = false)
+
+/**
+ * Sahte cihazın ne ölçtüğü. [index] akış başından beri kaçıncı örnek,
+ * [elapsedMs] akış başından beri geçen süre.
+ */
+fun interface Scenario {
+    fun reading(index: Int, elapsedMs: Long): FakeReading
+
+    companion object {
+        /** Dik oturuş: pitch ~5°, küçük titreşimle. */
+        fun good(seed: Int = 1): Scenario = noisy(seed) { _ -> FakeReading(pitch = 5.0, roll = 1.0) }
+
+        /** Öne eğik (kötü) duruş: pitch ~28°. */
+        fun bad(seed: Int = 2): Scenario = noisy(seed) { _ -> FakeReading(pitch = 28.0, roll = -4.0) }
+
+        /** Yürüme/hareket: açılar hızla değişir, `moving` bayrağı açık. */
+        fun moving(): Scenario = Scenario { _, elapsedMs ->
+            val t = elapsedMs / 1000.0
+            FakeReading(pitch = 10 + 8 * sin(t * 6), roll = 6 * sin(t * 4), moving = true)
+        }
+
+        /**
+         * Gerçekçi döngü: 30 sn iyi → 15 sn kötü → 5 sn hareket, tekrar.
+         * Uyarı (İş 11.1) ve dakika özeti (İş 7.3) bununla denenebilir.
+         */
+        fun mixed(): Scenario {
+            val good = good()
+            val bad = bad()
+            val moving = moving()
+            return Scenario { index, elapsedMs ->
+                when ((elapsedMs / 1000) % 50) {
+                    in 0 until 30 -> good.reading(index, elapsedMs)
+                    in 30 until 45 -> bad.reading(index, elapsedMs)
+                    else -> moving.reading(index, elapsedMs)
+                }
+            }
+        }
+
+        private fun noisy(seed: Int, base: (Long) -> FakeReading): Scenario {
+            val random = Random(seed)
+            return Scenario { _, elapsedMs ->
+                val r = base(elapsedMs)
+                r.copy(pitch = r.pitch + random.nextDouble(-1.5, 1.5), roll = r.roll + random.nextDouble(-1.0, 1.0))
+            }
+        }
+    }
+}
+
+/**
+ * PC istemcisinin kaydettiği CSV'yi örnek örnek tekrar oynatır, sona gelince
+ * baştan başlar. Kullanılan sütunlar: `pitch_dev_deg`, `roll_dev_deg`, `moving`
+ * (yoksa `false`). Diğer sütunlar yok sayılır.
+ */
+class CsvScenario private constructor(private val rows: List<FakeReading>) : Scenario {
+
+    val size: Int get() = rows.size
+
+    override fun reading(index: Int, elapsedMs: Long): FakeReading = rows[Math.floorMod(index, rows.size)]
+
+    companion object {
+        fun parse(text: String): CsvScenario {
+            val lines = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+            require(lines.size >= 2) { "CSV en az başlık ve bir satır içermeli" }
+            val header = lines.first().split(',').map { it.trim() }
+            val pitchCol = header.indexOf("pitch_dev_deg")
+            val rollCol = header.indexOf("roll_dev_deg")
+            val movingCol = header.indexOf("moving")
+            require(pitchCol >= 0 && rollCol >= 0) { "CSV'de pitch_dev_deg ve roll_dev_deg sütunları olmalı" }
+
+            val rows = lines.drop(1).mapNotNull { line ->
+                val cells = line.split(',').map { it.trim() }
+                val pitch = cells.getOrNull(pitchCol)?.toDoubleOrNull() ?: return@mapNotNull null
+                val roll = cells.getOrNull(rollCol)?.toDoubleOrNull() ?: return@mapNotNull null
+                val moving = cells.getOrNull(movingCol)?.let { it == "1" || it.equals("true", ignoreCase = true) } ?: false
+                FakeReading(pitch, roll, moving)
+            }
+            require(rows.isNotEmpty()) { "CSV'de okunabilir satır yok" }
+            return CsvScenario(rows)
+        }
+    }
+}
