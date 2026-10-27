@@ -1,0 +1,53 @@
+package app.kilya.data.posture
+
+import app.kilya.data.ble.BleSample
+import app.kilya.data.ble.protocol.OrientPacket
+import app.kilya.data.ble.protocol.RawPacket
+import app.kilya.domain.model.AppClock
+import app.kilya.domain.model.PostureMinute
+import app.kilya.domain.posture.ClassifiedSample
+import app.kilya.domain.posture.MinuteAggregator
+import app.kilya.domain.posture.PostureEngine
+import app.kilya.domain.posture.PostureInput
+
+/**
+ * BLE örneğini motor girdisine çevirir. Sıra numarası olan kartta cihazın
+ * zamanı (`tMs`), dummy kartta telefonun monotonik alış anı kullanılır (Ek C #18).
+ * Ham (RAW) pakette açı yok; sayılmaz.
+ */
+fun BleSample.toPostureInput(): PostureInput {
+    val timeMs = if (hasSequence) packet.tMs else receivedAtNanos / 1_000_000
+    return when (val p = packet) {
+        is OrientPacket -> PostureInput(timeMs, p.pitch, p.roll, p.calibrated, p.moving)
+        is RawPacket -> PostureInput(timeMs, null, null, p.calibrated, p.moving)
+    }
+}
+
+/**
+ * Örnek akışını dakikalık özetlere çevirir: BLE örneği → [PostureEngine] →
+ * [MinuteAggregator] → [onMinute] (Aşama 8'de Room'a yazar). Sahibi ön plan
+ * servisi olacak (İş 7.1); bağlantı kopunca ve servis durunca [stop] çağrılır.
+ */
+class PostureTracker(
+    private val engine: PostureEngine,
+    private val clock: AppClock,
+    private val onMinute: suspend (PostureMinute) -> Unit,
+    private val aggregator: MinuteAggregator = MinuteAggregator(),
+) {
+    /** Son örneğin hükmü; arayüz anlık duruşu ve "önce kalibre et" uyarısını buradan gösterir. */
+    var last: ClassifiedSample? = null
+        private set
+
+    suspend fun onSample(sample: BleSample) {
+        val classified = engine.classify(sample.toPostureInput())
+        last = classified
+        aggregator.add(classified, clock.now())?.let { onMinute(it) }
+    }
+
+    /** Bağlantı koptu ya da izleme durdu: kısmi dakika gerçek saniyeleriyle yazılır. */
+    suspend fun stop() {
+        engine.reset()
+        last = null
+        aggregator.flush()?.let { onMinute(it) }
+    }
+}
