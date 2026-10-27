@@ -7,10 +7,12 @@ import kotlinx.serialization.Serializable
 sealed interface Route {
     // Kimlik (Aşama 3)
     @Serializable data object Welcome : Route
-    @Serializable data object Register : Route
-    @Serializable data object Login : Route
-    @Serializable data object Forgot : Route
-    @Serializable data object Reset : Route
+    /** [upgrade]: anonim hesabı kalıcı yap (İş 3.7); aynı form, farklı istek. */
+    @Serializable data class Register(val upgrade: Boolean = false) : Route
+    /** [passwordChanged]: parola sıfırlandıktan sonra bilgi notu gösterilir. */
+    @Serializable data class Login(val passwordChanged: Boolean = false) : Route
+    @Serializable data class Forgot(val email: String = "") : Route
+    @Serializable data class Reset(val email: String = "") : Route
 
     // Onboarding (Aşama 4–6)
     @Serializable data object Goals : Route

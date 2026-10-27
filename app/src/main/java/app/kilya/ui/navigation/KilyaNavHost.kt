@@ -6,7 +6,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import app.kilya.R
+import app.kilya.ui.auth.AuthNavigation
+import app.kilya.ui.auth.ForgotPasswordScreen
+import app.kilya.ui.auth.LoginScreen
+import app.kilya.ui.auth.RegisterScreen
+import app.kilya.ui.auth.ResetPasswordScreen
+import app.kilya.ui.auth.WelcomeScreen
 import app.kilya.ui.device.PermissionsScreen
+import app.kilya.ui.profile.ProfilePlaceholder
 
 /**
  * Tüm ekranların bağlandığı yer. Ekranlar şimdilik [PlaceholderScreen];
@@ -21,59 +28,38 @@ fun KilyaNavHost(
     val back: () -> Unit = { navController.popBackStack() }
 
     NavHost(navController = navController, startDestination = startDestination, modifier = modifier) {
-        // --- Kimlik ---
+        // --- Kimlik (Aşama 3) ---
         composable<Route.Welcome> {
-            PlaceholderScreen(
-                title = R.string.welcome_title,
-                actions = listOf(
-                    PlaceholderAction(R.string.welcome_sign_up) { navController.navigate(Route.Register) },
-                    PlaceholderAction(R.string.welcome_continue_anonymous) { navController.navigate(Route.Goals) },
-                    PlaceholderAction(R.string.welcome_log_in) { navController.navigate(Route.Login) },
-                ),
+            WelcomeScreen(
+                onNavigate = navController::handleAuthNavigation,
+                onSignUp = { navController.navigate(Route.Register()) },
+                onLogIn = { navController.navigate(Route.Login()) },
             )
         }
         composable<Route.Register> {
-            PlaceholderScreen(
-                title = R.string.title_register,
+            RegisterScreen(
+                onNavigate = navController::handleAuthNavigation,
                 onClose = back,
-                actions = listOf(
-                    PlaceholderAction(R.string.action_continue) { navController.navigate(Route.Goals) },
-                ),
+                onLogIn = {
+                    navController.navigate(Route.Login()) { popUpTo<Route.Register> { inclusive = true } }
+                },
             )
         }
         composable<Route.Login> {
-            PlaceholderScreen(
-                title = R.string.title_login,
+            LoginScreen(
+                onNavigate = navController::handleAuthNavigation,
                 onClose = back,
-                actions = listOf(
-                    // Giriş yapan kullanıcının onboarding'i tamamsa doğrudan ana ekrana (İş 4.4)
-                    PlaceholderAction(R.string.action_continue) { navController.navigateToMainClearingStack() },
-                    PlaceholderAction(R.string.auth_forgot_password) { navController.navigate(Route.Forgot) },
-                ),
+                onForgot = { email -> navController.navigate(Route.Forgot(email)) },
+                onSignUp = {
+                    navController.navigate(Route.Register()) { popUpTo<Route.Login> { inclusive = true } }
+                },
             )
         }
         composable<Route.Forgot> {
-            PlaceholderScreen(
-                title = R.string.title_forgot,
-                onClose = back,
-                actions = listOf(
-                    PlaceholderAction(R.string.action_continue) { navController.navigate(Route.Reset) },
-                ),
-            )
+            ForgotPasswordScreen(onNavigate = navController::handleAuthNavigation, onClose = back)
         }
         composable<Route.Reset> {
-            PlaceholderScreen(
-                title = R.string.title_reset,
-                onClose = back,
-                actions = listOf(
-                    // Başarıdan sonra giriş ekranına dön; sıfırlama adımları yığından çıkar (İş 3.4)
-                    PlaceholderAction(R.string.placeholder_reset_code) {
-                        navController.navigate(Route.Login) {
-                            popUpTo<Route.Login> { inclusive = true }
-                        }
-                    },
-                ),
-            )
+            ResetPasswordScreen(onNavigate = navController::handleAuthNavigation, onClose = back, onResend = back)
         }
 
         // --- Onboarding ---
@@ -129,11 +115,9 @@ fun KilyaNavHost(
             PlaceholderScreen(title = R.string.title_stats, actions = emptyList())
         }
         composable<Route.Profile> {
-            PlaceholderScreen(
-                title = R.string.title_profile,
-                actions = listOf(
-                    PlaceholderAction(R.string.action_sign_out) { navController.navigateToWelcomeClearingStack() },
-                ),
+            ProfilePlaceholder(
+                onCreateAccount = { navController.navigate(Route.Register(upgrade = true)) },
+                onSignedOut = { navController.navigateToWelcomeClearingStack() },
             )
         }
     }
@@ -149,9 +133,24 @@ private fun NavHostController.navigateToMainClearingStack() {
     }
 }
 
-/** Çıkışta yığını temizleyip karşılama ekranına döner. */
-private fun NavHostController.navigateToWelcomeClearingStack() {
+/** Çıkışta ya da oturum düşünce yığını temizleyip karşılama ekranına döner. */
+fun NavHostController.navigateToWelcomeClearingStack() {
     navigate(Route.Welcome) {
         popUpTo(graph.id) { inclusive = true }
+    }
+}
+
+/**
+ * Kimlik ekranlarının ViewModel'inden gelen gezinme olayını uygular. Uygulamaya
+ * girişte (onboarding ya da ana ekran) kimlik ekranları yığından çıkar; parola
+ * sıfırlandıktan sonra giriş ekranına dönülürken sıfırlama adımları çıkar.
+ */
+private fun NavHostController.handleAuthNavigation(navigation: AuthNavigation) {
+    val route = navigation.route
+    when {
+        route == null -> popBackStack()
+        navigation.clearBackStack && route is Route.Login -> navigate(route) { popUpTo<Route.Login> { inclusive = true } }
+        navigation.clearBackStack -> navigate(route) { popUpTo(graph.id) { inclusive = true } }
+        else -> navigate(route)
     }
 }

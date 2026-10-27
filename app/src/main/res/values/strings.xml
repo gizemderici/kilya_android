@@ -67,6 +67,37 @@
     <string name="title_stats">İstatistikler</string>
     <string name="title_profile">Profil</string>
 
+    <!-- Kimlik ekranları (Aşama 3) -->
+    <string name="field_error_required">Bu alan zorunlu.</string>
+    <string name="field_error_invalid_email">Geçerli bir e-posta adresi gir.</string>
+    <string name="field_error_password_too_short">Parola en az 8 karakter olmalı.</string>
+    <string name="field_error_password_too_long">Parola en fazla 128 karakter olabilir.</string>
+    <string name="field_error_invalid_code">Kod 6 haneli olmalı.</string>
+    <string name="form_error_wrong_credentials">E-posta veya parola hatalı.</string>
+    <string name="form_error_email_taken">Bu e-posta zaten kayıtlı. Giriş yapmayı dene.</string>
+    <string name="login_button">Giriş yap</string>
+    <string name="login_forgot_prompt">Parolanı mı unuttun?</string>
+    <string name="login_forgot_link">Sıfırla</string>
+    <string name="login_no_account_prompt">Hesabın yok mu?</string>
+    <string name="login_password_changed">Parolan değiştirildi. Yeni parolanla giriş yap.</string>
+    <string name="login_password_changed_title">Parola değiştirildi</string>
+    <string name="register_button">Kayıt ol</string>
+    <string name="upgrade_title">Hesap oluştur</string>
+    <string name="upgrade_body">Hesabını kalıcı yap. Şimdiye kadarki verilerin bu hesapta kalır.</string>
+    <string name="upgrade_button">Hesabı oluştur</string>
+    <string name="forgot_body">E-posta adresini gir. Bu adresle bir hesap varsa 6 haneli bir kod göndereceğiz.</string>
+    <string name="forgot_button">Kod gönder</string>
+    <string name="reset_body">E-postanı kontrol et. Kod gönderildiyse 15 dakika geçerli.</string>
+    <string name="reset_code_label">Kod</string>
+    <string name="reset_code_hint">6 haneli kod</string>
+    <string name="reset_new_password_label">Yeni parola</string>
+    <string name="reset_button">Parolayı değiştir</string>
+    <string name="reset_resend_prompt">Kod gelmedi mi?</string>
+    <string name="reset_resend_link">Tekrar gönder</string>
+    <string name="anonymous_sign_out_title">Hesapsız kullanıyorsun</string>
+    <string name="anonymous_sign_out_body">Çıkış yaparsan bu hesaba ve duruş verilerine bir daha ulaşamazsın. Önce bir hesap oluşturursan verilerin korunur.</string>
+    <string name="anonymous_sign_out_anyway">Yine de çıkış yap</string>
+
     <!-- 07 Bluetooth izni (İş 5.1) -->
     <string name="ble_permission_body">KILYA, cihazınla güvenli bir şekilde bağlantı kurmak için Bluetooth erişimine ihtiyaç duyar. Konumunu kullanmayız.</string>
     <string name="ble_permission_body_location">Android 10 ve 11\'de Bluetooth cihazlarını bulmak için konum izni gerekir. KILYA konumunu kaydetmez ya da göndermez; izin yalnızca cihazını bulmak için.</string>

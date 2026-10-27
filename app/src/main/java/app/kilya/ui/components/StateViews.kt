@@ -74,7 +74,7 @@ fun KilyaMessageCard(
             Icon(painterResource(icon), contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(message, style = MaterialTheme.typography.bodyMedium)
+                if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodyMedium)
                 if (actionLabel != null && onAction != null) {
                     TextButton(onClick = onAction, modifier = Modifier.align(Alignment.End)) {
                         Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = accent)

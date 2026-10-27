@@ -1,7 +1,7 @@
 package app.kilya.core.di
 
 import app.kilya.core.SystemAppClock
-import app.kilya.data.repository.SignedOutOnboardingStatusSource
+import app.kilya.data.session.ServerOnboardingStatusSource
 import app.kilya.domain.model.AppClock
 import app.kilya.domain.model.OnboardingStatusSource
 import dagger.Binds
@@ -14,7 +14,7 @@ import dagger.hilt.components.SingletonComponent
 abstract class AppModule {
 
     @Binds
-    abstract fun onboardingStatusSource(impl: SignedOutOnboardingStatusSource): OnboardingStatusSource
+    abstract fun onboardingStatusSource(impl: ServerOnboardingStatusSource): OnboardingStatusSource
 
     @Binds
     abstract fun appClock(impl: SystemAppClock): AppClock
