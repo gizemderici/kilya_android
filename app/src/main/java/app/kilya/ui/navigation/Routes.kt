@@ -15,8 +15,12 @@ sealed interface Route {
     @Serializable data class Reset(val email: String = "") : Route
 
     // Onboarding (Aşama 4–6)
+    /** 05 Kayıt tamamlandı; [upgrade]: anonim hesap kalıcı yapıldı, veriler taşındı. */
+    @Serializable data class RegistrationComplete(val upgrade: Boolean = false) : Route
     @Serializable data object Goals : Route
     @Serializable data object Consent : Route
+    /** İsteğe bağlı profil bilgileri (İş 4.3), atlanabilir. */
+    @Serializable data object ProfileInfo : Route
     @Serializable data object DeviceConnect : Route
     @Serializable data object Permissions : Route
     @Serializable data object Calibration : Route

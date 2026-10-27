@@ -41,7 +41,7 @@ class AuthViewModelsTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        session = SessionManager(auth, users, SessionEvents(), CoroutineScope(dispatcher))
+        session = SessionManager(auth, users, { "Europe/Istanbul" }, SessionEvents(), CoroutineScope(dispatcher))
     }
 
     @After
@@ -88,14 +88,14 @@ class AuthViewModelsTest {
     }
 
     @Test
-    fun registerSuccessGoesToGoals() = test {
+    fun registerSuccessShowsRegistrationComplete() = test {
         val vm = RegisterViewModel(auth, session, SavedStateHandle())
         vm.onEmail(" ayse@example.com ")
         vm.onPassword("parola123")
         vm.submit()
         advanceUntilIdle()
 
-        assertEquals(AuthNavigation(Route.Goals, clearBackStack = true), vm.navigation.first())
+        assertEquals(AuthNavigation(Route.RegistrationComplete(upgrade = false), clearBackStack = true), vm.navigation.first())
         assertEquals("ayse@example.com", auth.currentUser!!.email)
     }
 
@@ -126,7 +126,7 @@ class AuthViewModelsTest {
     }
 
     @Test
-    fun upgradeKeepsUserAndGoesBack() = test {
+    fun upgradeKeepsUserAndShowsDataMoved() = test {
         auth.continueAnonymously()
         val anonymousId = auth.currentUser!!.id
         val vm = RegisterViewModel(auth, session, SavedStateHandle(mapOf("upgrade" to true)))
@@ -135,7 +135,7 @@ class AuthViewModelsTest {
         vm.submit()
         advanceUntilIdle()
 
-        assertEquals(AuthNavigation(null, clearBackStack = false), vm.navigation.first())
+        assertEquals(AuthNavigation(Route.RegistrationComplete(upgrade = true), clearBackStack = false), vm.navigation.first())
         assertEquals("aynı kullanıcı kaydı", anonymousId, auth.currentUser!!.id)
         assertFalse(auth.currentUser!!.isAnonymous)
     }
@@ -237,7 +237,7 @@ class AuthViewModelsTest {
     @Test
     fun sessionExpiryEventSignsOut() = test {
         val events = SessionEvents()
-        val manager = SessionManager(auth, users, events, CoroutineScope(dispatcher))
+        val manager = SessionManager(auth, users, { "Europe/Istanbul" }, events, CoroutineScope(dispatcher))
         // Dinleyici başlasın (uygulamada SessionManager açılışta oluşur, olaydan çok önce)
         advanceUntilIdle()
         auth.continueAnonymously()

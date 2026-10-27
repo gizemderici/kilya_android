@@ -117,7 +117,7 @@ private fun WelcomeContent(state: WelcomeState, onSignUp: () -> Unit, onAnonymou
 
 /** ViewModel'in tek seferlik gezinme olaylarını NavHost'a iletir. */
 @Composable
-private fun CollectNavigation(viewModel: AuthFormViewModel, onNavigate: (AuthNavigation) -> Unit) {
+internal fun CollectNavigation(viewModel: AuthFormViewModel, onNavigate: (AuthNavigation) -> Unit) {
     val current by rememberUpdatedState(onNavigate)
     LaunchedEffect(viewModel) { viewModel.navigation.collect { current(it) } }
 }

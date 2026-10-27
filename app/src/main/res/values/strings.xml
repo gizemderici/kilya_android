@@ -98,6 +98,46 @@
     <string name="anonymous_sign_out_body">Çıkış yaparsan bu hesaba ve duruş verilerine bir daha ulaşamazsın. Önce bir hesap oluşturursan verilerin korunur.</string>
     <string name="anonymous_sign_out_anyway">Yine de çıkış yap</string>
 
+    <!-- Onboarding (Aşama 4). KVKK metinleri TASLAK: yayından önce uzman görüşü gerekli -->
+    <string name="reg_complete_body">Kaydın tamamlandı ve giriş yaptın.</string>
+    <string name="reg_complete_upgrade_body">Önceki verilerin yeni hesabına taşındı.</string>
+    <string name="reg_complete_done">Tamam</string>
+    <string name="goals_hint">Birden fazla seçebilirsin.</string>
+    <string name="goal_posture">Duruşumu düzeltmek</string>
+    <string name="goal_back_pain">Sırt ağrımı azaltmak</string>
+    <string name="goal_kyphosis">Kamburluğu (kifozu) önlemek</string>
+    <string name="goals_daily_target">Günlük iyi duruş hedefi</string>
+    <string name="goals_daily_target_hint">Gün içinde en az bu kadar süre iyi duruşta olmayı hedefle.</string>
+    <string name="goals_minutes">%1$d dk</string>
+    <string name="goals_hours">%1$d sa</string>
+    <string name="goals_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="goals_decrease">Hedefi azalt</string>
+    <string name="goals_increase">Hedefi artır</string>
+    <string name="goals_selected">Seçili</string>
+    <string name="consent_intro">Duruş verilerin sağlık verisi sayılır. Devam etmeden önce nasıl kullanıldığını oku ve onayını ver.</string>
+    <string name="consent_health_title">Sağlık verilerinin işlenmesi (zorunlu)</string>
+    <string name="consent_health_short">Duruş açılarımın ve bunlardan hesaplanan duruş özetlerimin, uygulamanın çalışması için işlenmesine açık rıza veriyorum.</string>
+    <string name="consent_health_full">Veri sorumlusu: KILYA projesi ekibi (Gizem Derici, Mert Kaan Çukadar, Ensar Arif Sağbaş).\n\nHangi veriler: Cihazın ölçtüğü duruş açıları ve hareket bilgisinden telefonunda hesaplanan dakikalık özetler (iyi ve kötü duruş süresi, ortalama açılar, duruş skoru, uyarı sayısı) ve bunlardan hesaplanan bölgesel yük göstergeleri. Ham sensör verisi telefonundan çıkmaz.\n\nNeden: Duruşunu izlemek, gerektiğinde uyarı vermek ve istatistiklerini göstermek için.\n\nNerede: Telefonunda ve proje sunucusunda saklanır; sunucuya şifreli bağlantıyla gönderilir. Sunucunun bulunduğu yer ve saklama süresi kesinleşince bu metne eklenecek.\n\nHukuki sebep: Sağlık verisi özel nitelikli kişisel veridir (KVKK md. 6); yalnızca açık rızanla işlenir.\n\nHakların: Verilerine erişebilir, dışa aktarabilir, silinmesini isteyebilir ve bu onayı istediğin zaman Profil bölümünden geri alabilirsin (KVKK md. 11). Onayı geri alırsan yeni duruş verisi kaydedilmez.\n\nÖnemli: KILYA tıbbi cihaz değildir; tanı veya tedavi amacıyla kullanılamaz.</string>
+    <string name="consent_research_title">Araştırmada kullanım (isteğe bağlı)</string>
+    <string name="consent_research_short">Kimliğimi ortaya çıkarmayacak şekilde anonimleştirilmiş duruş verilerimin araştırmada kullanılmasına izin veriyorum.</string>
+    <string name="consent_research_full">Bu onay isteğe bağlıdır; vermezsen de uygulamayı tümüyle kullanabilirsin.\n\nVerirsen duruş özetlerin; adın, e-postan ve kimliğini ortaya çıkarabilecek diğer bilgilerden ayrılarak KILYA bitirme projesi araştırmasında (duruş bozukluklarının önlenmesine yönelik çalışma) kullanılabilir. Araştırma sonuçları paylaşılırken kimliğini ortaya çıkaran hiçbir kayıt açıklanmaz.\n\nBu onayı istediğin zaman Profil bölümünden geri alabilirsin.</string>
+    <string name="consent_read_more">Metnin tamamını oku</string>
+    <string name="consent_read_less">Metni gizle</string>
+    <string name="consent_version">Metin sürümü: %1$s</string>
+    <string name="consent_continue">Onayla ve devam et</string>
+    <string name="consent_required_hint">Devam etmek için sağlık verisi onayı gerekli.</string>
+    <string name="profile_info_title">Seni tanıyalım</string>
+    <string name="profile_info_body">Hepsi isteğe bağlı. Bu bilgileri istediğin zaman Profil\'den değiştirebilirsin.</string>
+    <string name="profile_name_label">Adın</string>
+    <string name="profile_birth_year_label">Doğum yılın</string>
+    <string name="profile_height_label">Boyun (cm)</string>
+    <string name="profile_weight_label">Kilon (kg)</string>
+    <string name="profile_save_continue">Kaydet ve devam et</string>
+    <string name="profile_skip">Şimdilik atla</string>
+    <string name="profile_error_not_a_number">Yalnızca sayı gir.</string>
+    <string name="profile_error_out_of_range">Geçerli aralık: %1$d–%2$d</string>
+    <string name="profile_error_too_long">En fazla 60 karakter olabilir.</string>
+
     <!-- 07 Bluetooth izni (İş 5.1) -->
     <string name="ble_permission_body">KILYA, cihazınla güvenli bir şekilde bağlantı kurmak için Bluetooth erişimine ihtiyaç duyar. Konumunu kullanmayız.</string>
     <string name="ble_permission_body_location">Android 10 ve 11\'de Bluetooth cihazlarını bulmak için konum izni gerekir. KILYA konumunu kaydetmez ya da göndermez; izin yalnızca cihazını bulmak için.</string>

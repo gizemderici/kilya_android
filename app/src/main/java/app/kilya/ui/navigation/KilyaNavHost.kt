@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import app.kilya.R
 import app.kilya.ui.auth.AuthNavigation
 import app.kilya.ui.auth.ForgotPasswordScreen
@@ -13,6 +14,10 @@ import app.kilya.ui.auth.RegisterScreen
 import app.kilya.ui.auth.ResetPasswordScreen
 import app.kilya.ui.auth.WelcomeScreen
 import app.kilya.ui.device.PermissionsScreen
+import app.kilya.ui.onboarding.ConsentScreen
+import app.kilya.ui.onboarding.GoalsScreen
+import app.kilya.ui.onboarding.ProfileInfoScreen
+import app.kilya.ui.onboarding.RegistrationCompleteScreen
 import app.kilya.ui.profile.ProfilePlaceholder
 
 /**
@@ -63,21 +68,28 @@ fun KilyaNavHost(
         }
 
         // --- Onboarding ---
-        composable<Route.Goals> {
-            PlaceholderScreen(
-                title = R.string.title_goals,
-                actions = listOf(
-                    PlaceholderAction(R.string.action_continue) { navController.navigate(Route.Consent) },
-                ),
+        composable<Route.RegistrationComplete> { entry ->
+            val upgrade = entry.toRoute<Route.RegistrationComplete>().upgrade
+            RegistrationCompleteScreen(
+                upgrade = upgrade,
+                onDone = {
+                    // Hesaba geçen kullanıcı zaten kurulumu bitirmiştir: profile döner
+                    if (upgrade) {
+                        navController.popBackStack<Route.Profile>(inclusive = false)
+                    } else {
+                        navController.navigate(Route.Goals) { popUpTo(navController.graph.id) { inclusive = true } }
+                    }
+                },
             )
         }
+        composable<Route.Goals> {
+            GoalsScreen(onNavigate = navController::handleAuthNavigation)
+        }
         composable<Route.Consent> {
-            PlaceholderScreen(
-                title = R.string.title_consent,
-                actions = listOf(
-                    PlaceholderAction(R.string.action_continue) { navController.navigate(Route.DeviceConnect) },
-                ),
-            )
+            ConsentScreen(onNavigate = navController::handleAuthNavigation)
+        }
+        composable<Route.ProfileInfo> {
+            ProfileInfoScreen(onNavigate = navController::handleAuthNavigation)
         }
         composable<Route.DeviceConnect> {
             PlaceholderScreen(

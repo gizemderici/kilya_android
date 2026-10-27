@@ -124,8 +124,9 @@ class RegisterViewModel @Inject constructor(
             when (result) {
                 is AppResult.Ok -> {
                     session.refresh()
-                    // Yeni kullanıcı onboarding'e; hesabını kalıcı yapan kaldığı yere döner
-                    if (s.upgrade) navigate(route = null, clearBackStack = false) else navigate(Route.Goals, clearBackStack = true)
+                    // 05 Kayıt tamamlandı; oradan yeni kullanıcı hedef seçimine, hesabını
+                    // kalıcı yapan kaldığı yere döner
+                    navigate(Route.RegistrationComplete(upgrade = s.upgrade), clearBackStack = !s.upgrade)
                 }
                 is AppResult.Err -> _state.update {
                     it.copy(

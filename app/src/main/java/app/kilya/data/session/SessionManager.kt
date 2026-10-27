@@ -4,6 +4,7 @@ import app.kilya.core.di.ApplicationScope
 import app.kilya.data.remote.auth.SessionEvents
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
+import app.kilya.domain.model.ProfileUpdate
 import app.kilya.domain.model.User
 import app.kilya.domain.repository.AuthRepository
 import app.kilya.domain.repository.UserRepository
@@ -36,6 +37,7 @@ sealed interface Session {
 class SessionManager @Inject constructor(
     private val auth: AuthRepository,
     private val users: UserRepository,
+    private val deviceTimeZone: DeviceTimeZone,
     sessionEvents: SessionEvents,
     @ApplicationScope scope: CoroutineScope,
 ) {
@@ -52,7 +54,7 @@ class SessionManager @Inject constructor(
             Session.SignedOut
         } else {
             when (val profile = users.getProfile()) {
-                is AppResult.Ok -> Session.SignedIn(profile.value)
+                is AppResult.Ok -> Session.SignedIn(syncTimeZone(profile.value))
                 // 401 + yenileme de reddedildi: token'lar zaten silindi
                 is AppResult.Err -> if (profile.error == AppError.Unauthorized || !auth.hasSession) {
                     Session.SignedOut
@@ -63,6 +65,20 @@ class SessionManager @Inject constructor(
         }
         _session.value = session
         return session
+    }
+
+    /**
+     * Telefonun saat dilimi sunucudakinden farklıysa günceller (İş 4.3): ilk girişte
+     * ve saat dilimi değişince. Güncellenemezse (ağ) eski kullanıcı bilgisiyle devam;
+     * bir sonraki doğrulamada yine denenir.
+     */
+    private suspend fun syncTimeZone(user: User): User {
+        val current = deviceTimeZone.id()
+        if (user.timezone == current) return user
+        return when (val updated = users.updateProfile(ProfileUpdate(timezone = current))) {
+            is AppResult.Ok -> updated.value
+            is AppResult.Err -> user
+        }
     }
 
     /**
