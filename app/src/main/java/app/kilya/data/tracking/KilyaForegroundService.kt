@@ -1,0 +1,183 @@
+package app.kilya.data.tracking
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import app.kilya.MainActivity
+import app.kilya.R
+import app.kilya.data.ble.BleClient
+import app.kilya.data.ble.BleConnectionState
+import app.kilya.data.session.Session
+import app.kilya.data.session.SessionManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/**
+ * Duruş takibi uygulama kapalıyken de sürsün diye ön plan servisi (İş 7.1),
+ * tür `connectedDevice`. BLE bağlantısının sahibi [TrackingController]; servis
+ * onu başlatır, kalıcı bildirimi bağlantı durumuna göre günceller ve çıkışta,
+ * "İzlemeyi durdur"da ya da izleme bitince kendini kapatır.
+ */
+@AndroidEntryPoint
+class KilyaForegroundService : Service() {
+
+    @Inject lateinit var controller: TrackingController
+    @Inject lateinit var ble: BleClient
+    @Inject lateinit var session: SessionManager
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var observing = false
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> {
+                scope.launch {
+                    controller.stop()
+                    shutDown()
+                }
+                return START_NOT_STICKY
+            }
+            ACTION_START -> {
+                val target = intent.toTarget() ?: return START_NOT_STICKY.also { stopSelf() }
+                goForeground(BleConnectionState.Connecting(target.address))
+                observe()
+                scope.launch {
+                    if (!controller.start(target)) shutDown()
+                }
+            }
+        }
+        // Sistem servisi öldürürse yeniden başlatma ve kalınan yerden sürdürme İş 7.5'te
+        return START_NOT_STICKY
+    }
+
+    private fun observe() {
+        if (observing) return
+        observing = true
+        scope.launch {
+            ble.state.collect { notify(it) }
+        }
+        scope.launch {
+            // Çıkışta izleme durur (İş 7.1); oturum düşünce de
+            session.session.first { it is Session.SignedOut }
+            controller.stop()
+            shutDown()
+        }
+        scope.launch {
+            // İzleme başladıktan sonra biterse (durduruldu, bağlanamadı) servis de kapanır
+            controller.state.first { it is TrackingState.Active }
+            controller.state.first { it !is TrackingState.Active }
+            shutDown()
+        }
+    }
+
+    private fun goForeground(state: BleConnectionState) {
+        ensureChannel(this)
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification(state),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
+        )
+    }
+
+    private fun notify(state: BleConnectionState) {
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(state))
+    }
+
+    private fun notification(state: BleConnectionState): Notification {
+        val text = when (state) {
+            is BleConnectionState.Streaming -> R.string.tracking_notification_streaming
+            is BleConnectionState.Connecting, is BleConnectionState.Connected -> R.string.tracking_notification_connecting
+            is BleConnectionState.Reconnecting -> R.string.tracking_notification_reconnecting
+            else -> R.string.tracking_notification_disconnected
+        }
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+        val stop = PendingIntent.getService(
+            this, 1, Intent(this, KilyaForegroundService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_bluetooth_searching)
+            .setContentTitle(getString(R.string.tracking_notification_title))
+            .setContentText(getString(text))
+            .setContentIntent(open)
+            .addAction(0, getString(R.string.tracking_stop), stop)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build()
+    }
+
+    private fun shutDown() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val ACTION_START = "app.kilya.tracking.START"
+        private const val ACTION_STOP = "app.kilya.tracking.STOP"
+        private const val EXTRA_DEVICE_ID = "deviceId"
+        private const val EXTRA_ADDRESS = "address"
+        private const val EXTRA_PERIOD_MS = "periodMs"
+        private const val EXTRA_THRESHOLD = "thresholdDeg"
+        private const val CHANNEL_ID = "tracking"
+        private const val NOTIFICATION_ID = 1
+
+        /** Arayüzden (ön plandayken) çağrılır; Android 12+ arka plandan ön plan servisi başlatmaz. */
+        fun start(context: Context, target: TrackingTarget) {
+            val intent = Intent(context, KilyaForegroundService::class.java)
+                .setAction(ACTION_START)
+                .putExtra(EXTRA_DEVICE_ID, target.deviceId)
+                .putExtra(EXTRA_ADDRESS, target.address)
+                .putExtra(EXTRA_PERIOD_MS, target.periodMs)
+                .putExtra(EXTRA_THRESHOLD, target.thresholdDeg)
+            ContextCompat.startForegroundService(context, intent)
+        }
+
+        fun stop(context: Context) {
+            context.startService(Intent(context, KilyaForegroundService::class.java).setAction(ACTION_STOP))
+        }
+
+        private fun Intent.toTarget(): TrackingTarget? {
+            val deviceId = getStringExtra(EXTRA_DEVICE_ID) ?: return null
+            val address = getStringExtra(EXTRA_ADDRESS) ?: return null
+            return TrackingTarget(
+                deviceId = deviceId,
+                address = address,
+                periodMs = getIntExtra(EXTRA_PERIOD_MS, TrackingTarget(deviceId, address).periodMs),
+                thresholdDeg = getDoubleExtra(EXTRA_THRESHOLD, TrackingTarget.DEFAULT_THRESHOLD_DEG),
+            )
+        }
+
+        private fun ensureChannel(context: Context) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.tracking_channel_name), NotificationManager.IMPORTANCE_LOW),
+            )
+        }
+    }
+}

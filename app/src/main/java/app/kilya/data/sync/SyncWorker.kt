@@ -57,11 +57,14 @@ class SyncWorker @AssistedInject constructor(
  */
 @Singleton
 class SyncScheduler @Inject constructor(
-    private val workManager: WorkManager,
+    // Tembel: WorkManager'ın kurulumu uygulama açılışında ana iş parçacığını tutmasın
+    private val workManagerLazy: dagger.Lazy<WorkManager>,
     private val store: PostureStore,
     private val session: SessionManager,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
+    private val workManager: WorkManager get() = workManagerLazy.get()
+
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     /** Uygulama açılışında bir kez; oturuma göre işleri kurar ya da kaldırır. */

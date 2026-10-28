@@ -33,6 +33,7 @@ fun PlaceholderScreen(
     actions: List<PlaceholderAction>,
     modifier: Modifier = Modifier,
     onClose: (() -> Unit)? = null,
+    extra: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -53,6 +54,7 @@ fun PlaceholderScreen(
                     KilyaSecondaryButton(stringResource(action.label), onClick = action.onClick)
                 }
             }
+            extra?.invoke()
         }
     }
 }

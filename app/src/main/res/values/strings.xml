@@ -98,6 +98,15 @@
     <string name="anonymous_sign_out_body">Çıkış yaparsan bu hesaba ve duruş verilerine bir daha ulaşamazsın. Önce bir hesap oluşturursan verilerin korunur.</string>
     <string name="anonymous_sign_out_anyway">Yine de çıkış yap</string>
 
+    <!-- Ön plan servisi (İş 7.1) -->
+    <string name="tracking_channel_name">Duruş takibi</string>
+    <string name="tracking_notification_title">Kilya</string>
+    <string name="tracking_notification_streaming">Kilya bağlı, duruşun izleniyor</string>
+    <string name="tracking_notification_connecting">Cihaza bağlanılıyor…</string>
+    <string name="tracking_notification_reconnecting">Bağlantı koptu, yeniden bağlanılıyor…</string>
+    <string name="tracking_notification_disconnected">Cihaz bağlı değil</string>
+    <string name="tracking_stop">İzlemeyi durdur</string>
+
     <!-- Onboarding (Aşama 4). KVKK metinleri TASLAK: yayından önce uzman görüşü gerekli -->
     <string name="reg_complete_body">Kaydın tamamlandı ve giriş yaptın.</string>
     <string name="reg_complete_upgrade_body">Önceki verilerin yeni hesabına taşındı.</string>

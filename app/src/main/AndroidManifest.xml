@@ -25,6 +25,13 @@
         android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="30" />
 
+    <!-- Duruş takibi uygulama kapalıyken de sürer (İş 7.1). Android 14+ connectedDevice
+         türü için BLUETOOTH_CONNECT izninin verilmiş olması gerekir. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Android 13+: kalıcı bildirim için çalışma zamanı izni -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Uygulama BLE olmadan işe yaramaz -->
     <uses-feature
         android:name="android.hardware.bluetooth_le"
@@ -64,6 +71,11 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".data.tracking.KilyaForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
 
         <!-- WorkManager Hilt fabrikasıyla KilyaApp'te kurulur (Aşama 8) -->
         <provider

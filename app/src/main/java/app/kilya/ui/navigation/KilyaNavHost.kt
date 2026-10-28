@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import app.kilya.BuildConfig
 import app.kilya.R
 import app.kilya.ui.auth.AuthNavigation
 import app.kilya.ui.auth.ForgotPasswordScreen
@@ -14,6 +15,7 @@ import app.kilya.ui.auth.RegisterScreen
 import app.kilya.ui.auth.ResetPasswordScreen
 import app.kilya.ui.auth.WelcomeScreen
 import app.kilya.ui.device.PermissionsScreen
+import app.kilya.ui.home.DebugTrackingPanel
 import app.kilya.ui.onboarding.ConsentScreen
 import app.kilya.ui.onboarding.GoalsScreen
 import app.kilya.ui.onboarding.ProfileInfoScreen
@@ -121,7 +123,12 @@ fun KilyaNavHost(
 
         // --- Ana bölümler (alt menü) ---
         composable<Route.Home> {
-            PlaceholderScreen(title = R.string.title_home, actions = emptyList())
+            PlaceholderScreen(
+                title = R.string.title_home,
+                actions = emptyList(),
+                // Cihaz kurulumu (Aşama 6) gelene kadar izleme zincirini denemek için
+                extra = if (BuildConfig.DEBUG) ({ DebugTrackingPanel() }) else null,
+            )
         }
         composable<Route.Stats> {
             PlaceholderScreen(title = R.string.title_stats, actions = emptyList())
