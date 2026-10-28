@@ -1,17 +1,30 @@
 package app.kilya
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import app.kilya.core.logging.Logging
+import app.kilya.data.sync.SyncScheduler
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 /**
  * Uygulamanın giriş noktası. Hilt bağımlılık grafiği burada kurulur;
- * manifest'te `android:name=".KilyaApp"` ile bağlanır.
+ * manifest'te `android:name=".KilyaApp"` ile bağlanır. WorkManager Hilt'in
+ * fabrikasıyla kurulur (manifest'te varsayılan başlatıcı kapalı).
  */
 @HiltAndroidApp
-class KilyaApp : Application() {
+class KilyaApp : Application(), Configuration.Provider {
+
+    @Inject lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var syncScheduler: SyncScheduler
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
+
     override fun onCreate() {
         super.onCreate()
         Logging.init(debug = BuildConfig.DEBUG)
+        syncScheduler.start()
     }
 }
