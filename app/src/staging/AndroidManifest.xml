@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Staging (küçültülmüş, yerel sunucuya bağlanan) sürüme özel; yayın sürümüne girmez.
+     Debug manifest'iyle aynı ağ ayarları: yerel ağ izni ve geliştirme adreslerine düz HTTP. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+
+</manifest>

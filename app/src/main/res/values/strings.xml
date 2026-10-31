@@ -12,7 +12,6 @@
     <string name="field_required">Zorunlu alan</string>
 
     <!-- Durum kartları -->
-    <string name="error_generic_title">Bir şeyler ters gitti</string>
     <string name="error_generic_message">Lütfen biraz sonra tekrar dene.</string>
     <string name="error_network_title">İnternet bağlantısı yok</string>
     <string name="error_network_message">Bağlantını kontrol edip tekrar dene. Duruş verilerin telefonda saklanıyor, bağlantı gelince gönderilecek.</string>
@@ -46,7 +45,6 @@
     <string name="auth_password_hint">Parolanı gir</string>
     <string name="auth_password_helper">En az 8 karakter olmalı</string>
     <string name="auth_sign_in_google">Google ile giriş yap</string>
-    <string name="auth_forgot_password">Parolamı unuttum</string>
 
     <!-- Alt menü -->
     <string name="nav_home">Ana sayfa</string>
@@ -314,7 +312,6 @@
 
     <!-- Geçici yer tutucu ekranlar (Aşama 3–10'da gerçekleriyle değişecek) -->
     <string name="placeholder_message">Bu ekran henüz hazır değil. Akışı denemek için aşağıdaki adımları kullan.</string>
-    <string name="placeholder_reset_code">Kodu girdim</string>
     <string name="placeholder_finish_setup">Kurulumu bitir</string>
     <string name="action_sign_out">Çıkış yap</string>
 </resources>

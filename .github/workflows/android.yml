@@ -32,8 +32,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # Eksik SDK bileşenlerini (platform 37) AGP kendisi indirir
+      # assembleRelease: R8 küçültmesi derleme anında bozulursa yakalansın (imzasız
+      # üretilir). Çalışma anındaki R8 sorunları için staging sürümü emülatörde denenir.
       - name: Derle ve test et
-        run: ./gradlew assembleDebug testDebugUnitTest :api:test lintDebug --stacktrace
+        run: ./gradlew assembleDebug assembleRelease testDebugUnitTest :api:test lintDebug --stacktrace
 
       - name: Raporlar
         if: always()

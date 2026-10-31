@@ -24,6 +24,21 @@ fun devSetting(key: String, default: String): String =
         ?: localProps.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
         ?: default
 
+// --- Sürüm (İş 15.3) ------------------------------------------------------
+val appVersionName = providers.gradleProperty("kilya.versionName").get()
+val appVersionCode = appVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
+    require(minor < 100 && patch < 100) { "kilya.versionName küçük ve yama 0-99 olmalı: $appVersionName" }
+    major * 10_000 + minor * 100 + patch
+}
+
+// --- Yayın imzası (İş 15.3) -------------------------------------------------
+// keystore.properties depoya girmez (.gitignore); yoksa release imzasız üretilir.
+// İçerik: storeFile=..., storePassword=..., keyAlias=..., keyPassword=...
+val keystoreProps = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties"))
+        .asText.orNull?.let { load(it.reader()) }
+}
+
 val devHost = devSetting("kilya.devHost", "10.0.2.2")
 val devPort = devSetting("kilya.devPort", "3000")
 
@@ -37,10 +52,21 @@ android {
         applicationId = "app.kilya"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    if (!keystoreProps.isEmpty) {
+        signingConfigs {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -51,10 +77,22 @@ android {
         release {
             // Aşama 15.4: üretim sunucusu yayına alınınca gerçek adres yazılacak
             buildConfigField("String", "BASE_URL", "\"https://api.kilya.invalid/\"")
+            signingConfig = signingConfigs.findByName("release")
+            // R8 tüm uygulamada (küçültme + karartma). Şablondaki `packageScope`
+            // (yalnızca bazı paketlerde deneysel kısmi optimizasyon) Room'un açılışında
+            // IllegalAccessError'la çöktürüyordu (staging'de bulundu, Ek C #32).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+        }
+        // Yayınla aynı küçültme (R8) ama yerel sunucuya bağlanır: R8'in
+        // serileştirme/Retrofit/Room sınıflarını bozmadığını emülatörde denemek için
+        // (İş 15.1). Debug anahtarıyla imzalı; dağıtılmaz.
+        create("staging") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "BASE_URL", "\"http://$devHost:$devPort/\"")
+            matchingFallbacks += "release"
         }
     }
     compileOptions {
@@ -106,7 +144,8 @@ val generateDevNetworkConfig = tasks.register<GenerateDevNetworkConfig>("generat
 }
 
 androidComponents {
-    onVariants(selector().withBuildType("debug")) { variant ->
+    onVariants(selector().all()) { variant ->
+        if (variant.buildType !in setOf("debug", "staging")) return@onVariants
         variant.sources.res?.addGeneratedSourceDirectory(generateDevNetworkConfig, GenerateDevNetworkConfig::outputDir)
     }
 }
