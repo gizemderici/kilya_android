@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Kilya</string>
 
     <!-- Ortak -->
@@ -116,8 +116,6 @@
     <string name="home_goal">Günlük hedef</string>
     <string name="home_goal_value">%1$d / %2$d dk</string>
     <string name="home_percent">%%%1$d</string>
-    <string name="home_minutes">%1$d dk</string>
-    <string name="home_hours_minutes">%1$d sa %2$d dk</string>
     <string name="home_tip_good">Böyle devam! Omuzlarını rahat, başını doğal konumda tutmaya çalış.</string>
     <string name="home_tip_bad">Duruşun bugün sık bozuldu. Kısa molalar ver ve omuzlarını geriye al.</string>
     <string name="home_tip_no_data">Cihazını takıp izlemeyi başlatınca skorun burada görünecek.</string>
@@ -161,6 +159,81 @@
     <string name="home_needs_calibration_action">Kalibre et</string>
     <string name="home_shortcut_calibration">Kalibrasyon</string>
     <string name="home_shortcut_calibration_body">Doğru ölçüm için cihazını yeniden kalibre et.</string>
+
+    <!-- İstatistikler (İş 10.1). PluralsCandidate yok sayıldı: Türkçede sayıdan sonra isim tekil kalır -->
+    <string name="stats_subtitle">Duruşunu takip et, gelişimini gör.</string>
+    <string name="stats_tab_daily">Günlük</string>
+    <string name="stats_tab_weekly">Haftalık</string>
+    <string name="stats_range_week">7 gün</string>
+    <string name="stats_range_month">30 gün</string>
+    <string name="stats_range_quarter">90 gün</string>
+    <string name="stats_avg_score">Ortalama skor</string>
+    <string name="stats_total_wear">Toplam süre</string>
+    <string name="stats_alerts">Uyarı</string>
+    <string name="stats_days_with_data">Veri olan gün</string>
+    <string name="stats_change_up" tools:ignore="PluralsCandidate">▲ %1$d önceki döneme göre</string>
+    <string name="stats_change_down" tools:ignore="PluralsCandidate">▼ %1$d önceki döneme göre</string>
+    <string name="stats_change_same">Önceki dönemle aynı</string>
+    <string name="stats_score_chart">Günlük duruş skoru</string>
+    <string name="stats_good_chart">Günlük iyi duruş süresi</string>
+    <string name="stats_goal_line">Hedef: %1$s</string>
+    <string name="stats_weekly_chart">Haftalık ortalama skor</string>
+    <string name="stats_weekly_average">8 haftalık ortalama: %1$s</string>
+    <string name="stats_empty">Bu aralıkta henüz veri yok. Cihazını takıp izlemeyi başlatınca grafikler dolacak.</string>
+    <string name="stats_error">İstatistikler alınamadı.</string>
+    <string name="stats_chart_cd" tools:ignore="PluralsCandidate">%1$s: %2$d günün %3$d gününde veri var</string>
+
+    <!-- Profil (İş 10.3) -->
+    <string name="profile_subtitle">Kişisel bilgilerini ve tercihlerini yönet.</string>
+    <string name="profile_anonymous">Hesapsız kullanıcı</string>
+    <string name="profile_anonymous_body">Verilerini kaybetmemek için hesap oluştur.</string>
+    <string name="profile_section_info">Kişisel bilgiler</string>
+    <string name="profile_name">Ad</string>
+    <string name="profile_birth_year">Doğum yılı</string>
+    <string name="profile_height">Boy</string>
+    <string name="profile_weight">Kilo</string>
+    <string name="profile_timezone">Saat dilimi</string>
+    <string name="profile_timezone_note">Telefonunun saat diliminden otomatik alınır.</string>
+    <string name="profile_not_set">Girilmedi</string>
+    <string name="profile_cm">%1$d cm</string>
+    <string name="profile_kg">%1$d kg</string>
+    <string name="profile_section_goals">Hedeflerin</string>
+    <string name="profile_goals_edit">Hedeflerini düzenle</string>
+    <string name="profile_goals_none">Hedef seçilmedi</string>
+    <string name="profile_goal_daily">Günlük hedef: %1$s</string>
+    <string name="profile_section_consents">Verilerin ve onayların</string>
+    <string name="profile_consent_health">Sağlık verilerinin işlenmesi</string>
+    <string name="profile_consent_health_body">Duruş verisinin kaydedilmesi için gerekli.</string>
+    <string name="profile_consent_research">Araştırmada kullanım</string>
+    <string name="profile_consent_research_body">Anonimleştirilmiş verilerin araştırmada kullanılması (isteğe bağlı).</string>
+    <string name="profile_revoke_health_title">Sağlık verisi onayını geri al?</string>
+    <string name="profile_revoke_health_body">Onayı geri alırsan yeni duruş verilerin kaydedilmez ve sunucuya gönderilmez; skorun ve istatistiklerin güncellenmez. Daha önce kaydedilen verilerin silinmez; silmek için hesabını silebilirsin. Onayı istediğin zaman yeniden verebilirsin.</string>
+    <string name="profile_revoke">Onayı geri al</string>
+    <string name="profile_section_account">Hesap</string>
+    <string name="profile_change_password">Parolayı değiştir</string>
+    <string name="profile_change_password_body">Parolayı değiştirince diğer cihazlardaki oturumların kapanır.</string>
+    <string name="profile_current_password">Mevcut parola</string>
+    <string name="profile_new_password">Yeni parola</string>
+    <string name="profile_wrong_current_password">Mevcut parola hatalı.</string>
+    <string name="profile_export">Verilerimi dışa aktar</string>
+    <string name="profile_export_body">Tüm verilerini JSON dosyası olarak kaydet.</string>
+    <string name="profile_delete">Hesabımı sil</string>
+    <string name="profile_delete_title">Hesabın silinsin mi?</string>
+    <string name="profile_delete_body">Hesabın ve tüm duruş verilerin sunucudan ve bu telefondan kalıcı olarak silinir. Bu işlem geri alınamaz.</string>
+    <string name="profile_delete_confirm_title">Emin misin?</string>
+    <string name="profile_delete_confirm_body">Son kez soruyoruz: hesabın ve tüm verilerin kalıcı olarak silinecek.</string>
+    <string name="profile_delete_continue">Devam et</string>
+    <string name="profile_delete_final">Kalıcı olarak sil</string>
+    <string name="profile_unsent_title">Gönderilemeyen veriler var</string>
+    <string name="profile_unsent_body" tools:ignore="PluralsCandidate">%1$d dakikalık duruş verin henüz sunucuya gönderilemedi. Şimdi çıkarsan bu veriler kaybolur. İnternete bağlanıp tekrar denemeni öneririz.</string>
+    <string name="profile_sign_out_anyway">Yine de çıkış yap</string>
+    <string name="profile_saved">Kaydedildi</string>
+    <string name="profile_password_changed">Parolan değiştirildi</string>
+    <string name="profile_exported">Verilerin dosyaya kaydedildi</string>
+    <string name="profile_error">İşlem tamamlanamadı.</string>
+    <string name="profile_version">Kilya %1$s</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_cancel">Vazgeç</string>
 
     <!-- Ön plan servisi (İş 7.1) -->
     <string name="tracking_channel_name">Duruş takibi</string>

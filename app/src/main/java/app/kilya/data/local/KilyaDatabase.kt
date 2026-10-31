@@ -142,6 +142,9 @@ interface DeviceDao {
 
     @Query("DELETE FROM device WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("DELETE FROM device")
+    suspend fun clear()
 }
 
 @Dao
@@ -151,6 +154,9 @@ interface FallEventDao {
 
     @Query("SELECT * FROM fall_event WHERE synced = 0 ORDER BY occurredAt")
     suspend fun unsynced(): List<FallEventEntity>
+
+    @Query("DELETE FROM fall_event")
+    suspend fun clear()
 }
 
 class Converters {

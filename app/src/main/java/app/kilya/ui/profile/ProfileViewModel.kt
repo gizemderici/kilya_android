@@ -1,0 +1,253 @@
+package app.kilya.ui.profile
+
+import android.content.ContentResolver
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.kilya.data.session.AccountActions
+import app.kilya.data.session.SessionManager
+import app.kilya.domain.model.AppError
+import app.kilya.domain.model.AppResult
+import app.kilya.domain.model.AuthValidation
+import app.kilya.domain.model.CONSENT_VERSION
+import app.kilya.domain.model.ConsentType
+import app.kilya.domain.model.FieldError
+import app.kilya.domain.model.Goal
+import app.kilya.domain.model.ProfileFieldError
+import app.kilya.domain.model.ProfileRules
+import app.kilya.domain.model.ProfileUpdate
+import app.kilya.domain.model.User
+import app.kilya.domain.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Profilde düzenlenebilen kişisel bilgiler. */
+enum class ProfileField { NAME, BIRTH_YEAR, HEIGHT, WEIGHT }
+
+/** Kısa bilgi mesajı (snackbar). */
+enum class ProfileNotice { SAVED, PASSWORD_CHANGED, EXPORTED }
+
+/** Parola değiştirme penceresindeki hata. */
+sealed interface PasswordProblem {
+    data object WrongCurrent : PasswordProblem
+    data class NewPassword(val error: FieldError) : PasswordProblem
+    data class Other(val error: AppError) : PasswordProblem
+}
+
+data class ProfileState(
+    val loading: Boolean = true,
+    val user: User? = null,
+    val goals: List<Goal> = emptyList(),
+    val healthConsent: Boolean = false,
+    val researchConsent: Boolean = false,
+    val busy: Boolean = false,
+    val notice: ProfileNotice? = null,
+    val error: AppError? = null,
+    /** Açık düzenleme penceresinin hatası. */
+    val fieldError: ProfileFieldError? = null,
+    val passwordProblem: PasswordProblem? = null,
+    /** Çıkıştan önce gönderilemeyen dakika varsa sayısı; arayüz onay ister. */
+    val unsentBeforeSignOut: Int? = null,
+    /** Dışa aktarılan JSON; arayüz dosya seçtirip yazdırır. */
+    val exportJson: String? = null,
+)
+
+/** Profilden ekran dışına çıkış. */
+enum class ProfileExit { SIGNED_OUT, ACCOUNT_DELETED }
+
+/** Profil (İş 10.3): her değişiklik sunucuya gider; ardından oturumdaki kullanıcı yenilenir. */
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
+    private val users: UserRepository,
+    private val session: SessionManager,
+    private val account: AccountActions,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(ProfileState())
+    val state: StateFlow<ProfileState> = _state.asStateFlow()
+
+    private val _exits = Channel<ProfileExit>(Channel.BUFFERED)
+    val exits: Flow<ProfileExit> = _exits.receiveAsFlow()
+
+    init {
+        load()
+    }
+
+    fun load() {
+        viewModelScope.launch {
+            val goals = async { users.getGoals() }
+            val consents = async { users.getConsents() }
+            when (val p = users.getProfile()) {
+                is AppResult.Ok -> _state.update { it.copy(user = p.value, error = null) }
+                is AppResult.Err -> _state.update { it.copy(error = p.error) }
+            }
+            (goals.await() as? AppResult.Ok)?.let { ok -> _state.update { it.copy(goals = ok.value) } }
+            (consents.await() as? AppResult.Ok)?.let { ok ->
+                fun active(t: ConsentType) = ok.value.any { it.type == t && it.isActive && it.version == CONSENT_VERSION }
+                _state.update { it.copy(healthConsent = active(ConsentType.HEALTH_DATA), researchConsent = active(ConsentType.RESEARCH_SHARING)) }
+            }
+            _state.update { it.copy(loading = false) }
+        }
+    }
+
+    fun dismissNotice() = _state.update { it.copy(notice = null, error = null) }
+
+    // ---------------------------------------------------------------- Kişisel bilgiler
+
+    fun clearFieldError() = _state.update { it.copy(fieldError = null) }
+
+    /**
+     * Alanı kaydeder; `true` ise pencere kapanabilir. Boş değer "değiştirme" demek:
+     * bu istemciyle alan boşaltılamaz (Ek C #21).
+     */
+    suspend fun saveField(field: ProfileField, value: String): Boolean {
+        val text = value.trim()
+        val error = when (field) {
+            ProfileField.NAME -> ProfileRules.name(text)
+            ProfileField.BIRTH_YEAR -> ProfileRules.number(text, ProfileRules.birthYears())
+            ProfileField.HEIGHT -> ProfileRules.number(text, ProfileRules.HEIGHT_CM)
+            ProfileField.WEIGHT -> ProfileRules.number(text, ProfileRules.WEIGHT_KG)
+        }
+        if (error != null) {
+            _state.update { it.copy(fieldError = error) }
+            return false
+        }
+        if (text.isEmpty()) return true
+        val update = when (field) {
+            ProfileField.NAME -> ProfileUpdate(displayName = text)
+            ProfileField.BIRTH_YEAR -> ProfileUpdate(birthYear = text.toInt())
+            ProfileField.HEIGHT -> ProfileUpdate(heightCm = text.toInt())
+            ProfileField.WEIGHT -> ProfileUpdate(weightKg = text.toInt())
+        }
+        _state.update { it.copy(busy = true) }
+        val result = users.updateProfile(update)
+        return when (result) {
+            is AppResult.Ok -> {
+                _state.update { it.copy(busy = false, user = result.value, notice = ProfileNotice.SAVED) }
+                session.refresh()
+                true
+            }
+            is AppResult.Err -> {
+                _state.update { it.copy(busy = false, error = result.error) }
+                false
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Onaylar
+
+    /**
+     * `HEALTH_DATA` geri alınırsa sunucu duruş verisini 403 ile reddeder; arayüz
+     * önce bunu açıklar. Araştırma onayı her zaman isteğe bağlı.
+     */
+    fun setConsent(type: ConsentType, granted: Boolean) {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            val result = if (granted) users.grantConsent(type) else users.revokeConsent(type)
+            _state.update { s ->
+                if (result is AppResult.Err) {
+                    s.copy(busy = false, error = result.error)
+                } else when (type) {
+                    ConsentType.HEALTH_DATA -> s.copy(busy = false, healthConsent = granted)
+                    ConsentType.RESEARCH_SHARING -> s.copy(busy = false, researchConsent = granted)
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Parola
+
+    fun clearPasswordProblem() = _state.update { it.copy(passwordProblem = null) }
+
+    /** `true`: değişti, pencere kapanabilir. Yeni token çiftini depo kaydeder. */
+    suspend fun changePassword(current: String, new: String): Boolean {
+        AuthValidation.newPassword(new)?.let { e ->
+            _state.update { it.copy(passwordProblem = PasswordProblem.NewPassword(e)) }
+            return false
+        }
+        _state.update { it.copy(busy = true) }
+        return when (val r = users.changePassword(current, new)) {
+            is AppResult.Ok -> {
+                _state.update { it.copy(busy = false, passwordProblem = null, notice = ProfileNotice.PASSWORD_CHANGED) }
+                true
+            }
+            is AppResult.Err -> {
+                // Backend yanlış mevcut parolaya 401 döner; oturum kapanmaz (token yenilenip vazgeçilir)
+                val problem = if (r.error == AppError.Unauthorized) PasswordProblem.WrongCurrent else PasswordProblem.Other(r.error)
+                _state.update { it.copy(busy = false, passwordProblem = problem) }
+                false
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Dışa aktarma
+
+    fun export() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            when (val r = users.exportData()) {
+                is AppResult.Ok -> _state.update { it.copy(busy = false, exportJson = r.value) }
+                is AppResult.Err -> _state.update { it.copy(busy = false, error = r.error) }
+            }
+        }
+    }
+
+    /** Kullanıcının seçtiği dosyaya yazar (Storage Access Framework); `null` uri: vazgeçti. */
+    fun writeExport(resolver: ContentResolver, uri: Uri?) {
+        val json = _state.value.exportJson ?: return
+        _state.update { it.copy(exportJson = null) }
+        if (uri == null) return
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { resolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } != null }.getOrDefault(false)
+            }
+            _state.update { if (ok) it.copy(notice = ProfileNotice.EXPORTED) else it.copy(error = AppError.Unknown()) }
+        }
+    }
+
+    // ---------------------------------------------------------------- Çıkış ve silme
+
+    /** Önce son gönderimi dener; gönderilemeyen varsa onay ister ([confirmSignOut]). */
+    fun signOut() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            val unsent = account.pendingAfterFinalSync()
+            if (unsent > 0) {
+                _state.update { it.copy(busy = false, unsentBeforeSignOut = unsent) }
+            } else {
+                confirmSignOut()
+            }
+        }
+    }
+
+    fun cancelSignOut() = _state.update { it.copy(unsentBeforeSignOut = null) }
+
+    fun confirmSignOut() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true, unsentBeforeSignOut = null) }
+            account.signOut()
+            _exits.send(ProfileExit.SIGNED_OUT)
+        }
+    }
+
+    fun deleteAccount() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            when (val r = account.deleteAccount()) {
+                is AppResult.Ok -> _exits.send(ProfileExit.ACCOUNT_DELETED)
+                is AppResult.Err -> _state.update { it.copy(busy = false, error = r.error) }
+            }
+        }
+    }
+}

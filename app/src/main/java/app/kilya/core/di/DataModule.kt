@@ -8,6 +8,8 @@ import app.kilya.data.local.KilyaDatabase
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.RoomPostureStore
 import app.kilya.data.local.TodayStore
+import app.kilya.data.session.LocalDataCleaner
+import app.kilya.data.session.RoomLocalDataCleaner
 import app.kilya.data.sync.MissingDeviceHandler
 import dagger.Binds
 import dagger.Module
@@ -28,6 +30,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun todayStore(impl: DataStoreTodayCache): TodayStore
+
+    @Binds
+    abstract fun localDataCleaner(impl: RoomLocalDataCleaner): LocalDataCleaner
 
     companion object {
         @Provides

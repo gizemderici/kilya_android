@@ -58,6 +58,7 @@ import app.kilya.ui.auth.FormError
 import app.kilya.ui.auth.text
 import app.kilya.ui.components.KilyaLoading
 import app.kilya.ui.components.KilyaMessageCard
+import app.kilya.ui.components.durationText
 import app.kilya.ui.components.KilyaPrimaryButton
 import app.kilya.ui.components.KilyaScreenTitle
 import app.kilya.ui.components.KilyaSecondaryButton
@@ -155,7 +156,7 @@ fun GoalsScreen(onNavigate: (AuthNavigation) -> Unit, viewModel: GoalsViewModel 
     if (state.loading) KilyaLoading() else GoalsContent(state, viewModel::toggle, viewModel::changeMinutes, viewModel::submit)
 }
 
-private val GoalType.label: Int
+internal val GoalType.label: Int
     get() = when (this) {
         GoalType.POSTURE -> R.string.goal_posture
         GoalType.BACK_PAIN -> R.string.goal_back_pain
@@ -225,16 +226,6 @@ private fun GoalCard(type: GoalType, selected: Boolean, onToggle: () -> Unit) {
     }
 }
 
-@Composable
-private fun formatMinutes(minutes: Int): String {
-    val h = minutes / 60
-    val m = minutes % 60
-    return when {
-        h == 0 -> stringResource(R.string.goals_minutes, m)
-        m == 0 -> stringResource(R.string.goals_hours, h)
-        else -> stringResource(R.string.goals_hours_minutes, h, m)
-    }
-}
 
 @Composable
 private fun DailyTargetStepper(minutes: Int, onChange: (Int) -> Unit) {
@@ -249,7 +240,7 @@ private fun DailyTargetStepper(minutes: Int, onChange: (Int) -> Unit) {
                 Icon(painterResource(R.drawable.ic_remove), contentDescription = stringResource(R.string.goals_decrease))
             }
             Text(
-                formatMinutes(minutes),
+                durationText(minutes),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
@@ -383,7 +374,7 @@ fun ProfileInfoScreen(onNavigate: (AuthNavigation) -> Unit, viewModel: ProfileIn
 }
 
 @Composable
-private fun ProfileFieldError.text(range: IntRange?): String = when (this) {
+internal fun ProfileFieldError.text(range: IntRange?): String = when (this) {
     ProfileFieldError.NOT_A_NUMBER -> stringResource(R.string.profile_error_not_a_number)
     ProfileFieldError.TOO_LONG -> stringResource(R.string.profile_error_too_long)
     ProfileFieldError.OUT_OF_RANGE -> stringResource(R.string.profile_error_out_of_range, range!!.first, range.last)

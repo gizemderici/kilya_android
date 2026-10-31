@@ -150,6 +150,7 @@ class HomeViewModelTest {
         var value: CachedToday? = null
         override suspend fun load(userId: String) = value
         override suspend fun save(userId: String, value: CachedToday) { this.value = value }
+        override suspend fun clear() { value = null }
     }
 
     private class MemoryStore : PostureStore {

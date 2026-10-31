@@ -18,6 +18,8 @@ sealed interface Route {
     /** 05 Kayıt tamamlandı; [upgrade]: anonim hesap kalıcı yapıldı, veriler taşındı. */
     @Serializable data class RegistrationComplete(val upgrade: Boolean = false) : Route
     @Serializable data object Goals : Route
+    /** Profilden hedef düzenleme: kaydedince profile döner. */
+    @Serializable data object GoalsEdit : Route
     @Serializable data object Consent : Route
     /** İsteğe bağlı profil bilgileri (İş 4.3), atlanabilir. */
     @Serializable data object ProfileInfo : Route

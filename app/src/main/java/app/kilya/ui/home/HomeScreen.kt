@@ -61,6 +61,7 @@ import app.kilya.domain.model.GoalProgress
 import app.kilya.domain.model.Recommendation
 import app.kilya.domain.model.TodayStats
 import app.kilya.ui.components.KilyaMessageCard
+import app.kilya.ui.components.durationText
 import app.kilya.ui.components.KilyaWordmark
 import app.kilya.ui.components.MessageKind
 import app.kilya.ui.theme.Error
@@ -268,7 +269,7 @@ private fun StatsRow(state: HomeState) {
     val ratio = state.provisional?.goodRatio ?: state.today?.goodRatio
     val goal = state.today?.goalProgress
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatTile(stringResource(R.string.home_wear), wear?.let { formatMinutes(it) } ?: "—", Modifier.weight(1f))
+        StatTile(stringResource(R.string.home_wear), wear?.let { durationText(it) } ?: "—", Modifier.weight(1f))
         StatTile(
             stringResource(R.string.home_good_ratio),
             ratio?.let { stringResource(R.string.home_percent, Math.round(it * 100).toInt()) } ?: "—",
@@ -431,11 +432,6 @@ private fun ShortcutCard(title: String, body: String, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun formatMinutes(minutes: Int): String {
-    val h = minutes / 60
-    return if (h == 0) stringResource(R.string.home_minutes, minutes) else stringResource(R.string.home_hours_minutes, h, minutes % 60)
-}
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("tr"))
 

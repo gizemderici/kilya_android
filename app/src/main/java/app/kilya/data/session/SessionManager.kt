@@ -89,4 +89,9 @@ class SessionManager @Inject constructor(
         auth.logout()
         _session.value = Session.SignedOut
     }
+
+    /** Hesap silindi: token'lar depoda zaten silindi, sunucuya çıkış isteği gerekmez. */
+    fun onAccountDeleted() {
+        _session.value = Session.SignedOut
+    }
 }

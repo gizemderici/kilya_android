@@ -28,6 +28,7 @@ data class CachedToday(val stats: TodayStats, val fetchedAt: Instant)
 interface TodayStore {
     suspend fun load(userId: String): CachedToday?
     suspend fun save(userId: String, value: CachedToday)
+    suspend fun clear()
 }
 
 private val Context.cacheDataStore: DataStore<Preferences> by preferencesDataStore(name = "kilya_cache")
@@ -45,6 +46,10 @@ class DataStoreTodayCache @Inject constructor(@ApplicationContext context: Conte
 
     override suspend fun save(userId: String, value: CachedToday) {
         store.edit { it[key] = Json.encodeToString(Entry.of(userId, value)) }
+    }
+
+    override suspend fun clear() {
+        store.edit { it.remove(key) }
     }
 
     @Serializable

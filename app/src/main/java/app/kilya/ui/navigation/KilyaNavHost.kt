@@ -20,7 +20,9 @@ import app.kilya.ui.onboarding.ConsentScreen
 import app.kilya.ui.onboarding.GoalsScreen
 import app.kilya.ui.onboarding.ProfileInfoScreen
 import app.kilya.ui.onboarding.RegistrationCompleteScreen
-import app.kilya.ui.profile.ProfilePlaceholder
+import app.kilya.ui.profile.ProfileNav
+import app.kilya.ui.profile.ProfileScreen
+import app.kilya.ui.stats.StatsScreen
 
 /**
  * Tüm ekranların bağlandığı yer. Ekranlar şimdilik [PlaceholderScreen];
@@ -87,6 +89,10 @@ fun KilyaNavHost(
         composable<Route.Goals> {
             GoalsScreen(onNavigate = navController::handleAuthNavigation)
         }
+        composable<Route.GoalsEdit> {
+            // Aynı ekran; onboarding'deki "onay ekranına geç" yerine profile geri dönülür
+            GoalsScreen(onNavigate = { navController.popBackStack() })
+        }
         composable<Route.Consent> {
             ConsentScreen(onNavigate = navController::handleAuthNavigation)
         }
@@ -132,12 +138,15 @@ fun KilyaNavHost(
             )
         }
         composable<Route.Stats> {
-            PlaceholderScreen(title = R.string.title_stats, actions = emptyList())
+            StatsScreen()
         }
         composable<Route.Profile> {
-            ProfilePlaceholder(
-                onCreateAccount = { navController.navigate(Route.Register(upgrade = true)) },
-                onSignedOut = { navController.navigateToWelcomeClearingStack() },
+            ProfileScreen(
+                ProfileNav(
+                    onCreateAccount = { navController.navigate(Route.Register(upgrade = true)) },
+                    onEditGoals = { navController.navigate(Route.GoalsEdit) },
+                    onSignedOut = { navController.navigateToWelcomeClearingStack() },
+                ),
             )
         }
     }
