@@ -29,6 +29,11 @@
          türü için BLUETOOTH_CONNECT izninin verilmiş olması gerekir. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Telefon yeniden başlayınca izleme geri gelsin (İş 7.5) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Pil optimizasyonu ayar listesini açmak için gerekmez; doğrudan muafiyet
+         isteği (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) Play politikası gereği kullanılmıyor -->
+
     <!-- Kötü duruş uyarısı telefon titreşimiyle (İş 11.1); normal izin, sorulmaz -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Android 13+: kalıcı bildirim için çalışma zamanı izni -->
@@ -72,6 +77,16 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Telefon yeniden başlayınca ve uygulama güncellenince izlemeyi sürdürür (İş 7.5) -->
+        <receiver
+            android:name=".data.tracking.TrackingResumeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

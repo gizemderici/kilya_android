@@ -17,7 +17,9 @@ import app.kilya.data.local.TodayStore
 import app.kilya.data.session.LocalDataCleaner
 import app.kilya.data.session.RoomLocalDataCleaner
 import app.kilya.data.sync.MissingDeviceHandler
+import app.kilya.data.tracking.DataStoreTrackingPreference
 import app.kilya.data.tracking.KilyaForegroundService
+import app.kilya.data.tracking.TrackingPreference
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -43,6 +45,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun alertSink(impl: PhoneAlertSink): AlertSink
+
+    @Binds
+    abstract fun trackingPreference(impl: DataStoreTrackingPreference): TrackingPreference
 
     @Binds
     abstract fun alertPreferences(impl: DataStoreAlertPreferences): AlertPreferences

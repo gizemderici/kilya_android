@@ -308,6 +308,17 @@
     <string name="alert_quiet_body">22:00–07:00 arasında uyarı gelmez.</string>
     <string name="alert_test">Uyarıyı dene</string>
 
+    <!-- Arka planda çalışma (İş 7.5) -->
+    <string name="background_section">Arka planda çalışma</string>
+    <string name="background_ok">Kilya arka planda kesintisiz çalışabiliyor.</string>
+    <string name="background_restricted">Pil optimizasyonu açık</string>
+    <string name="background_restricted_body">Telefonun izlemeyi ekran kapalıyken durdurabilir. Ayarlardaki listede Kilya\'yı bulup \"Kısıtlama\"yı kapat.</string>
+    <string name="background_open_settings">Pil ayarlarını aç</string>
+    <string name="background_hint_xiaomi">Xiaomi/Redmi: Ayarlar > Uygulamalar > Kilya > Otomatik başlat\'ı aç ve Pil tasarrufu\'nu \"Kısıtlama yok\" yap.</string>
+    <string name="background_hint_huawei">Huawei/Honor: Ayarlar > Pil > Uygulama başlatma > Kilya\'yı \"Elle yönet\" yapıp üç seçeneği de aç.</string>
+    <string name="background_hint_samsung">Samsung: Ayarlar > Pil > Arka plan kullanım sınırları\'nda Kilya\'yı \"Hiç uyumayan uygulamalar\"a ekle.</string>
+    <string name="background_hint_oppo">Ayarlar > Pil\'de Kilya için arka plan etkinliğine ve otomatik başlatmaya izin ver.</string>
+
     <!-- Ön plan servisi (İş 7.1) -->
     <string name="tracking_channel_name">Duruş takibi</string>
     <string name="tracking_notification_title">Kilya</string>

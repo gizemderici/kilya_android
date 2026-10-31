@@ -16,6 +16,7 @@ import app.kilya.MainActivity
 import app.kilya.R
 import app.kilya.data.ble.BleClient
 import app.kilya.data.ble.BleConnectionState
+import app.kilya.data.device.DeviceManager
 import app.kilya.data.session.Session
 import app.kilya.data.session.SessionManager
 import app.kilya.domain.model.VibrationMode
@@ -40,6 +41,8 @@ class KilyaForegroundService : Service() {
     @Inject lateinit var controller: TrackingController
     @Inject lateinit var ble: BleClient
     @Inject lateinit var session: SessionManager
+    @Inject lateinit var devices: DeviceManager
+    @Inject lateinit var preference: TrackingPreference
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observing = false
@@ -50,22 +53,31 @@ class KilyaForegroundService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 scope.launch {
+                    // Kullanıcının kararı: açılışta ya da yeniden başlatmada izleme geri gelmez
+                    preference.setEnabled(false)
                     controller.stop()
                     shutDown()
                 }
                 return START_NOT_STICKY
             }
+            // Sistem servisi öldürüp geri getirdi (START_STICKY): kaldığı yerden sürdür
+            null -> {
+                goForeground(ble.state.value)
+                scope.launch { if (!devices.resumeTracking()) shutDown() }
+                return START_STICKY
+            }
             ACTION_START -> {
                 val target = intent.toTarget() ?: return START_NOT_STICKY.also { stopSelf() }
-                goForeground(BleConnectionState.Connecting(target.address))
+                // İzleme zaten sürüyorsa (açılış, ayar değişikliği) bildirim gerçek durumu göstersin
+                goForeground(if (observing) ble.state.value else BleConnectionState.Connecting(target.address))
                 observe()
                 scope.launch {
                     if (!controller.start(target)) shutDown()
                 }
             }
         }
-        // Sistem servisi öldürürse yeniden başlatma ve kalınan yerden sürdürme İş 7.5'te
-        return START_NOT_STICKY
+        // Sistem öldürürse servis boş niyetle geri gelir ve izlemeyi sürdürür (İş 7.5)
+        return START_STICKY
     }
 
     private fun observe() {

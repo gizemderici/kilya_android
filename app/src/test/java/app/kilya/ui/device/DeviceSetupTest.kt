@@ -55,6 +55,11 @@ class DeviceSetupTest {
     private val repo = FakeDeviceRepository()
     private val dao = MemoryDeviceDao()
     private val launched = mutableListOf<TrackingTarget>()
+    private val preference = object : app.kilya.data.tracking.TrackingPreference {
+        var enabled = true
+        override suspend fun isEnabled() = enabled
+        override suspend fun setEnabled(enabled: Boolean) { this.enabled = enabled }
+    }
     private lateinit var session: SessionManager
 
     @Before
@@ -76,7 +81,7 @@ class DeviceSetupTest {
     private fun TestScope.env(scenario: Scenario = Scenario.good()): Env {
         val ble = FakeBleDevice(backgroundScope, clock(), scenario)
         val tracking = TrackingController(ble, NoStore, mockk<SyncScheduler>(relaxed = true), clock(), { }, NoQuiet, backgroundScope)
-        val manager = DeviceManager(ble, repo, dao, session, tracking) { launched += it }
+        val manager = DeviceManager(ble, repo, dao, session, tracking, { launched += it }, preference)
         return Env(ble, manager, tracking)
     }
 
@@ -147,6 +152,20 @@ class DeviceSetupTest {
         repo.failNext = AppError.Network
         e.manager.startTracking()
         assertEquals(TrackingTarget(id, FakeBleDevice.ADDRESS), launched.last())
+    }
+
+    @Test
+    fun userStoppedTrackingIsNotResumedUntilStartedAgain() = test {
+        val e = env()
+        e.manager.pair(e.ble.scan().first { it.isNotEmpty() }.single())
+        preference.enabled = false // bildirimden "İzlemeyi durdur"
+        assertEquals(false, e.manager.resumeTracking())
+        assertTrue(launched.isEmpty())
+
+        assertTrue("kullanıcı yeniden başlatınca", e.manager.startTracking())
+        assertTrue(preference.enabled)
+        assertTrue("sonraki açılışta sürer", e.manager.resumeTracking())
+        assertEquals(2, launched.size)
     }
 
     // ---- İş 6.3 Kalibrasyon

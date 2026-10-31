@@ -29,7 +29,7 @@ class AppStartViewModel @Inject constructor(
     val startRoute: StateFlow<Route?> = flow {
         val start = startPointFor(statusSource.current())
         emit(start.toRoute())
-        // Kurulum tamamsa izleme kendiliğinden başlar (İş 6.6); uygulama ön planda
-        if (start == StartPoint.Home) devices.startTracking()
+        // Kurulum tamamsa izleme sürer (İş 6.6); kullanıcı durdurduysa durur (İş 7.5)
+        if (start == StartPoint.Home) devices.resumeTracking()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

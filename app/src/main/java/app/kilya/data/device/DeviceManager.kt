@@ -13,6 +13,7 @@ import app.kilya.data.session.Session
 import app.kilya.data.session.SessionManager
 import app.kilya.data.tracking.TrackingController
 import app.kilya.data.tracking.TrackingState
+import app.kilya.data.tracking.TrackingPreference
 import app.kilya.data.tracking.TrackingTarget
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
@@ -54,6 +55,7 @@ class DeviceManager @Inject constructor(
     private val session: SessionManager,
     private val tracking: TrackingController,
     private val launcher: TrackingLauncher,
+    private val preference: TrackingPreference,
 ) {
     /** Yerel kopya; yoksa sunucudan (yeni telefonda giriş) alınıp saklanır. */
     suspend fun current(): Device? {
@@ -98,9 +100,16 @@ class DeviceManager @Inject constructor(
     suspend fun startTracking(): Boolean {
         val device = current() ?: return false
         val settings = (devices.getSettings(device.id) as? AppResult.Ok)?.value
+        preference.setEnabled(true)
         launcher.start(targetOf(device, settings))
         return true
     }
+
+    /**
+     * Açılışta, telefon yeniden başlayınca ya da servis geri gelince (İş 7.5):
+     * kullanıcı izlemeyi bildirimden durdurduysa başlatmaz.
+     */
+    suspend fun resumeTracking(): Boolean = preference.isEnabled() && startTracking()
 
     suspend fun rename(name: String): AppResult<Device> {
         val device = current() ?: return AppResult.Err(AppError.NotFound)

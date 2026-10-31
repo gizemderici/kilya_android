@@ -255,6 +255,12 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                 }
             }
 
+            // Arka planda çalışma (İş 7.5): yalnızca cihaz varken anlamlı
+            if (state.device != null) {
+                SectionTitle(R.string.background_section)
+                Section { BackgroundStatus() }
+            }
+
             // Onaylar
             SectionTitle(R.string.profile_section_consents)
             Section {

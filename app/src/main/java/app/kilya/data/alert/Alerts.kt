@@ -13,13 +13,11 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.preferencesDataStore
 import app.kilya.MainActivity
 import app.kilya.R
+import app.kilya.data.local.prefsDataStore
 import app.kilya.domain.alert.QuietHours
 import app.kilya.domain.model.VibrationMode
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -104,8 +102,6 @@ interface AlertPreferences {
     val nightQuiet: Flow<Boolean>
     suspend fun setNightQuiet(enabled: Boolean)
 }
-
-private val Context.prefsDataStore: DataStore<Preferences> by preferencesDataStore(name = "kilya_prefs")
 
 @Singleton
 class DataStoreAlertPreferences @Inject constructor(@ApplicationContext context: Context) : AlertPreferences {
