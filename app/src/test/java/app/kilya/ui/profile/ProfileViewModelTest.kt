@@ -1,5 +1,6 @@
 package app.kilya.ui.profile
 
+import app.kilya.data.device.DeviceManager
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.SyncState
 import app.kilya.data.remote.auth.SessionEvents
@@ -22,6 +23,8 @@ import app.kilya.domain.model.PostureMinute
 import app.kilya.domain.model.ProfileFieldError
 import app.kilya.domain.stats.StatsRange
 import app.kilya.ui.stats.StatsViewModel
+import io.mockk.coEvery
+import io.mockk.mockk
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
@@ -78,7 +81,9 @@ class ProfileViewModelTest {
     private fun profile(): ProfileViewModel {
         val sync = PostureSync(store, posture, clock) { }
         val account = AccountActions(sync, store, users, session) { cleared++ }
-        return ProfileViewModel(users, session, account)
+        // Cihaz bölümü DeviceSetupTest'te; burada cihaz yok
+        val noDevice = mockk<DeviceManager> { coEvery { current() } returns null }
+        return ProfileViewModel(users, session, account, noDevice)
     }
 
     // ---- Kişisel bilgiler

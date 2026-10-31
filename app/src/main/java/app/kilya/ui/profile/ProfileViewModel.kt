@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.kilya.data.device.DeviceManager
 import app.kilya.data.session.AccountActions
 import app.kilya.data.session.SessionManager
 import app.kilya.domain.model.AppError
@@ -11,6 +12,8 @@ import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.AuthValidation
 import app.kilya.domain.model.CONSENT_VERSION
 import app.kilya.domain.model.ConsentType
+import app.kilya.domain.model.Device
+import app.kilya.domain.model.DeviceSettings
 import app.kilya.domain.model.FieldError
 import app.kilya.domain.model.Goal
 import app.kilya.domain.model.ProfileFieldError
@@ -61,10 +64,13 @@ data class ProfileState(
     val unsentBeforeSignOut: Int? = null,
     /** Dışa aktarılan JSON; arayüz dosya seçtirip yazdırır. */
     val exportJson: String? = null,
+    /** Kayıtlı cihaz (İş 6.5); yoksa `null`. */
+    val device: Device? = null,
+    val deviceSettings: DeviceSettings? = null,
 )
 
 /** Profilden ekran dışına çıkış. */
-enum class ProfileExit { SIGNED_OUT, ACCOUNT_DELETED }
+enum class ProfileExit { SIGNED_OUT, ACCOUNT_DELETED, DEVICE_REMOVED }
 
 /** Profil (İş 10.3): her değişiklik sunucuya gider; ardından oturumdaki kullanıcı yenilenir. */
 @HiltViewModel
@@ -72,6 +78,7 @@ class ProfileViewModel @Inject constructor(
     private val users: UserRepository,
     private val session: SessionManager,
     private val account: AccountActions,
+    private val devices: DeviceManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -93,6 +100,9 @@ class ProfileViewModel @Inject constructor(
                 is AppResult.Err -> _state.update { it.copy(error = p.error) }
             }
             (goals.await() as? AppResult.Ok)?.let { ok -> _state.update { it.copy(goals = ok.value) } }
+            devices.current()?.let { d ->
+                _state.update { it.copy(device = d, deviceSettings = (devices.settings() as? AppResult.Ok)?.value) }
+            }
             (consents.await() as? AppResult.Ok)?.let { ok ->
                 fun active(t: ConsentType) = ok.value.any { it.type == t && it.isActive && it.version == CONSENT_VERSION }
                 _state.update { it.copy(healthConsent = active(ConsentType.HEALTH_DATA), researchConsent = active(ConsentType.RESEARCH_SHARING)) }
@@ -213,6 +223,49 @@ class ProfileViewModel @Inject constructor(
                 runCatching { resolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } != null }.getOrDefault(false)
             }
             _state.update { if (ok) it.copy(notice = ProfileNotice.EXPORTED) else it.copy(error = AppError.Unknown()) }
+        }
+    }
+
+    // ---------------------------------------------------------------- Cihaz (İş 6.2, 6.5)
+
+    /** `true`: kaydedildi, pencere kapanabilir. */
+    suspend fun renameDevice(name: String): Boolean {
+        val text = name.trim()
+        if (text.isEmpty()) return true
+        _state.update { it.copy(busy = true) }
+        return when (val r = devices.rename(text)) {
+            is AppResult.Ok -> { _state.update { it.copy(busy = false, device = r.value, notice = ProfileNotice.SAVED) }; true }
+            is AppResult.Err -> { _state.update { it.copy(busy = false, error = r.error) }; false }
+        }
+    }
+
+    /** Eşik ve ölçüm aralığı; sınırlar backend'le aynı. İzleme sürüyorsa yeni ayarla yeniden başlar. */
+    fun saveDeviceSettings(thresholdDeg: Double, periodMs: Int) {
+        val current = _state.value.deviceSettings ?: return
+        val updated = current.copy(
+            angleThresholdDeg = thresholdDeg.coerceIn(DeviceSettings.ANGLE_THRESHOLD_DEG),
+            streamPeriodMs = periodMs.coerceIn(DeviceSettings.STREAM_PERIOD_MS),
+        )
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            when (val r = devices.saveSettings(updated)) {
+                is AppResult.Ok -> _state.update { it.copy(busy = false, deviceSettings = r.value, notice = ProfileNotice.SAVED) }
+                is AppResult.Err -> _state.update { it.copy(busy = false, error = r.error) }
+            }
+        }
+    }
+
+    /** Eşleştirmeyi kaldırır; ardından cihaz bağlama ekranına gidilir (İş 6.5). */
+    fun unpairDevice() {
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            when (val r = devices.unpair()) {
+                is AppResult.Ok -> {
+                    _state.update { it.copy(busy = false, device = null, deviceSettings = null) }
+                    _exits.send(ProfileExit.DEVICE_REMOVED)
+                }
+                is AppResult.Err -> _state.update { it.copy(busy = false, error = r.error) }
+            }
         }
     }
 

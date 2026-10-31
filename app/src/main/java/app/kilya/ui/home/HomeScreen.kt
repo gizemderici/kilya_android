@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.kilya.BuildConfig
 import app.kilya.R
 import app.kilya.domain.home.GroupLoad
 import app.kilya.domain.home.LoadLevel
@@ -89,15 +88,15 @@ data class HomeActions(
     val onConnectDevice: () -> Unit,
     val onCalibrate: () -> Unit,
     val onConsent: () -> Unit,
+    /** Cihaz kayıtlı ama izleme kapalıyken: izlemeyi başlat. */
+    val onStartTracking: () -> Unit = {},
 )
 
 @Composable
 fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
-    HomeContent(state, live, viewModel::refresh, actions) {
-        if (BuildConfig.DEBUG) DebugTrackingPanel()
-    }
+    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking))
 }
 
 /** Arayüz testleri için `internal` (İş 14.3). */
@@ -108,7 +107,6 @@ internal fun HomeContent(
     live: LiveStatus,
     onRefresh: () -> Unit,
     actions: HomeActions,
-    debug: @Composable () -> Unit = {},
 ) {
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -140,7 +138,6 @@ internal fun HomeContent(
                 body = stringResource(R.string.home_shortcut_calibration_body),
                 onClick = actions.onCalibrate,
             )
-            debug()
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -185,7 +182,7 @@ private fun ProblemCard(state: HomeState, live: LiveStatus, actions: HomeActions
         live == LiveStatus.NEEDS_CALIBRATION ->
             Triple(R.string.home_needs_calibration, R.string.home_needs_calibration_action, actions.onCalibrate)
         state.hasDevice == true && live == LiveStatus.NOT_TRACKING ->
-            Triple(R.string.home_not_tracking, R.string.home_not_tracking_action, actions.onConnectDevice)
+            Triple(R.string.home_not_tracking, R.string.home_not_tracking_action, actions.onStartTracking)
         state.problem == HomeProblem.OFFLINE -> Triple(R.string.home_problem_offline, null, null)
         state.problem == HomeProblem.SERVER -> Triple(R.string.home_problem_server, null, null)
         else -> return

@@ -11,10 +11,12 @@ data class OnboardingStatus(
     val hasGoals: Boolean,
     val hasHealthConsent: Boolean,
     val hasDevice: Boolean,
+    /** Cihazın sunucuda aktif kalibrasyonu var mı (İş 6.6). */
+    val hasCalibration: Boolean = true,
 )
 
 /** Uygulama açılınca gösterilecek ilk ekran. */
-enum class StartPoint { Welcome, Goals, Consent, DeviceConnect, Home }
+enum class StartPoint { Welcome, Goals, Consent, DeviceConnect, Calibration, Home }
 
 /** Onboarding durumunu sağlayan kaynak. `null` = oturum yok. */
 fun interface OnboardingStatusSource {
@@ -22,7 +24,8 @@ fun interface OnboardingStatusSource {
 }
 
 /**
- * Sıra: hedef → KVKK (HEALTH_DATA) onayı → cihaz → ana ekran.
+ * Sıra: hedef → KVKK (HEALTH_DATA) onayı → cihaz → kalibrasyon → ana ekran.
+ * Kurulum yarıda kalırsa kaldığı adımdan sürer (İş 6.6).
  * Onay olmadan sunucu duruş verisini 403 ile reddettiği için cihaz adımı
  * onaydan sonra gelir.
  */
@@ -31,6 +34,7 @@ fun startPointFor(status: OnboardingStatus?): StartPoint = when {
     !status.hasGoals -> StartPoint.Goals
     !status.hasHealthConsent -> StartPoint.Consent
     !status.hasDevice -> StartPoint.DeviceConnect
+    !status.hasCalibration -> StartPoint.Calibration
     else -> StartPoint.Home
 }
 

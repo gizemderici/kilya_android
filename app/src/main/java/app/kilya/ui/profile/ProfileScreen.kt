@@ -15,6 +15,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -75,6 +77,9 @@ data class ProfileNav(
     val onEditGoals: () -> Unit,
     /** Çıkış ya da hesap silme sonrası: karşılama ekranı, yığın temizlenir. */
     val onSignedOut: () -> Unit,
+    /** Cihaz yokken ya da eşleştirme kaldırılınca (İş 6.5). */
+    val onConnectDevice: () -> Unit,
+    val onCalibrate: () -> Unit,
 )
 
 @Composable
@@ -83,15 +88,22 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val onSignedOut by rememberUpdatedState(nav.onSignedOut)
+    val currentNav by rememberUpdatedState(nav)
 
     var editing by rememberSaveable { mutableStateOf<ProfileField?>(null) }
     var changingPassword by rememberSaveable { mutableStateOf(false) }
     var confirmRevokeHealth by rememberSaveable { mutableStateOf(false) }
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
     var confirmAnonymousSignOut by rememberSaveable { mutableStateOf(false) }
+    var renamingDevice by rememberSaveable { mutableStateOf(false) }
+    var editingDeviceSettings by rememberSaveable { mutableStateOf(false) }
+    var confirmUnpair by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(viewModel) { viewModel.exits.collect { onSignedOut() } }
+    LaunchedEffect(viewModel) {
+        viewModel.exits.collect {
+            if (it == ProfileExit.DEVICE_REMOVED) currentNav.onConnectDevice() else currentNav.onSignedOut()
+        }
+    }
 
     val createFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         viewModel.writeExport(context.contentResolver, uri)
@@ -174,6 +186,34 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                 InfoRow(R.string.profile_goals_edit, "", note = note, onClick = nav.onEditGoals)
             }
 
+            // Cihaz (İş 6.2, 6.5)
+            SectionTitle(R.string.profile_section_device)
+            Section {
+                val device = state.device
+                if (device == null) {
+                    InfoRow(R.string.profile_device_connect, "", note = stringResource(R.string.profile_device_none), onClick = nav.onConnectDevice)
+                } else {
+                    InfoRow(R.string.profile_device_name, device.name) { renamingDevice = true }
+                    Divider()
+                    InfoRow(R.string.profile_device_firmware, device.firmwareVersion.orEmpty())
+                    state.deviceSettings?.let { s ->
+                        Divider()
+                        InfoRow(
+                            R.string.profile_device_settings,
+                            "",
+                            note = stringResource(R.string.profile_threshold) + ": " +
+                                stringResource(R.string.profile_threshold_value, s.angleThresholdDeg.toInt()) + " · " +
+                                stringResource(R.string.profile_period) + ": " +
+                                stringResource(R.string.profile_period_value, s.streamPeriodMs),
+                        ) { editingDeviceSettings = true }
+                    }
+                    Divider()
+                    InfoRow(R.string.profile_device_calibrate, "", onClick = nav.onCalibrate)
+                    Divider()
+                    InfoRow(R.string.profile_device_unpair, "", danger = true) { confirmUnpair = true }
+                }
+            }
+
             // Onaylar
             SectionTitle(R.string.profile_section_consents)
             Section {
@@ -246,6 +286,37 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
             onChange = viewModel::clearPasswordProblem,
             onSave = { current, new -> scope.launch { if (viewModel.changePassword(current, new)) changingPassword = false } },
             onDismiss = { viewModel.clearPasswordProblem(); changingPassword = false },
+        )
+    }
+
+    if (renamingDevice) {
+        TextDialog(
+            title = R.string.profile_device_name,
+            initial = state.device?.name.orEmpty(),
+            busy = state.busy,
+            onSave = { value -> scope.launch { if (viewModel.renameDevice(value)) renamingDevice = false } },
+            onDismiss = { renamingDevice = false },
+        )
+    }
+
+    if (editingDeviceSettings) {
+        state.deviceSettings?.let { s ->
+            DeviceSettingsDialog(
+                thresholdDeg = s.angleThresholdDeg.toInt(),
+                periodMs = s.streamPeriodMs,
+                onSave = { t, period -> editingDeviceSettings = false; viewModel.saveDeviceSettings(t.toDouble(), period) },
+                onDismiss = { editingDeviceSettings = false },
+            )
+        }
+    }
+
+    if (confirmUnpair) {
+        ConfirmDialog(
+            title = R.string.profile_unpair_title,
+            body = stringResource(R.string.profile_unpair_body),
+            confirm = R.string.profile_device_unpair,
+            onConfirm = { confirmUnpair = false; viewModel.unpairDevice() },
+            onDismiss = { confirmUnpair = false },
         )
     }
 
@@ -411,6 +482,57 @@ private fun EditFieldDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+@Composable
+private fun TextDialog(title: Int, initial: String, busy: Boolean, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var value by rememberSaveable { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(title)) },
+        text = { KilyaTextField(value = value, onValueChange = { value = it.take(40) }, label = "") },
+        confirmButton = { TextButton(onClick = { onSave(value) }, enabled = !busy) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/** Eşik 5–45° (1° adım), ölçüm aralığı hazır seçeneklerden (İş 6.2). */
+@Composable
+private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int, Int) -> Unit, onDismiss: () -> Unit) {
+    var threshold by rememberSaveable { mutableIntStateOf(thresholdDeg) }
+    var period by rememberSaveable { mutableIntStateOf(periodMs) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_device_settings)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.profile_threshold), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.profile_threshold_body), style = MaterialTheme.typography.bodySmall, color = InkMuted)
+                Text(stringResource(R.string.profile_threshold_value, threshold), style = MaterialTheme.typography.titleMedium)
+                Slider(
+                    value = threshold.toFloat(),
+                    onValueChange = { threshold = it.toInt() },
+                    valueRange = 5f..45f,
+                    steps = 39,
+                )
+                Text(stringResource(R.string.profile_period), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.profile_period_body), style = MaterialTheme.typography.bodySmall, color = InkMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PERIOD_CHOICES.forEach { choice ->
+                        FilterChip(
+                            selected = period == choice,
+                            onClick = { period = choice },
+                            label = { Text(stringResource(R.string.profile_period_value, choice)) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(threshold, period) }) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+private val PERIOD_CHOICES = listOf(200, 400, 1000)
 
 @Composable
 private fun PasswordDialog(

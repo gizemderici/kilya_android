@@ -40,6 +40,8 @@ class ServerOnboardingStatusSource @Inject constructor(
             if (g !is AppResult.Ok || c !is AppResult.Ok || d !is AppResult.Ok) {
                 return@coroutineScope OnboardingStatus(hasGoals = true, hasHealthConsent = true, hasDevice = true)
             }
+            // Cihaz varsa aktif kalibrasyonu da olmalı; yoksa kurulum kalibrasyondan sürer
+            val hasCalibration = d.value.firstOrNull()?.let { devices.getActiveCalibration(it.id) is AppResult.Ok } ?: true
             OnboardingStatus(
                 hasGoals = g.value.isNotEmpty(),
                 // Onay metni değiştiyse (sürüm farklı) yeniden onay istenir (İş 4.2)
@@ -47,6 +49,7 @@ class ServerOnboardingStatusSource @Inject constructor(
                     it.type == ConsentType.HEALTH_DATA && it.isActive && it.version == CONSENT_VERSION
                 },
                 hasDevice = d.value.isNotEmpty(),
+                hasCalibration = hasCalibration,
             )
         }
     }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kilya.data.ble.BleClient
 import app.kilya.data.ble.BleConnectionState
+import app.kilya.data.device.DeviceManager
 import app.kilya.data.local.CachedToday
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.TodayStore
@@ -73,6 +74,7 @@ class HomeViewModel @Inject constructor(
     private val cache: TodayStore,
     private val session: SessionManager,
     private val clock: AppClock,
+    private val deviceManager: DeviceManager,
     tracking: TrackingController,
     ble: BleClient,
 ) : ViewModel() {
@@ -132,6 +134,11 @@ class HomeViewModel @Inject constructor(
             updateProvisional()
             _state.update { it.copy(loading = false, refreshing = false, problem = problem) }
         }
+    }
+
+    /** "Yeniden bağlan": kayıtlı cihazla izlemeyi başlatır. */
+    fun startTracking() {
+        viewModelScope.launch { deviceManager.startTracking() }
     }
 
     private fun show(cached: CachedToday) = _state.update {

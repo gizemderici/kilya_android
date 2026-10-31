@@ -25,7 +25,8 @@ sealed interface Route {
     @Serializable data object ProfileInfo : Route
     @Serializable data object DeviceConnect : Route
     @Serializable data object Permissions : Route
-    @Serializable data object Calibration : Route
+    /** [setup]: kurulumun parçası; bitince ana ekrana geçilir. Değilse geri dönülür. */
+    @Serializable data class Calibration(val setup: Boolean = false) : Route
 
     // Alt menüdeki ana bölümler (Aşama 9–10)
     @Serializable data object Home : Route
@@ -38,5 +39,6 @@ fun StartPoint.toRoute(): Route = when (this) {
     StartPoint.Goals -> Route.Goals
     StartPoint.Consent -> Route.Consent
     StartPoint.DeviceConnect -> Route.DeviceConnect
+    StartPoint.Calibration -> Route.Calibration(setup = true)
     StartPoint.Home -> Route.Home
 }

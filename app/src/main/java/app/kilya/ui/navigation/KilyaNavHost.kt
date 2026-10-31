@@ -13,6 +13,8 @@ import app.kilya.ui.auth.LoginScreen
 import app.kilya.ui.auth.RegisterScreen
 import app.kilya.ui.auth.ResetPasswordScreen
 import app.kilya.ui.auth.WelcomeScreen
+import app.kilya.ui.device.CalibrationScreen
+import app.kilya.ui.device.DeviceConnectScreen
 import app.kilya.ui.device.PermissionsScreen
 import app.kilya.ui.home.HomeActions
 import app.kilya.ui.home.HomeScreen
@@ -25,8 +27,8 @@ import app.kilya.ui.profile.ProfileScreen
 import app.kilya.ui.stats.StatsScreen
 
 /**
- * Tüm ekranların bağlandığı yer. Ekranlar şimdilik [PlaceholderScreen];
- * her aşamada gerçeğiyle değiştirilir, geçişler burada kalır.
+ * Tüm ekranların bağlandığı yer: ekranlar arası geçişler burada, ekranlar
+ * yalnızca geri çağrı (callback) alır.
  */
 @Composable
 fun KilyaNavHost(
@@ -100,31 +102,24 @@ fun KilyaNavHost(
             ProfileInfoScreen(onNavigate = navController::handleAuthNavigation)
         }
         composable<Route.DeviceConnect> {
-            PlaceholderScreen(
-                title = R.string.title_device_connect,
-                actions = listOf(
-                    PlaceholderAction(R.string.action_continue) { navController.navigate(Route.Permissions) },
-                ),
+            DeviceConnectScreen(
+                onNeedPermissions = { navController.navigate(Route.Permissions) },
+                // Kayıttan sonra kalibrasyon; geri tuşu cihaz aramaya dönmesin
+                onPaired = {
+                    navController.navigate(Route.Calibration(setup = true)) {
+                        popUpTo<Route.DeviceConnect> { inclusive = true }
+                    }
+                },
+                // Kurulumda geri dönülecek ekran yok; profilden/ana ekrandan gelindiyse var
+                onClose = if (navController.previousBackStackEntry != null) back else null,
             )
         }
         composable<Route.Permissions> {
-            PermissionsScreen(
-                // Hazır olunca izin ekranı yığından çıkar: geri tuşu ona dönmesin
-                onReady = {
-                    navController.navigate(Route.Calibration) {
-                        popUpTo<Route.Permissions> { inclusive = true }
-                    }
-                },
-                onClose = back,
-            )
+            // Hazır olunca cihaz aramaya dönülür; arama orada kaldığı yerden başlar
+            PermissionsScreen(onReady = back, onClose = back)
         }
         composable<Route.Calibration> {
-            PlaceholderScreen(
-                title = R.string.title_calibration,
-                actions = listOf(
-                    PlaceholderAction(R.string.placeholder_finish_setup) { navController.navigateToMainClearingStack() },
-                ),
-            )
+            CalibrationScreen(onHome = { navController.navigateToMainClearingStack() }, onBack = back)
         }
 
         // --- Ana bölümler (alt menü) ---
@@ -132,7 +127,7 @@ fun KilyaNavHost(
             HomeScreen(
                 HomeActions(
                     onConnectDevice = { navController.navigate(Route.DeviceConnect) },
-                    onCalibrate = { navController.navigate(Route.Calibration) },
+                    onCalibrate = { navController.navigate(Route.Calibration()) },
                     onConsent = { navController.navigate(Route.Consent) },
                 ),
             )
@@ -146,6 +141,8 @@ fun KilyaNavHost(
                     onCreateAccount = { navController.navigate(Route.Register(upgrade = true)) },
                     onEditGoals = { navController.navigate(Route.GoalsEdit) },
                     onSignedOut = { navController.navigateToWelcomeClearingStack() },
+                    onConnectDevice = { navController.navigate(Route.DeviceConnect) },
+                    onCalibrate = { navController.navigate(Route.Calibration()) },
                 ),
             )
         }

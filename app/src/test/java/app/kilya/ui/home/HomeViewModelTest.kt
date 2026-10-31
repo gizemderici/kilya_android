@@ -1,6 +1,7 @@
 package app.kilya.ui.home
 
 import app.kilya.data.ble.fake.FakeBleDevice
+import app.kilya.data.device.DeviceManager
 import app.kilya.data.ble.fake.Scenario
 import app.kilya.data.local.CachedToday
 import app.kilya.data.local.MinuteMerge
@@ -83,7 +84,7 @@ class HomeViewModelTest {
         val ble = FakeBleDevice(backgroundScope, clock, Scenario.good())
         val tracking = TrackingController(ble, store, mockk<SyncScheduler>(relaxed = true), clock, backgroundScope)
         val sync = PostureSync(store, posture, clock) { }
-        return HomeViewModel(stats, devices, sync, store, cache, session, clock, tracking, ble)
+        return HomeViewModel(stats, devices, sync, store, cache, session, clock, mockk<DeviceManager>(relaxed = true), tracking, ble)
     }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(dispatcher) { block() }

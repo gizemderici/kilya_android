@@ -32,6 +32,12 @@ class StartPointTest {
     }
 
     @Test
+    fun calibrationAfterDevice() {
+        assertEquals(StartPoint.Calibration, startPointFor(done.copy(hasCalibration = false)))
+        assertEquals(StartPoint.DeviceConnect, startPointFor(done.copy(hasDevice = false, hasCalibration = false)))
+    }
+
+    @Test
     fun completedOnboardingGoesHome() {
         assertEquals(StartPoint.Home, startPointFor(done))
     }

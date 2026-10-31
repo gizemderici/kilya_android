@@ -3,7 +3,9 @@ package app.kilya.core.di
 import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
+import app.kilya.data.device.TrackingLauncher
 import app.kilya.data.local.DataStoreTodayCache
+import app.kilya.data.local.DeviceDao
 import app.kilya.data.local.KilyaDatabase
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.RoomPostureStore
@@ -11,6 +13,7 @@ import app.kilya.data.local.TodayStore
 import app.kilya.data.session.LocalDataCleaner
 import app.kilya.data.session.RoomLocalDataCleaner
 import app.kilya.data.sync.MissingDeviceHandler
+import app.kilya.data.tracking.KilyaForegroundService
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -43,6 +46,14 @@ abstract class DataModule {
         @Provides
         @Singleton
         fun workManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
+
+        @Provides
+        fun deviceDao(db: KilyaDatabase): DeviceDao = db.devices()
+
+        /** Ön plan servisi uygulama ön plandayken başlatılır (Android 12+ arka plandan izin vermez). */
+        @Provides
+        fun trackingLauncher(@ApplicationContext context: Context): TrackingLauncher =
+            TrackingLauncher { KilyaForegroundService.start(context, it) }
 
         /** Yerel cihaz kaydı silinir; yeniden eşleştirme isteği cihaz ekranında (Aşama 6). */
         @Provides

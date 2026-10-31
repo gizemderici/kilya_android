@@ -58,7 +58,6 @@
     <string name="title_reset">Yeni parola belirle</string>
     <string name="title_goals">Hedefin ne?</string>
     <string name="title_consent">Verilerin ve onayın</string>
-    <string name="title_device_connect">Cihazını bağla</string>
     <string name="title_permissions">Bluetooth izni gerekli</string>
     <string name="title_calibration">Kalibrasyon</string>
     <string name="title_stats">İstatistikler</string>
@@ -233,6 +232,64 @@
     <string name="action_save">Kaydet</string>
     <string name="action_cancel">Vazgeç</string>
 
+    <!-- Cihaz kurulumu (Aşama 6) -->
+    <string name="device_connect_title">Cihazına bağlan</string>
+    <string name="device_connect_body">Cihazının açık ve yakınında olduğundan emin ol, sonra \"Cihazımı bul\"a dokun.</string>
+    <string name="device_find">Cihazımı bul</string>
+    <string name="device_scanning">Cihaz aranıyor…</string>
+    <string name="device_found_title">Bulunan cihazlar</string>
+    <string name="device_found_hint">Bağlanmak için cihazına dokun.</string>
+    <string name="device_signal">Sinyal: %1$d dBm</string>
+    <string name="device_connecting">Bağlanılıyor…</string>
+    <string name="device_not_found">Cihaz bulunamadı. Cihazının açık olduğundan emin olup tekrar dene.</string>
+    <string name="device_taken">Bu cihaz başka bir hesaba bağlı.</string>
+    <string name="device_connect_failed">Cihaza bağlanılamadı. Yaklaştırıp tekrar dene.</string>
+    <string name="device_try_again">Tekrar ara</string>
+    <string name="calibration_subtitle">Sana uygun duruşu bulalım.</string>
+    <string name="calibration_info">Kalibrasyon sistemi senin vücuduna ve duruşuna göre ayarlar. Yalnızca birkaç saniye sürer.</string>
+    <string name="calibration_step1_title">Pozisyon al</string>
+    <string name="calibration_step1_body">Rahat ve dik bir şekilde otur ya da ayakta dur.</string>
+    <string name="calibration_step2_title">Kıpırdama</string>
+    <string name="calibration_step2_body">Ölçüm sürerken duruşunu sabit tut.</string>
+    <string name="calibration_step3_title">Ayarlıyoruz</string>
+    <string name="calibration_step3_body">Cihaz bu duruşu senin doğru duruşun olarak kaydeder.</string>
+    <string name="calibration_step4_title">Hazırsın</string>
+    <string name="calibration_step4_body">Bundan sonra duruşun bu referansa göre izlenir.</string>
+    <string name="calibration_start">Şimdi kalibre et</string>
+    <string name="calibration_running">Dik dur, kıpırdama…</string>
+    <string name="calibration_progress_cd">Kalibrasyon yüzde %1$d</string>
+    <string name="calibration_saving">Kaydediliyor…</string>
+    <string name="calibration_done">Kalibrasyon tamamlandı</string>
+    <string name="calibration_done_body">Duruşun artık bu referansa göre izlenecek.</string>
+    <string name="calibration_last">Son kalibrasyon: %1$s</string>
+    <string name="calibration_never">Henüz kalibre edilmedi</string>
+    <string name="calibration_reset">Kalibrasyonu sıfırla</string>
+    <string name="calibration_reset_done">Cihazdaki kalibrasyon sıfırlandı. Yeniden kalibre etmelisin.</string>
+    <string name="calibration_error_moving">Hareket algılandı. Kıpırdamadan tekrar dene.</string>
+    <string name="calibration_error_busy">Cihaz meşgul. Birkaç saniye sonra tekrar dene.</string>
+    <string name="calibration_error_sensor">Cihazın sensöründe bir sorun var. Cihazı kapatıp açmayı dene.</string>
+    <string name="calibration_error_not_connected">Cihaz bağlı değil. Cihazının açık ve yakında olduğundan emin ol.</string>
+    <string name="calibration_error_no_device">Önce bir cihaz bağlamalısın.</string>
+    <string name="calibration_error_timeout">Cihaz yanıt vermedi. Tekrar dene.</string>
+    <string name="calibration_error_status">Cihaz kalibrasyonu reddetti (kod %1$d).</string>
+    <string name="calibration_error_save">Kalibrasyon kaydedilemedi.</string>
+    <string name="profile_section_device">Cihazım</string>
+    <string name="profile_device_none">Bağlı cihaz yok</string>
+    <string name="profile_device_connect">Cihaz bağla</string>
+    <string name="profile_device_name">Cihaz adı</string>
+    <string name="profile_device_firmware">Yazılım sürümü</string>
+    <string name="profile_device_calibrate">Yeniden kalibre et</string>
+    <string name="profile_device_unpair">Eşleştirmeyi kaldır</string>
+    <string name="profile_unpair_title">Eşleştirme kaldırılsın mı?</string>
+    <string name="profile_unpair_body">Duruş takibi durur ve cihaz hesabından ayrılır. Geçmiş verilerin silinmez. Yeniden kullanmak için cihazı tekrar bağlaman gerekir.</string>
+    <string name="profile_device_settings">Cihaz ayarları</string>
+    <string name="profile_threshold">Duruş eşiği</string>
+    <string name="profile_threshold_body">Bu açıdan fazla öne ya da yana eğilmek kötü duruş sayılır.</string>
+    <string name="profile_threshold_value">%1$d°</string>
+    <string name="profile_period">Ölçüm aralığı</string>
+    <string name="profile_period_body">Cihazın ne sıklıkla ölçüm göndereceği. Kısa aralık daha çok pil harcar.</string>
+    <string name="profile_period_value">%1$d ms</string>
+
     <!-- Ön plan servisi (İş 7.1) -->
     <string name="tracking_channel_name">Duruş takibi</string>
     <string name="tracking_notification_title">Kilya</string>
@@ -311,7 +368,5 @@
     <string name="ble_status_unknown">Cihaz beklenmeyen bir hata bildirdi.</string>
 
     <!-- Geçici yer tutucu ekranlar (Aşama 3–10'da gerçekleriyle değişecek) -->
-    <string name="placeholder_message">Bu ekran henüz hazır değil. Akışı denemek için aşağıdaki adımları kullan.</string>
-    <string name="placeholder_finish_setup">Kurulumu bitir</string>
     <string name="action_sign_out">Çıkış yap</string>
 </resources>
