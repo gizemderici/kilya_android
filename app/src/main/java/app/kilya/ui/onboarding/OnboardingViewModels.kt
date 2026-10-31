@@ -10,6 +10,7 @@ import app.kilya.domain.model.GoalType
 import app.kilya.domain.model.ProfileFieldError
 import app.kilya.domain.model.ProfileRules
 import app.kilya.domain.model.ProfileUpdate
+import app.kilya.data.session.SessionManager
 import app.kilya.domain.repository.UserRepository
 import app.kilya.ui.auth.AuthFormViewModel
 import app.kilya.ui.auth.FormError
@@ -162,7 +163,10 @@ data class ProfileInfoState(
 )
 
 @HiltViewModel
-class ProfileInfoViewModel @Inject constructor(private val users: UserRepository) : AuthFormViewModel() {
+class ProfileInfoViewModel @Inject constructor(
+    private val users: UserRepository,
+    private val session: SessionManager,
+) : AuthFormViewModel() {
     private val _state = MutableStateFlow(ProfileInfoState())
     val state: StateFlow<ProfileInfoState> = _state.asStateFlow()
 
@@ -211,7 +215,11 @@ class ProfileInfoViewModel @Inject constructor(private val users: UserRepository
         _state.update { it.copy(submitting = true, error = null) }
         viewModelScope.launch {
             when (val result = users.updateProfile(update)) {
-                is AppResult.Ok -> navigate(Route.DeviceConnect, clearBackStack = true)
+                is AppResult.Ok -> {
+                    // Oturumdaki kullanıcı (ana ekrandaki ad) yeni bilgilerle güncellensin
+                    session.refresh()
+                    navigate(Route.DeviceConnect, clearBackStack = true)
+                }
                 is AppResult.Err -> _state.update { it.copy(submitting = false, error = result.error.toFormError()) }
             }
         }

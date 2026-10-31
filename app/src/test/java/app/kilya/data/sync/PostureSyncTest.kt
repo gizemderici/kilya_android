@@ -257,6 +257,11 @@ class PostureSyncTest {
             rows.filter { (k, v) -> k.first == deviceId && v.state == SyncState.PENDING && k.second in notBefore..notAfter }
                 .values.map { it.minute }.take(limit)
 
+        override fun observePendingCount() = kotlinx.coroutines.flow.flowOf(0)
+
+        override suspend fun pendingBetween(from: Instant, to: Instant) =
+            rows.filter { (k, v) -> v.state == SyncState.PENDING && k.second >= from && k.second < to }.values.map { it.minute }
+
         override suspend fun mark(deviceId: String, minuteStarts: List<Instant>, state: SyncState, at: Instant) {
             minuteStarts.forEach { m ->
                 rows[deviceId to m]?.takeIf { it.state == SyncState.PENDING }?.let { rows[deviceId to m] = it.copy(state = state) }

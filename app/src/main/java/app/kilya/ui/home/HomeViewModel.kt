@@ -1,0 +1,161 @@
+package app.kilya.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.kilya.data.ble.BleClient
+import app.kilya.data.ble.BleConnectionState
+import app.kilya.data.local.CachedToday
+import app.kilya.data.local.PostureStore
+import app.kilya.data.local.TodayStore
+import app.kilya.data.session.Session
+import app.kilya.data.session.SessionManager
+import app.kilya.data.sync.PostureSync
+import app.kilya.data.sync.SyncOutcome
+import app.kilya.data.tracking.TrackingController
+import app.kilya.data.tracking.TrackingState
+import app.kilya.domain.home.GroupLoad
+import app.kilya.domain.home.ProvisionalToday
+import app.kilya.domain.model.AppClock
+import app.kilya.domain.model.AppError
+import app.kilya.domain.model.AppResult
+import app.kilya.domain.model.Recommendation
+import app.kilya.domain.model.TodayStats
+import app.kilya.domain.posture.IgnoreReason
+import app.kilya.domain.posture.PostureState
+import app.kilya.domain.repository.DeviceRepository
+import app.kilya.domain.repository.StatsRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.ZoneId
+import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Ana ekranın tek seferde göstermesi gereken her şey (İş 9.1–9.4). */
+data class HomeState(
+    val loading: Boolean = true,
+    val refreshing: Boolean = false,
+    val displayName: String? = null,
+    val today: TodayStats? = null,
+    /** Bugünün gönderilmemiş dakikalarıyla geçici değer; varsa ekranda "eşitlenmedi". */
+    val provisional: ProvisionalToday? = null,
+    val groups: List<GroupLoad> = emptyList(),
+    val recommendations: List<Recommendation> = emptyList(),
+    /** Sunucudan son başarılı alış zamanı (önbellekten gelebilir). */
+    val lastSyncedAt: Instant? = null,
+    val hasDevice: Boolean? = null,
+    val problem: HomeProblem? = null,
+) {
+    val score: Int? get() = provisional?.score ?: today?.score
+    val hasData: Boolean get() = score != null
+}
+
+/** Ekranda bir mesaj ve sonraki adımla gösterilen durum (İş 9.4). */
+enum class HomeProblem { OFFLINE, CONSENT_REQUIRED, SERVER }
+
+/** Şu anki duruş, cihazdan anlık (İş 9.1). */
+enum class LiveStatus { NOT_TRACKING, CONNECTING, RECONNECTING, WAITING, GOOD, BAD, MOVING, NEEDS_CALIBRATION }
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val stats: StatsRepository,
+    private val devices: DeviceRepository,
+    private val sync: PostureSync,
+    private val store: PostureStore,
+    private val cache: TodayStore,
+    private val session: SessionManager,
+    private val clock: AppClock,
+    tracking: TrackingController,
+    ble: BleClient,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(HomeState())
+    val state: StateFlow<HomeState> = _state.asStateFlow()
+
+    val live: StateFlow<LiveStatus> = combine(tracking.state, ble.state, tracking.live) { t, b, sample ->
+        when {
+            t !is TrackingState.Active -> LiveStatus.NOT_TRACKING
+            b is BleConnectionState.Reconnecting -> LiveStatus.RECONNECTING
+            b !is BleConnectionState.Streaming -> LiveStatus.CONNECTING
+            sample == null -> LiveStatus.WAITING
+            sample.ignoreReason == IgnoreReason.NOT_CALIBRATED -> LiveStatus.NEEDS_CALIBRATION
+            sample.ignoreReason == IgnoreReason.MOVING -> LiveStatus.MOVING
+            sample.state == PostureState.BAD -> LiveStatus.BAD
+            sample.state == PostureState.GOOD -> LiveStatus.GOOD
+            else -> LiveStatus.WAITING
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveStatus.NOT_TRACKING)
+
+    private val user get() = (session.session.value as? Session.SignedIn)?.user
+
+    init {
+        viewModelScope.launch {
+            user?.let { u -> cache.load(u.id)?.let { show(it) } }
+            refresh()
+        }
+        // Dakika yazıldıkça ya da gönderildikçe geçici değer güncellensin
+        viewModelScope.launch {
+            store.observePendingCount().drop(1).collect { updateProvisional() }
+        }
+    }
+
+    /** Açılışta ve aşağı çekince: önce bekleyen veriyi gönder, sonra bugünü çek (İş 9.1). */
+    fun refresh() {
+        if (_state.value.refreshing) return
+        _state.update { it.copy(refreshing = true, displayName = user?.displayName) }
+        viewModelScope.launch {
+            var problem: HomeProblem? = null
+            when (sync.run()) {
+                SyncOutcome.ConsentRequired -> problem = HomeProblem.CONSENT_REQUIRED
+                else -> Unit
+            }
+            val recs = async { stats.recommendationsToday() }
+            val deviceList = async { devices.list() }
+            when (val r = stats.today()) {
+                is AppResult.Ok -> {
+                    val cached = CachedToday(r.value, clock.now())
+                    user?.let { cache.save(it.id, cached) }
+                    show(cached)
+                }
+                is AppResult.Err -> problem = problem ?: problemOf(r.error)
+            }
+            (recs.await() as? AppResult.Ok)?.let { ok -> _state.update { it.copy(recommendations = ok.value) } }
+            (deviceList.await() as? AppResult.Ok)?.let { ok -> _state.update { it.copy(hasDevice = ok.value.isNotEmpty()) } }
+            updateProvisional()
+            _state.update { it.copy(loading = false, refreshing = false, problem = problem) }
+        }
+    }
+
+    private fun show(cached: CachedToday) = _state.update {
+        it.copy(
+            loading = false,
+            today = cached.stats,
+            groups = GroupLoad.from(cached.stats.regionLoads),
+            lastSyncedAt = cached.fetchedAt,
+        )
+    }
+
+    private suspend fun updateProvisional() {
+        val zone = user?.timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
+        val now = clock.now()
+        val localDate = now.atZone(zone).toLocalDate()
+        val pending = store.pendingBetween(localDate.atStartOfDay(zone).toInstant(), now.plusSeconds(60))
+        // Önbellekte dünün özeti kaldıysa bugüne karıştırma
+        _state.update { s -> s.copy(provisional = ProvisionalToday.combine(s.today?.takeIf { it.date == localDate }, pending)) }
+    }
+
+    private fun problemOf(error: AppError): HomeProblem = when (error) {
+        AppError.Network -> HomeProblem.OFFLINE
+        AppError.ConsentRequired -> HomeProblem.CONSENT_REQUIRED
+        else -> HomeProblem.SERVER
+    }
+
+}

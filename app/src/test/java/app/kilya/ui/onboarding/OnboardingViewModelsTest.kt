@@ -1,6 +1,11 @@
 package app.kilya.ui.onboarding
 
+import app.kilya.data.remote.auth.SessionEvents
+import app.kilya.data.repository.fake.FakeAuthRepository
 import app.kilya.data.repository.fake.FakeUserRepository
+import app.kilya.data.session.Session
+import app.kilya.data.session.SessionManager
+import kotlinx.coroutines.CoroutineScope
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.CONSENT_VERSION
 import app.kilya.domain.model.Consent
@@ -35,6 +40,8 @@ class OnboardingViewModelsTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val users = FakeUserRepository()
+    private val auth = FakeAuthRepository()
+    private val session by lazy { SessionManager(auth, users, { "Europe/Istanbul" }, SessionEvents(), CoroutineScope(dispatcher)) }
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -139,7 +146,8 @@ class OnboardingViewModelsTest {
 
     @Test
     fun profileSendsOnlyFilledFieldsAndLeavesOnboarding() = test {
-        val vm = ProfileInfoViewModel(users)
+        auth.register("ayse@example.com", "parola123")
+        val vm = ProfileInfoViewModel(users, session)
         advanceUntilIdle()
         vm.onName("  Ayşe ")
         vm.onHeight("168cm")
@@ -148,13 +156,14 @@ class OnboardingViewModelsTest {
 
         assertEquals(AuthNavigation(Route.DeviceConnect, clearBackStack = true), vm.navigation.first())
         assertEquals("Ayşe", users.user.displayName)
+        assertEquals("ana ekrandaki ad güncel", "Ayşe", (session.session.value as Session.SignedIn).user?.displayName)
         assertEquals(168, users.user.heightCm)
         assertNull(users.user.weightKg)
     }
 
     @Test
     fun profileValidatesRangesBeforeSending() = test {
-        val vm = ProfileInfoViewModel(users)
+        val vm = ProfileInfoViewModel(users, session)
         advanceUntilIdle()
         vm.onWeight("5")
         vm.onBirthYear("1800")
@@ -168,7 +177,7 @@ class OnboardingViewModelsTest {
 
     @Test
     fun emptyProfileSkipsWithoutServerCall() = test {
-        val vm = ProfileInfoViewModel(users)
+        val vm = ProfileInfoViewModel(users, session)
         advanceUntilIdle()
         vm.save()
         advanceUntilIdle()

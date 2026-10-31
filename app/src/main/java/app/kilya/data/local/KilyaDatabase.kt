@@ -14,6 +14,7 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Update
 import java.time.Instant
+import kotlinx.coroutines.flow.Flow
 
 /*
  * Yerel veritabanı (İş 8.1). Şema her sürümde `app/schemas/`'a yazılır; sürüm
@@ -102,6 +103,14 @@ interface PostureMinuteDao {
            ORDER BY minuteStart LIMIT :limit""",
     )
     suspend fun pending(deviceId: String, notBefore: Instant, notAfter: Instant, limit: Int): List<PostureMinuteEntity>
+
+    /** Tüm cihazların bu aralıktaki gönderilmemiş dakikaları (ana ekrandaki geçici değer, İş 9.1). */
+    @Query("SELECT * FROM posture_minute WHERE syncState = 'PENDING' AND minuteStart >= :from AND minuteStart < :to")
+    suspend fun pendingBetween(from: Instant, to: Instant): List<PostureMinuteEntity>
+
+    /** Bekleyen dakika sayısı; değiştikçe yayınlanır (ana ekran geçici değeri). */
+    @Query("SELECT COUNT(*) FROM posture_minute WHERE syncState = 'PENDING'")
+    fun observePendingCount(): Flow<Int>
 
     @Query("SELECT deviceId, COUNT(*) AS count FROM posture_minute WHERE syncState = 'PENDING' GROUP BY deviceId")
     suspend fun pendingCounts(): List<PendingCount>

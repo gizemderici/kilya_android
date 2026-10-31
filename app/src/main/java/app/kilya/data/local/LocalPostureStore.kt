@@ -10,6 +10,7 @@ import javax.inject.Singleton
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 
 /**
@@ -22,8 +23,14 @@ interface PostureStore {
 
     suspend fun pendingCounts(): Map<String, Int>
 
+    /** Toplam bekleyen dakika sayısı; yazma ve gönderimde değişir. */
+    fun observePendingCount(): Flow<Int>
+
     /** En eskiden yeniye, [notBefore]..[notAfter] arasında en fazla [limit] bekleyen dakika. */
     suspend fun pending(deviceId: String, notBefore: Instant, notAfter: Instant, limit: Int): List<PostureMinute>
+
+    /** Tüm cihazların [from]..[to) aralığında gönderilmemiş dakikaları. */
+    suspend fun pendingBetween(from: Instant, to: Instant): List<PostureMinute>
 
     suspend fun mark(deviceId: String, minuteStarts: List<Instant>, state: SyncState, at: Instant)
 
@@ -103,8 +110,12 @@ class RoomPostureStore @Inject constructor(private val db: KilyaDatabase) : Post
 
     override suspend fun pendingCounts(): Map<String, Int> = dao.pendingCounts().associate { it.deviceId to it.count }
 
+    override fun observePendingCount(): Flow<Int> = dao.observePendingCount()
+
     override suspend fun pending(deviceId: String, notBefore: Instant, notAfter: Instant, limit: Int) =
         dao.pending(deviceId, notBefore, notAfter, limit).map { it.toDomain() }
+
+    override suspend fun pendingBetween(from: Instant, to: Instant) = dao.pendingBetween(from, to).map { it.toDomain() }
 
     override suspend fun mark(deviceId: String, minuteStarts: List<Instant>, state: SyncState, at: Instant) {
         // SQLite parametre sınırına takılmamak için parçalı

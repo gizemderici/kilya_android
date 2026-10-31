@@ -3,9 +3,11 @@ package app.kilya.core.di
 import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
+import app.kilya.data.local.DataStoreTodayCache
 import app.kilya.data.local.KilyaDatabase
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.RoomPostureStore
+import app.kilya.data.local.TodayStore
 import app.kilya.data.sync.MissingDeviceHandler
 import dagger.Binds
 import dagger.Module
@@ -23,6 +25,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun postureStore(impl: RoomPostureStore): PostureStore
+
+    @Binds
+    abstract fun todayStore(impl: DataStoreTodayCache): TodayStore
 
     companion object {
         @Provides

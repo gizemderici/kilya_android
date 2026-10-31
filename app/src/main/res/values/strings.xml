@@ -63,7 +63,6 @@
     <string name="title_device_connect">Cihazını bağla</string>
     <string name="title_permissions">Bluetooth izni gerekli</string>
     <string name="title_calibration">Kalibrasyon</string>
-    <string name="title_home">Ana sayfa</string>
     <string name="title_stats">İstatistikler</string>
     <string name="title_profile">Profil</string>
 
@@ -97,6 +96,71 @@
     <string name="anonymous_sign_out_title">Hesapsız kullanıyorsun</string>
     <string name="anonymous_sign_out_body">Çıkış yaparsan bu hesaba ve duruş verilerine bir daha ulaşamazsın. Önce bir hesap oluşturursan verilerin korunur.</string>
     <string name="anonymous_sign_out_anyway">Yine de çıkış yap</string>
+
+    <!-- Ana ekran (Aşama 9) -->
+    <string name="home_greeting_name">Merhaba, %1$s 👋</string>
+    <string name="home_greeting">Merhaba 👋</string>
+    <string name="home_subtitle">Bugünkü duruş özetin</string>
+    <string name="home_score_label">Duruş skoru</string>
+    <string name="home_score_of">/100</string>
+    <string name="home_score_cd">Duruş skoru %1$d / 100</string>
+    <string name="home_no_score">—</string>
+    <plurals name="home_unsynced">
+        <item quantity="one">Eşitlenmedi: %1$d dakika henüz gönderilmedi</item>
+        <item quantity="other">Eşitlenmedi: %1$d dakika henüz gönderilmedi</item>
+    </plurals>
+    <string name="home_last_sync">Son eşitleme: %1$s</string>
+    <string name="home_last_sync_never">Henüz eşitlenmedi</string>
+    <string name="home_wear">Takılı süre</string>
+    <string name="home_good_ratio">İyi duruş</string>
+    <string name="home_goal">Günlük hedef</string>
+    <string name="home_goal_value">%1$d / %2$d dk</string>
+    <string name="home_percent">%%%1$d</string>
+    <string name="home_minutes">%1$d dk</string>
+    <string name="home_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="home_tip_good">Böyle devam! Omuzlarını rahat, başını doğal konumda tutmaya çalış.</string>
+    <string name="home_tip_bad">Duruşun bugün sık bozuldu. Kısa molalar ver ve omuzlarını geriye al.</string>
+    <string name="home_tip_no_data">Cihazını takıp izlemeyi başlatınca skorun burada görünecek.</string>
+    <string name="live_not_tracking">İzleme kapalı</string>
+    <string name="live_connecting">Bağlanılıyor</string>
+    <string name="live_reconnecting">Yeniden bağlanılıyor</string>
+    <string name="live_waiting">Bağlı</string>
+    <string name="live_good">Şu an: İyi duruş</string>
+    <string name="live_bad">Şu an: Kötü duruş</string>
+    <string name="live_moving">Hareket hâlinde</string>
+    <string name="live_needs_calibration">Kalibrasyon gerekli</string>
+    <string name="home_load_title">Kas yükü</string>
+    <string name="home_load_low">Düşük</string>
+    <string name="home_load_medium">Orta</string>
+    <string name="home_load_high">Yüksek</string>
+    <string name="home_load_empty">Henüz kas yükü verisi yok.</string>
+    <string name="home_load_side_right">Sağ tarafa fazla yük biniyor</string>
+    <string name="home_load_side_left">Sol tarafa fazla yük biniyor</string>
+    <string name="region_pec">Göğüs</string>
+    <string name="region_serr">Yan kaburga</string>
+    <string name="region_rect_up">Karın üst</string>
+    <string name="region_rect_low">Karın alt</string>
+    <string name="region_obl_ext">Dış oblik</string>
+    <string name="region_obl_int">İç oblik</string>
+    <string name="region_es_lumb">Bel</string>
+    <string name="region_es_thor">Sırt</string>
+    <string name="region_ql">Yan bel</string>
+    <string name="region_lat">Latissimus</string>
+    <string name="region_trap">Trapez</string>
+    <string name="home_recs_title">Öneriler</string>
+    <string name="home_recs_disclaimer">Bu yalnızca genel bilgidir, tıbbi tavsiye değildir. Ağrın varsa bir doktora danış.</string>
+    <string name="home_problem_offline">Çevrimdışısın. Son kaydedilen veriler gösteriliyor.</string>
+    <string name="home_problem_consent">Verilerinin işlenmesine onay vermediğin için duruş verilerin kaydedilemiyor.</string>
+    <string name="home_problem_consent_action">Onay ver</string>
+    <string name="home_problem_server">Veriler şu an alınamadı.</string>
+    <string name="home_no_device">Henüz bir cihaz bağlamadın.</string>
+    <string name="home_no_device_action">Cihaz bağla</string>
+    <string name="home_not_tracking">Cihazın bağlı değil; duruşun şu an izlenmiyor.</string>
+    <string name="home_not_tracking_action">Yeniden bağlan</string>
+    <string name="home_needs_calibration">Cihaz kalibre edilmemiş; ölçümler sayılmıyor.</string>
+    <string name="home_needs_calibration_action">Kalibre et</string>
+    <string name="home_shortcut_calibration">Kalibrasyon</string>
+    <string name="home_shortcut_calibration_body">Doğru ölçüm için cihazını yeniden kalibre et.</string>
 
     <!-- Ön plan servisi (İş 7.1) -->
     <string name="tracking_channel_name">Duruş takibi</string>

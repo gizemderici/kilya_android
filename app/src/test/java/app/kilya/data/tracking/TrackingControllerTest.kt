@@ -43,6 +43,8 @@ class TrackingControllerTest {
         override suspend fun save(deviceId: String, minute: PostureMinute) { saved += deviceId to minute }
         override suspend fun pendingCounts() = saved.groupingBy { it.first }.eachCount()
         override suspend fun pending(deviceId: String, notBefore: Instant, notAfter: Instant, limit: Int) = emptyList<PostureMinute>()
+        override fun observePendingCount() = kotlinx.coroutines.flow.flowOf(saved.size)
+        override suspend fun pendingBetween(from: Instant, to: Instant) = saved.map { it.second }
         override suspend fun mark(deviceId: String, minuteStarts: List<Instant>, state: SyncState, at: Instant) = Unit
         override suspend fun expireOlderThan(before: Instant) = 0
         override suspend fun deleteFinishedBefore(before: Instant) = 0
