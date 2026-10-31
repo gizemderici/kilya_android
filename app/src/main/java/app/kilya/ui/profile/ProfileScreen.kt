@@ -51,6 +51,7 @@ import app.kilya.BuildConfig
 import app.kilya.R
 import app.kilya.domain.model.ConsentType
 import app.kilya.domain.model.GoalType
+import app.kilya.domain.model.VibrationMode
 import app.kilya.domain.model.ProfileRules
 import app.kilya.ui.auth.text
 import app.kilya.ui.components.KilyaMessageCard
@@ -98,6 +99,7 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
     var renamingDevice by rememberSaveable { mutableStateOf(false) }
     var editingDeviceSettings by rememberSaveable { mutableStateOf(false) }
     var confirmUnpair by rememberSaveable { mutableStateOf(false) }
+    var editingHold by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.exits.collect {
@@ -214,6 +216,45 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                 }
             }
 
+            // Uyarılar (İş 11.1)
+            state.deviceSettings?.let { s ->
+                SectionTitle(R.string.alert_section)
+                Section {
+                    Text(
+                        stringResource(R.string.alert_phone_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = InkMuted,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                    Text(stringResource(R.string.alert_mode), style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        VibrationMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = s.vibrationMode == mode,
+                                onClick = { viewModel.saveAlertSettings(mode, s.holdSeconds) },
+                                label = { Text(stringResource(mode.label)) },
+                                enabled = !state.busy,
+                            )
+                        }
+                    }
+                    Divider()
+                    InfoRow(
+                        R.string.alert_hold,
+                        stringResource(R.string.alert_hold_value, s.holdSeconds),
+                        note = stringResource(R.string.alert_hold_body),
+                    ) { editingHold = true }
+                    Divider()
+                    SwitchRow(R.string.alert_quiet, R.string.alert_quiet_body, state.nightQuiet, true, viewModel::setNightQuiet)
+                    if (s.vibrationMode != VibrationMode.OFF) {
+                        Divider()
+                        InfoRow(R.string.alert_test, "", onClick = viewModel::testAlert)
+                    }
+                }
+            }
+
             // Onaylar
             SectionTitle(R.string.profile_section_consents)
             Section {
@@ -306,6 +347,16 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                 periodMs = s.streamPeriodMs,
                 onSave = { t, period -> editingDeviceSettings = false; viewModel.saveDeviceSettings(t.toDouble(), period) },
                 onDismiss = { editingDeviceSettings = false },
+            )
+        }
+    }
+
+    if (editingHold) {
+        state.deviceSettings?.let { s ->
+            HoldDialog(
+                initial = s.holdSeconds,
+                onSave = { hold -> editingHold = false; viewModel.saveAlertSettings(s.vibrationMode, hold) },
+                onDismiss = { editingHold = false },
             )
         }
     }
@@ -533,6 +584,33 @@ private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int,
 }
 
 private val PERIOD_CHOICES = listOf(200, 400, 1000)
+
+private val VibrationMode.label: Int
+    get() = when (this) {
+        VibrationMode.OFF -> R.string.alert_mode_off
+        VibrationMode.SOFT -> R.string.alert_mode_soft
+        VibrationMode.STRONG -> R.string.alert_mode_strong
+        VibrationMode.PATTERN -> R.string.alert_mode_pattern
+    }
+
+/** Uyarı süresi 1–60 sn (backend sınırı). */
+@Composable
+private fun HoldDialog(initial: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
+    var hold by rememberSaveable { mutableIntStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.alert_hold)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.alert_hold_body), style = MaterialTheme.typography.bodySmall, color = InkMuted)
+                Text(stringResource(R.string.alert_hold_value, hold), style = MaterialTheme.typography.titleMedium)
+                Slider(value = hold.toFloat(), onValueChange = { hold = it.toInt() }, valueRange = 1f..60f, steps = 58)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(hold) }) { Text(stringResource(R.string.action_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
 
 @Composable
 private fun PasswordDialog(

@@ -44,6 +44,9 @@ class PostureTracker(
         aggregator.add(classified, clock.now())?.let { onMinute(it) }
     }
 
+    /** Son örnekte uyarı verildi; bu dakikanın uyarı sayısına eklenir. */
+    fun recordAlert() = aggregator.recordAlert()
+
     /** Bağlantı koptu ya da izleme durdu: kısmi dakika gerçek saniyeleriyle yazılır. */
     suspend fun stop() {
         engine.reset()

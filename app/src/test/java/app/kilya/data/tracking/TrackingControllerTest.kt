@@ -1,5 +1,7 @@
 package app.kilya.data.tracking
 
+import app.kilya.data.alert.AlertPreferences
+import app.kilya.data.alert.AlertSink
 import app.kilya.data.ble.BleConnectionState
 import app.kilya.data.ble.BleError
 import app.kilya.data.ble.CalibrationEvent
@@ -10,6 +12,7 @@ import app.kilya.data.local.SyncState
 import app.kilya.data.sync.SyncScheduler
 import app.kilya.domain.model.AppClock
 import app.kilya.domain.model.PostureMinute
+import app.kilya.domain.model.VibrationMode
 import app.kilya.domain.posture.IgnoreReason
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -17,6 +20,7 @@ import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -53,6 +57,13 @@ class TrackingControllerTest {
     private val store = ListStore()
     private val scheduler = mockk<SyncScheduler>(relaxed = true)
     private val target = TrackingTarget(deviceId = "dev-1", address = FakeBleDevice.ADDRESS)
+    private val alerted = mutableListOf<VibrationMode>()
+    private val alertSink = AlertSink { alerted += it }
+
+    private object NoQuiet : AlertPreferences {
+        override val nightQuiet = flowOf(false)
+        override suspend fun setNightQuiet(enabled: Boolean) = Unit
+    }
 
     private suspend fun TestScope.calibrated(device: FakeBleDevice) {
         device.connect(FakeBleDevice.ADDRESS)
@@ -67,7 +78,7 @@ class TrackingControllerTest {
     fun streamsAndWritesWholeMinutes() = runTest {
         val device = FakeBleDevice(backgroundScope, clock(), Scenario.good())
         calibrated(device)
-        val controller = TrackingController(device, store, scheduler, clock(), backgroundScope)
+        val controller = TrackingController(device, store, scheduler, clock(), alertSink, NoQuiet, backgroundScope)
 
         assertTrue(controller.start(target))
         advanceTimeBy(500) // akış komutunun yanıt gecikmesi
@@ -89,7 +100,7 @@ class TrackingControllerTest {
     fun linkLossWritesPartialMinuteAndRestartsStream() = runTest {
         val device = FakeBleDevice(backgroundScope, clock(), Scenario.bad())
         calibrated(device)
-        val controller = TrackingController(device, store, scheduler, clock(), backgroundScope)
+        val controller = TrackingController(device, store, scheduler, clock(), alertSink, NoQuiet, backgroundScope)
         controller.start(target)
         runCurrent()
 
@@ -111,7 +122,7 @@ class TrackingControllerTest {
     @Test
     fun uncalibratedDeviceIsReportedAndWritesNothing() = runTest {
         val device = FakeBleDevice(backgroundScope, clock(), Scenario.good())
-        val controller = TrackingController(device, store, scheduler, clock(), backgroundScope)
+        val controller = TrackingController(device, store, scheduler, clock(), alertSink, NoQuiet, backgroundScope)
         controller.start(target)
         advanceTimeBy(2 * 60_000L)
         runCurrent()
@@ -122,9 +133,23 @@ class TrackingControllerTest {
     }
 
     @Test
+    fun sustainedBadPostureAlertsOnceAndIsCountedInTheMinute() = runTest {
+        val device = FakeBleDevice(backgroundScope, clock(), Scenario.bad())
+        calibrated(device)
+        val controller = TrackingController(device, store, scheduler, clock(), alertSink, NoQuiet, backgroundScope)
+        controller.start(target.copy(holdSeconds = 5, vibrationMode = VibrationMode.STRONG))
+        advanceTimeBy(20_000) // 09:15:23'e kadar, tek dakika içinde
+        runCurrent()
+
+        assertEquals("kesintisiz kötü duruşta tek uyarı", listOf(VibrationMode.STRONG), alerted)
+        controller.stop()
+        assertEquals(1, store.saved.single().second.vibrationCount)
+    }
+
+    @Test
     fun connectFailureEndsInFailedState() = runTest {
         val device = FakeBleDevice(backgroundScope, clock(), Scenario.good())
-        val controller = TrackingController(device, store, scheduler, clock(), backgroundScope)
+        val controller = TrackingController(device, store, scheduler, clock(), alertSink, NoQuiet, backgroundScope)
         assertFalse(controller.start(target.copy(address = "00:00:00:00:00:00")))
         assertEquals(TrackingState.Failed(BleError.Timeout), controller.state.value)
     }

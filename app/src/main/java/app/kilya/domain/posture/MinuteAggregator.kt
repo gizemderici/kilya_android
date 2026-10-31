@@ -47,6 +47,7 @@ class MinuteAggregator(
     private var rollSin = 0.0
     private var rollCos = 0.0
     private var weight = 0.0
+    private var alerts = 0
 
     /** Örneği ekler; dakika değiştiyse biten dakikanın satırını döner. */
     fun add(sample: ClassifiedSample, at: Instant): PostureMinute? {
@@ -70,12 +71,17 @@ class MinuteAggregator(
         return finished
     }
 
+    /** Bu dakikada verilen uyarı (İş 11.1); dakikalık `vibrationCount`'a yazılır. */
+    fun recordAlert() {
+        if (minute != null) alerts++
+    }
+
     /** Biriken (kısmi olabilir) dakikayı satıra çevirir ve sıfırlar; sayılan süre yoksa `null`. */
     fun flush(): PostureMinute? {
         val start = minute
         val row = if (start != null && weight > 0.0) toMinute(start) else null
         minute = null
-        good = 0.0; bad = 0.0; pitchSum = 0.0; rollSin = 0.0; rollCos = 0.0; weight = 0.0
+        good = 0.0; bad = 0.0; pitchSum = 0.0; rollSin = 0.0; rollCos = 0.0; weight = 0.0; alerts = 0
         return row
     }
 
@@ -90,6 +96,7 @@ class MinuteAggregator(
             avgPitch = round2((pitchSum / weight).coerceIn(-90.0, 90.0)),
             avgRoll = round2(avgRoll.coerceIn(-180.0, 180.0)),
             score = score.coerceIn(0, 100),
+            vibrationCount = alerts.takeIf { it > 0 }?.coerceAtMost(SECONDS_PER_MINUTE),
         )
     }
 

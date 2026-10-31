@@ -120,6 +120,17 @@ class MinuteAggregatorTest {
     }
 
     @Test
+    fun alertsAreCountedPerMinute() {
+        val agg = MinuteAggregator()
+        agg.add(bad(1.0), t0)
+        agg.recordAlert()
+        agg.recordAlert()
+        val row = agg.add(bad(1.0), t0.plusSeconds(60))!!
+        assertEquals(2, row.vibrationCount)
+        assertNull("uyarısız dakikada boş", agg.flush()!!.vibrationCount)
+    }
+
+    @Test
     fun scoreIsDeterministic() {
         val s = ScoreCalculator.GOOD_RATIO
         assertEquals(70, s.score(42, 18))

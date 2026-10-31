@@ -18,6 +18,7 @@ import app.kilya.data.ble.BleClient
 import app.kilya.data.ble.BleConnectionState
 import app.kilya.data.session.Session
 import app.kilya.data.session.SessionManager
+import app.kilya.domain.model.VibrationMode
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -143,6 +144,8 @@ class KilyaForegroundService : Service() {
         private const val EXTRA_ADDRESS = "address"
         private const val EXTRA_PERIOD_MS = "periodMs"
         private const val EXTRA_THRESHOLD = "thresholdDeg"
+        private const val EXTRA_HOLD = "holdSeconds"
+        private const val EXTRA_VIBRATION = "vibrationMode"
         private const val CHANNEL_ID = "tracking"
         private const val NOTIFICATION_ID = 1
 
@@ -154,6 +157,8 @@ class KilyaForegroundService : Service() {
                 .putExtra(EXTRA_ADDRESS, target.address)
                 .putExtra(EXTRA_PERIOD_MS, target.periodMs)
                 .putExtra(EXTRA_THRESHOLD, target.thresholdDeg)
+                .putExtra(EXTRA_HOLD, target.holdSeconds)
+                .putExtra(EXTRA_VIBRATION, target.vibrationMode.name)
             ContextCompat.startForegroundService(context, intent)
         }
 
@@ -169,6 +174,9 @@ class KilyaForegroundService : Service() {
                 address = address,
                 periodMs = getIntExtra(EXTRA_PERIOD_MS, TrackingTarget(deviceId, address).periodMs),
                 thresholdDeg = getDoubleExtra(EXTRA_THRESHOLD, TrackingTarget.DEFAULT_THRESHOLD_DEG),
+                holdSeconds = getIntExtra(EXTRA_HOLD, TrackingTarget.DEFAULT_HOLD_SECONDS),
+                vibrationMode = getStringExtra(EXTRA_VIBRATION)?.let { runCatching { VibrationMode.valueOf(it) }.getOrNull() }
+                    ?: VibrationMode.SOFT,
             )
         }
 

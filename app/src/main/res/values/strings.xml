@@ -290,6 +290,24 @@
     <string name="profile_period_body">Cihazın ne sıklıkla ölçüm göndereceği. Kısa aralık daha çok pil harcar.</string>
     <string name="profile_period_value">%1$d ms</string>
 
+    <!-- Uyarılar (İş 11.1) -->
+    <string name="alert_channel_name">Duruş uyarıları</string>
+    <string name="alert_title">Duruşunu düzelt</string>
+    <string name="alert_body">Bir süredir öne ya da yana eğiksin. Omuzlarını geriye al, dik dur.</string>
+    <string name="alert_section">Uyarılar</string>
+    <string name="alert_phone_note">Cihaz titreşimi yakında; şimdilik uyarılar telefonundan gelir.</string>
+    <string name="alert_mode">Titreşim</string>
+    <string name="alert_mode_off">Kapalı</string>
+    <string name="alert_mode_soft">Hafif</string>
+    <string name="alert_mode_strong">Güçlü</string>
+    <string name="alert_mode_pattern">Desen</string>
+    <string name="alert_hold">Uyarı süresi</string>
+    <string name="alert_hold_body">Kötü duruş bu kadar sürerse uyarılırsın.</string>
+    <string name="alert_hold_value">%1$d sn</string>
+    <string name="alert_quiet">Gece sessiz</string>
+    <string name="alert_quiet_body">22:00–07:00 arasında uyarı gelmez.</string>
+    <string name="alert_test">Uyarıyı dene</string>
+
     <!-- Ön plan servisi (İş 7.1) -->
     <string name="tracking_channel_name">Duruş takibi</string>
     <string name="tracking_notification_title">Kilya</string>

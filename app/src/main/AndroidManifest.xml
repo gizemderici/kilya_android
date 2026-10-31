@@ -29,6 +29,8 @@
          türü için BLUETOOTH_CONNECT izninin verilmiş olması gerekir. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Kötü duruş uyarısı telefon titreşimiyle (İş 11.1); normal izin, sorulmaz -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Android 13+: kalıcı bildirim için çalışma zamanı izni -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

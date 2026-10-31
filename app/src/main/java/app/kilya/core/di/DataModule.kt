@@ -3,6 +3,10 @@ package app.kilya.core.di
 import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
+import app.kilya.data.alert.AlertPreferences
+import app.kilya.data.alert.AlertSink
+import app.kilya.data.alert.DataStoreAlertPreferences
+import app.kilya.data.alert.PhoneAlertSink
 import app.kilya.data.device.TrackingLauncher
 import app.kilya.data.local.DataStoreTodayCache
 import app.kilya.data.local.DeviceDao
@@ -36,6 +40,12 @@ abstract class DataModule {
 
     @Binds
     abstract fun localDataCleaner(impl: RoomLocalDataCleaner): LocalDataCleaner
+
+    @Binds
+    abstract fun alertSink(impl: PhoneAlertSink): AlertSink
+
+    @Binds
+    abstract fun alertPreferences(impl: DataStoreAlertPreferences): AlertPreferences
 
     companion object {
         @Provides

@@ -83,7 +83,11 @@ class ProfileViewModelTest {
         val account = AccountActions(sync, store, users, session) { cleared++ }
         // Cihaz bölümü DeviceSetupTest'te; burada cihaz yok
         val noDevice = mockk<DeviceManager> { coEvery { current() } returns null }
-        return ProfileViewModel(users, session, account, noDevice)
+        val prefs = object : app.kilya.data.alert.AlertPreferences {
+            override val nightQuiet = kotlinx.coroutines.flow.flowOf(true)
+            override suspend fun setNightQuiet(enabled: Boolean) = Unit
+        }
+        return ProfileViewModel(users, session, account, noDevice, prefs) { }
     }
 
     // ---- Kişisel bilgiler

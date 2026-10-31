@@ -1,6 +1,8 @@
 package app.kilya.data.tracking
 
 import app.kilya.core.di.ApplicationScope
+import app.kilya.data.alert.AlertPreferences
+import app.kilya.data.alert.AlertSink
 import app.kilya.data.ble.BleClient
 import app.kilya.data.ble.BleConnectionState
 import app.kilya.data.ble.BleError
@@ -9,10 +11,15 @@ import app.kilya.data.ble.protocol.KilyaProtocol
 import app.kilya.data.local.PostureStore
 import app.kilya.data.posture.PostureTracker
 import app.kilya.data.sync.SyncScheduler
+import app.kilya.domain.alert.AlertRule
+import app.kilya.domain.alert.AlertSettings
+import app.kilya.domain.alert.QuietHours
 import app.kilya.domain.model.AppClock
+import app.kilya.domain.model.VibrationMode
 import app.kilya.domain.posture.ClassifiedSample
 import app.kilya.domain.posture.Orientation
 import app.kilya.domain.posture.PostureEngine
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -32,10 +39,14 @@ data class TrackingTarget(
     val periodMs: Int = KilyaProtocol.DEFAULT_PERIOD_MS,
     val thresholdDeg: Double = DEFAULT_THRESHOLD_DEG,
     val orientation: Orientation = Orientation.IDENTITY,
+    /** Kötü duruş bu kadar saniye sürerse uyarı (İş 11.1). */
+    val holdSeconds: Int = DEFAULT_HOLD_SECONDS,
+    val vibrationMode: VibrationMode = VibrationMode.SOFT,
 ) {
     companion object {
-        /** Sunucudaki `angleThresholdDeg` varsayılanı. */
+        /** Sunucudaki varsayılanlar (`angleThresholdDeg`, `holdSeconds`). */
         const val DEFAULT_THRESHOLD_DEG = 20.0
+        const val DEFAULT_HOLD_SECONDS = 5
     }
 }
 
@@ -60,6 +71,8 @@ class TrackingController @Inject constructor(
     private val store: PostureStore,
     private val scheduler: SyncScheduler,
     private val clock: AppClock,
+    private val alerts: AlertSink,
+    private val alertPreferences: AlertPreferences,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow<TrackingState>(TrackingState.Idle)
@@ -72,6 +85,7 @@ class TrackingController @Inject constructor(
     private val lock = Mutex()
     private var jobs: List<Job> = emptyList()
     private var tracker: PostureTracker? = null
+    @Volatile private var nightQuiet = true
 
     suspend fun start(target: TrackingTarget): Boolean = lock.withLock {
         val current = _state.value
@@ -87,15 +101,26 @@ class TrackingController @Inject constructor(
             },
         )
         tracker = t
+        val rule = AlertRule(AlertSettings(target.holdSeconds, target.vibrationMode))
         _state.value = TrackingState.Active(target)
         jobs = listOf(
             scope.launch {
                 ble.samples.collect { sample ->
-                    lock.withLock { t.onSample(sample) }
+                    lock.withLock {
+                        t.onSample(sample)
+                        val last = t.last ?: return@withLock
+                        val now = clock.now()
+                        val quiet = nightQuiet && QuietHours.NIGHT.contains(now.atZone(ZoneId.systemDefault()).toLocalTime())
+                        if (rule.onSample(last.state, last.seconds, now, quiet)) {
+                            alerts.alert(target.vibrationMode)
+                            t.recordAlert()
+                        }
+                    }
                     _live.value = t.last
                 }
             },
-            scope.launch { watchConnection(target, t) },
+            scope.launch { watchConnection(target, t, rule) },
+            scope.launch { alertPreferences.nightQuiet.collect { nightQuiet = it } },
         )
         // Akışı bağlantı izleyicisi başlatır (bağlı durum görülünce)
         if (!isConnected(ble.state.value)) {
@@ -113,13 +138,16 @@ class TrackingController @Inject constructor(
     }
 
     /** Akış durunca kısmi dakikayı yaz; yeniden bağlanınca akışı yeniden başlat. */
-    private suspend fun watchConnection(target: TrackingTarget, t: PostureTracker) {
+    private suspend fun watchConnection(target: TrackingTarget, t: PostureTracker, rule: AlertRule) {
         var wasStreaming = false
         ble.state.collect { s ->
             val streaming = s is BleConnectionState.Streaming
             if (wasStreaming && !streaming) {
                 Timber.i("Akış durdu (%s): kısmi dakika yazılıyor", s)
-                lock.withLock { t.stop() }
+                lock.withLock {
+                    t.stop()
+                    rule.reset()
+                }
                 _live.value = null
             }
             if (s is BleConnectionState.Connected && _state.value is TrackingState.Active) {

@@ -4,6 +4,8 @@ import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.kilya.data.alert.AlertPreferences
+import app.kilya.data.alert.AlertSink
 import app.kilya.data.device.DeviceManager
 import app.kilya.data.session.AccountActions
 import app.kilya.data.session.SessionManager
@@ -20,6 +22,7 @@ import app.kilya.domain.model.ProfileFieldError
 import app.kilya.domain.model.ProfileRules
 import app.kilya.domain.model.ProfileUpdate
 import app.kilya.domain.model.User
+import app.kilya.domain.model.VibrationMode
 import app.kilya.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -67,6 +70,8 @@ data class ProfileState(
     /** Kayıtlı cihaz (İş 6.5); yoksa `null`. */
     val device: Device? = null,
     val deviceSettings: DeviceSettings? = null,
+    /** Gece 22:00–07:00 uyarı yok (telefon tercihi, İş 11.1). */
+    val nightQuiet: Boolean = true,
 )
 
 /** Profilden ekran dışına çıkış. */
@@ -79,6 +84,8 @@ class ProfileViewModel @Inject constructor(
     private val session: SessionManager,
     private val account: AccountActions,
     private val devices: DeviceManager,
+    private val alertPreferences: AlertPreferences,
+    private val alertSink: AlertSink,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -89,6 +96,7 @@ class ProfileViewModel @Inject constructor(
 
     init {
         load()
+        viewModelScope.launch { alertPreferences.nightQuiet.collect { q -> _state.update { it.copy(nightQuiet = q) } } }
     }
 
     fun load() {
@@ -253,6 +261,30 @@ class ProfileViewModel @Inject constructor(
                 is AppResult.Err -> _state.update { it.copy(busy = false, error = r.error) }
             }
         }
+    }
+
+    // ---------------------------------------------------------------- Uyarılar (İş 11.1)
+
+    /** Titreşim tipi ve uyarı süresi sunucudaki cihaz ayarında; izleme sürüyorsa yeni ayarla yeniden başlar. */
+    fun saveAlertSettings(mode: VibrationMode, holdSeconds: Int) {
+        val current = _state.value.deviceSettings ?: return
+        val updated = current.copy(vibrationMode = mode, holdSeconds = holdSeconds.coerceIn(DeviceSettings.HOLD_SECONDS))
+        viewModelScope.launch {
+            _state.update { it.copy(busy = true) }
+            when (val r = devices.saveSettings(updated)) {
+                is AppResult.Ok -> _state.update { it.copy(busy = false, deviceSettings = r.value, notice = ProfileNotice.SAVED) }
+                is AppResult.Err -> _state.update { it.copy(busy = false, error = r.error) }
+            }
+        }
+    }
+
+    fun setNightQuiet(enabled: Boolean) {
+        viewModelScope.launch { alertPreferences.setNightQuiet(enabled) }
+    }
+
+    /** Seçili tipte bir deneme uyarısı. */
+    fun testAlert() {
+        alertSink.alert(_state.value.deviceSettings?.vibrationMode ?: VibrationMode.SOFT)
     }
 
     /** Eşleştirmeyi kaldırır; ardından cihaz bağlama ekranına gidilir (İş 6.5). */

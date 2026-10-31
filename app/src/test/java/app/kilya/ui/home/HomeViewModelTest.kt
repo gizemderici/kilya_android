@@ -82,7 +82,7 @@ class HomeViewModelTest {
         auth.register("ayse@example.com", "parola123")
         session.refresh()
         val ble = FakeBleDevice(backgroundScope, clock, Scenario.good())
-        val tracking = TrackingController(ble, store, mockk<SyncScheduler>(relaxed = true), clock, backgroundScope)
+        val tracking = TrackingController(ble, store, mockk<SyncScheduler>(relaxed = true), clock, { }, NoQuiet, backgroundScope)
         val sync = PostureSync(store, posture, clock) { }
         return HomeViewModel(stats, devices, sync, store, cache, session, clock, mockk<DeviceManager>(relaxed = true), tracking, ble)
     }
@@ -178,5 +178,10 @@ class HomeViewModelTest {
 
     private companion object {
         const val DEV = "0b9c3c1e-1111-4a5b-8c6d-000000000001"
+    }
+
+    private object NoQuiet : app.kilya.data.alert.AlertPreferences {
+        override val nightQuiet = kotlinx.coroutines.flow.flowOf(false)
+        override suspend fun setNightQuiet(enabled: Boolean) = Unit
     }
 }

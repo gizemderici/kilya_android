@@ -18,6 +18,7 @@ import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.Device
 import app.kilya.domain.model.DeviceSettings
+import app.kilya.domain.model.VibrationMode
 import app.kilya.domain.repository.DeviceRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -149,6 +150,8 @@ class DeviceManager @Inject constructor(
             address = addressOf(device),
             periodMs = settings?.streamPeriodMs ?: TrackingTarget(device.id, "").periodMs,
             thresholdDeg = settings?.angleThresholdDeg ?: TrackingTarget.DEFAULT_THRESHOLD_DEG,
+            holdSeconds = settings?.holdSeconds ?: TrackingTarget.DEFAULT_HOLD_SECONDS,
+            vibrationMode = settings?.vibrationMode ?: VibrationMode.SOFT,
         )
     }
 }

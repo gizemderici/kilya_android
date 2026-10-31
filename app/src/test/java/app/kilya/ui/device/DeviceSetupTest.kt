@@ -75,7 +75,7 @@ class DeviceSetupTest {
 
     private fun TestScope.env(scenario: Scenario = Scenario.good()): Env {
         val ble = FakeBleDevice(backgroundScope, clock(), scenario)
-        val tracking = TrackingController(ble, NoStore, mockk<SyncScheduler>(relaxed = true), clock(), backgroundScope)
+        val tracking = TrackingController(ble, NoStore, mockk<SyncScheduler>(relaxed = true), clock(), { }, NoQuiet, backgroundScope)
         val manager = DeviceManager(ble, repo, dao, session, tracking) { launched += it }
         return Env(ble, manager, tracking)
     }
@@ -232,5 +232,10 @@ class DeviceSetupTest {
         override suspend fun mark(deviceId: String, minuteStarts: List<Instant>, state: SyncState, at: Instant) = Unit
         override suspend fun expireOlderThan(before: Instant) = 0
         override suspend fun deleteFinishedBefore(before: Instant) = 0
+    }
+
+    private object NoQuiet : app.kilya.data.alert.AlertPreferences {
+        override val nightQuiet = kotlinx.coroutines.flow.flowOf(false)
+        override suspend fun setNightQuiet(enabled: Boolean) = Unit
     }
 }
