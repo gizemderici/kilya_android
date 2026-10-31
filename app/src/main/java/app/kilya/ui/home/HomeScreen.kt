@@ -100,9 +100,10 @@ fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel())
     }
 }
 
+/** Arayüz testleri için `internal` (İş 14.3). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeContent(
+internal fun HomeContent(
     state: HomeState,
     live: LiveStatus,
     onRefresh: () -> Unit,

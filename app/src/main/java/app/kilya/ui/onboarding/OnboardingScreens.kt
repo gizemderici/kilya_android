@@ -170,8 +170,9 @@ private val GoalType.icon: Int
         GoalType.KYPHOSIS -> R.drawable.ic_goal_kyphosis
     }
 
+/** Arayüz testleri için `internal` (İş 14.3). */
 @Composable
-private fun GoalsContent(
+internal fun GoalsContent(
     state: GoalsState,
     onToggle: (GoalType) -> Unit,
     onChangeMinutes: (Int) -> Unit,
@@ -268,8 +269,9 @@ fun ConsentScreen(onNavigate: (AuthNavigation) -> Unit, viewModel: ConsentViewMo
     }
 }
 
+/** Arayüz testleri için `internal` (İş 14.3). */
 @Composable
-private fun ConsentContent(
+internal fun ConsentContent(
     state: ConsentState,
     onHealth: (Boolean) -> Unit,
     onResearch: (Boolean) -> Unit,

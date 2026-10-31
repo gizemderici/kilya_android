@@ -1,0 +1,83 @@
+# İş 14.5: her push ve PR'da derleme, lint ve birim testleri.
+# Enstrümantasyon testleri (Room, SyncWorker, Compose) emülatör ister; şimdilik
+# yerelde `connectedDebugAndroidTest` ile çalıştırılıyor.
+name: Android
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+# Aynı dalda yeni push gelince eskisi iptal (dakika harcamasın)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Derleme, lint, birim testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Eksik SDK bileşenlerini (platform 37) AGP kendisi indirir
+      - name: Derle ve test et
+        run: ./gradlew assembleDebug testDebugUnitTest :api:test lintDebug --stacktrace
+
+      - name: Raporlar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raporlar
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            api/build/reports/
+          retention-days: 14
+
+  openapi:
+    name: openapi.json sapma kontrolü
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Backend deposu gizli: okuyabilmek için BACKEND_REPO_TOKEN secret'ı gerekir
+    # (yalnızca kilya-backend'e "Contents: read" izinli fine-grained token).
+    # Secret yoksa adım atlanır, yerelde: .\scripts\sync-openapi.ps1 -Check
+    env:
+      HAS_TOKEN: ${{ secrets.BACKEND_REPO_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Token yok, atlanıyor
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::BACKEND_REPO_TOKEN tanımlı değil; openapi.json sapma kontrolü atlandı."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          repository: gizemderici/kilya-backend
+          token: ${{ secrets.BACKEND_REPO_TOKEN }}
+          path: backend
+          sparse-checkout: openapi.json
+          sparse-checkout-cone-mode: false
+
+      - name: Karşılaştır
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          if cmp -s backend/openapi.json api/openapi.json; then
+            echo "api/openapi.json backend'dekiyle aynı."
+          else
+            echo "::error::api/openapi.json backend'dekinden farklı. Yerelde: .\scripts\sync-openapi.ps1 ve ardından derle."
+            diff <(python3 -m json.tool backend/openapi.json) <(python3 -m json.tool api/openapi.json) | head -60
+            exit 1
+          fi
