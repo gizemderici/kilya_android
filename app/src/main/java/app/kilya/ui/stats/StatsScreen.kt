@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -17,9 +18,11 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -32,6 +35,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,6 +43,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.R
 import app.kilya.domain.model.WeeklyStat
+import app.kilya.domain.stats.DayDetail
+import app.kilya.domain.stats.MinutePoint
 import app.kilya.domain.stats.DayPoint
 import app.kilya.domain.stats.StatsRange
 import app.kilya.domain.stats.StatsSummary
@@ -70,7 +76,7 @@ private val TR = Locale.forLanguageTag("tr")
 @Composable
 fun StatsScreen(viewModel: StatsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StatsContent(state, viewModel::selectTab, viewModel::selectRange, viewModel::load)
+    StatsContent(state, viewModel::selectTab, viewModel::selectRange, viewModel::load, viewModel::shiftDetail, viewModel::retryDetail)
 }
 
 @Composable
@@ -79,6 +85,8 @@ private fun StatsContent(
     onTab: (StatsTab) -> Unit,
     onRange: (StatsRange) -> Unit,
     onRetry: () -> Unit,
+    onShiftDetail: (Long) -> Unit,
+    onRetryDetail: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -106,7 +114,7 @@ private fun StatsContent(
             )
         }
         when (state.tab) {
-            StatsTab.DAILY -> Daily(state, onRange)
+            StatsTab.DAILY -> Daily(state, onRange, onShiftDetail, onRetryDetail)
             StatsTab.WEEKLY -> Weekly(state.weeks)
         }
     }
@@ -115,7 +123,7 @@ private fun StatsContent(
 // ---------------------------------------------------------------- Günlük
 
 @Composable
-private fun Daily(state: StatsState, onRange: (StatsRange) -> Unit) {
+private fun Daily(state: StatsState, onRange: (StatsRange) -> Unit, onShiftDetail: (Long) -> Unit, onRetryDetail: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StatsRange.entries.forEach { r ->
             FilterChip(
@@ -151,6 +159,107 @@ private fun Daily(state: StatsState, onRange: (StatsRange) -> Unit) {
         }
         GoodMinutesChart(state.days, state.goalMinutes, Modifier.fillMaxWidth().height(160.dp))
         DateAxis(state.days.map { it.date })
+    }
+    DayDetailCard(state, onShiftDetail, onRetryDetail)
+}
+
+// ---------------------------------------------------------------- Gün ayrıntısı
+
+/** Bir günün dakikaları (İş 10.2): skor yüksekliğinde, iyi/kötü renginde çubuklar. */
+@Composable
+private fun DayDetailCard(state: StatsState, onShift: (Long) -> Unit, onRetry: () -> Unit) {
+    val date = state.detailDate ?: return
+    val today = state.days.lastOrNull()?.date
+    val dateLabel = if (date == today) stringResource(R.string.stats_detail_today) else DateTimeFormatter.ofPattern("d MMMM EEEE", TR).format(date)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.stats_detail_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { onShift(-1) }, enabled = state.canGoBack) { Text(stringResource(R.string.stats_detail_prev)) }
+                Text(
+                    dateLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f).semantics { stateDescription = dateLabel },
+                )
+                TextButton(onClick = { onShift(1) }, enabled = state.canGoForward) { Text(stringResource(R.string.stats_detail_next)) }
+            }
+            val detail = state.detail
+            when {
+                state.detailError -> KilyaMessageCard(
+                    title = stringResource(R.string.stats_detail_error),
+                    message = "",
+                    kind = MessageKind.Error,
+                    actionLabel = stringResource(R.string.action_retry),
+                    onAction = onRetry,
+                )
+                detail == null -> KilyaLoading(Modifier.height(140.dp))
+                detail.points.isEmpty() -> Text(stringResource(R.string.stats_detail_empty), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
+                else -> DayDetailBody(detail)
+            }
+            if (date == today) {
+                Text(stringResource(R.string.stats_detail_sync_note), style = MaterialTheme.typography.labelSmall, color = InkMuted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayDetailBody(detail: DayDetail) {
+    Text(
+        stringResource(R.string.stats_detail_summary, durationText(detail.wearMinutes), durationText(detail.goodMinutes), detail.goodPercent ?: 0),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    val description = stringResource(R.string.stats_detail_cd, detail.wearMinutes, detail.goodMinutes)
+    Column(Modifier.clearAndSetSemantics { contentDescription = description }) {
+        MinuteChart(detail.points, detail.dayMinutes, Modifier.fillMaxWidth().height(140.dp))
+        HourAxis()
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Legend(KilyaGreen, stringResource(R.string.stats_detail_good))
+        Legend(Warning, stringResource(R.string.stats_detail_bad))
+    }
+}
+
+@Composable
+private fun Legend(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Canvas(Modifier.size(10.dp)) { drawCircle(color) }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = InkMuted)
+    }
+}
+
+/** Günün her dakikası bir çubuk; takılı olmayan zaman boş kalır. */
+@Composable
+private fun MinuteChart(points: List<MinutePoint>, dayMinutes: Int, modifier: Modifier = Modifier) {
+    val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+    Canvas(modifier.padding(vertical = 8.dp)) {
+        grid(gridColor)
+        if (dayMinutes <= 0) return@Canvas
+        val slot = size.width / dayMinutes
+        val barWidth = maxOf(slot, 1.dp.toPx())
+        val minHeight = 2.dp.toPx()
+        points.forEach { p ->
+            val h = maxOf(size.height * (p.score / 100f).coerceIn(0f, 1f), minHeight)
+            drawRect(
+                color = if (p.good) KilyaGreen else Warning,
+                topLeft = Offset(p.minuteOfDay * slot, size.height - h),
+                size = Size(barWidth, h),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HourAxis() {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf("00", "06", "12", "18", "24").forEach {
+            Text(it, style = MaterialTheme.typography.labelSmall, color = InkMuted)
+        }
     }
 }
 
@@ -346,8 +455,12 @@ private fun StatsPreview() {
     }
     KilyaTheme {
         StatsContent(
-            StatsState(loading = false, days = days, summary = StatsSummary(70, 1200, 4, 6, 5), goalMinutes = 150),
-            {}, {}, {},
+            StatsState(
+                loading = false, days = days, summary = StatsSummary(70, 1200, 4, 6, 5), goalMinutes = 150,
+                detailDate = today,
+                detail = DayDetail(today, (480 until 1020 step 2).map { MinutePoint(it, 40 + it % 60, it % 7 != 0) }, 1440, 270, 230, 85),
+            ),
+            {}, {}, {}, {}, {},
         )
     }
 }

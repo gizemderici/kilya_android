@@ -9,16 +9,21 @@ import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.GoalType
 import app.kilya.domain.model.WeeklyStat
+import app.kilya.domain.repository.PostureRepository
 import app.kilya.domain.repository.StatsRepository
 import app.kilya.domain.repository.UserRepository
+import app.kilya.domain.stats.DayDetail
 import app.kilya.domain.stats.DayPoint
 import app.kilya.domain.stats.StatsRange
 import app.kilya.domain.stats.StatsSummary
 import app.kilya.domain.stats.dayPoints
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,12 +42,22 @@ data class StatsState(
     /** Duruş hedefi (dk); grafikte hedef çizgisi. Hedef yoksa `null`. */
     val goalMinutes: Int? = null,
     val error: AppError? = null,
-)
+    /** Dakika ayrıntısı gösterilen gün (İş 10.2); ilk yüklemeye kadar `null`. */
+    val detailDate: LocalDate? = null,
+    val detail: DayDetail? = null,
+    val detailLoading: Boolean = false,
+    val detailError: Boolean = false,
+) {
+    /** Ayrıntıda geri/ileri gidilebilir mi: seçili aralığın içinde, bugüne kadar. */
+    val canGoBack: Boolean get() = detailDate != null && days.isNotEmpty() && detailDate > days.first().date
+    val canGoForward: Boolean get() = detailDate != null && days.isNotEmpty() && detailDate < days.last().date
+}
 
-/** İstatistikler (İş 10.1): günlük aralık ve 8 haftalık özet. */
+/** İstatistikler (İş 10.1): günlük aralık, 8 haftalık özet ve bir günün dakikaları (İş 10.2). */
 @HiltViewModel
 class StatsViewModel @Inject constructor(
     private val stats: StatsRepository,
+    private val posture: PostureRepository,
     private val users: UserRepository,
     private val session: SessionManager,
     private val clock: AppClock,
@@ -50,6 +65,7 @@ class StatsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(StatsState())
     val state: StateFlow<StatsState> = _state.asStateFlow()
+    private var detailJob: Job? = null
 
     init {
         load()
@@ -71,11 +87,11 @@ class StatsViewModel @Inject constructor(
         val range = _state.value.range
         _state.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            // Gün kullanıcının saat dilimine göre; sunucu da öyle hesaplıyor
-            val zone = (session.session.value as? Session.SignedIn)?.user?.timezone
-                ?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
-            val today = clock.now().atZone(zone).toLocalDate()
+            val today = clock.now().atZone(zone()).toLocalDate()
             val dates = range.dates(today)
+            // Ayrıntı günü aralığın dışında kaldıysa (aralık kısaldı) bugüne dön
+            val detailDate = _state.value.detailDate?.takeIf { it in dates } ?: today
+            loadDetail(detailDate)
             val previous = dates.start.minusDays(range.days.toLong())..dates.start.minusDays(1)
 
             val weekly = async { stats.weekly(WEEKS) }
@@ -93,6 +109,36 @@ class StatsViewModel @Inject constructor(
             _state.update { it.copy(loading = false) }
         }
     }
+
+    /** Ayrıntıda önceki (-1) ya da sonraki (+1) gün. */
+    fun shiftDetail(days: Long) {
+        val s = _state.value
+        if (days < 0 && !s.canGoBack || days > 0 && !s.canGoForward) return
+        s.detailDate?.let { loadDetail(it.plusDays(days)) }
+    }
+
+    fun retryDetail() {
+        _state.value.detailDate?.let(::loadDetail)
+    }
+
+    private fun loadDetail(date: LocalDate) {
+        detailJob?.cancel()
+        _state.update { it.copy(detailDate = date, detailLoading = true, detailError = false, detail = it.detail?.takeIf { d -> d.date == date }) }
+        detailJob = viewModelScope.launch {
+            val zone = zone()
+            val parts = DayDetail.windows(date, zone).map { (from, to) -> async { posture.getMinutes(from, to) } }.awaitAll()
+            if (parts.any { it !is AppResult.Ok }) {
+                _state.update { it.copy(detailLoading = false, detailError = true) }
+                return@launch
+            }
+            val minutes = parts.flatMap { (it as AppResult.Ok).value }
+            _state.update { it.copy(detail = DayDetail.of(date, zone, minutes), detailLoading = false) }
+        }
+    }
+
+    /** Gün kullanıcının saat dilimine göre; sunucu da öyle hesaplıyor. */
+    private fun zone(): ZoneId = (session.session.value as? Session.SignedIn)?.user?.timezone
+        ?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
 
     private companion object {
         const val WEEKS = 8

@@ -226,7 +226,7 @@ class ProfileViewModelTest {
             dailyStats = (0L until 40L).map { DailyStat(LocalDate.of(2026, 10, 31).minusDays(it), 70, 100, 0.5, 0) }
         }
         users.setGoals(listOf(Goal(GoalType.POSTURE, 180)))
-        val vm = StatsViewModel(stats, users, session, clock)
+        val vm = StatsViewModel(stats, FakePostureRepository(), users, session, clock)
         advanceUntilIdle()
 
         val s = vm.state.value

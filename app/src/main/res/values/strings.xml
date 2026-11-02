@@ -179,6 +179,17 @@
     <string name="stats_empty">Bu aralıkta henüz veri yok. Cihazını takıp izlemeyi başlatınca grafikler dolacak.</string>
     <string name="stats_error">İstatistikler alınamadı.</string>
     <string name="stats_chart_cd" tools:ignore="PluralsCandidate">%1$s: %2$d günün %3$d gününde veri var</string>
+    <string name="stats_detail_title">Gün ayrıntısı</string>
+    <string name="stats_detail_today">Bugün</string>
+    <string name="stats_detail_prev">‹ Önceki</string>
+    <string name="stats_detail_next">Sonraki ›</string>
+    <string name="stats_detail_summary">Takılı %1$s · iyi duruş %2$s (%%%3$d)</string>
+    <string name="stats_detail_good">İyi duruş</string>
+    <string name="stats_detail_bad">Kötü duruş</string>
+    <string name="stats_detail_empty">Bu gün cihaz takılı değildi.</string>
+    <string name="stats_detail_error">Günün dakikaları alınamadı.</string>
+    <string name="stats_detail_sync_note">Son dakikalar telefondan gönderildikçe görünür.</string>
+    <string name="stats_detail_cd" tools:ignore="PluralsCandidate">Dakika grafiği: %1$d dakika veri, %2$d dakikası iyi duruşta</string>
 
     <!-- Profil (İş 10.3) -->
     <string name="profile_subtitle">Kişisel bilgilerini ve tercihlerini yönet.</string>
