@@ -8,6 +8,7 @@ import app.kilya.data.alert.AlertPreferences
 import app.kilya.data.alert.AlertSink
 import app.kilya.data.device.DeviceManager
 import app.kilya.data.session.AccountActions
+import app.kilya.data.session.Session
 import app.kilya.data.session.SessionManager
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
@@ -97,6 +98,11 @@ class ProfileViewModel @Inject constructor(
     init {
         load()
         viewModelScope.launch { alertPreferences.nightQuiet.collect { q -> _state.update { it.copy(nightQuiet = q) } } }
+        // Profil açıkken kullanıcı değişebilir (hesapsızdan hesaba geçiş, İş 3.7): ekran
+        // ilk okunan bilgide kalmasın, yoksa hesap açılmamış gibi görünür
+        viewModelScope.launch {
+            session.session.collect { s -> (s as? Session.SignedIn)?.user?.let { u -> _state.update { it.copy(user = u) } } }
+        }
     }
 
     fun load() {

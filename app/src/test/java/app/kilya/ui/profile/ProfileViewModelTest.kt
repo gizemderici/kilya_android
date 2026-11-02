@@ -111,6 +111,24 @@ class ProfileViewModelTest {
         assertNull(users.user.weightKg)
     }
 
+    @Test
+    fun upgradingAnonymousAccountUpdatesOpenProfile() = runTest(dispatcher) {
+        auth.continueAnonymously()
+        session.refresh()
+        users.user = users.user.copy(email = null, isAnonymous = true)
+        session.refresh()
+        val vm = profile()
+        advanceUntilIdle()
+        assertEquals(true, vm.state.value.user?.isAnonymous)
+
+        // Kayıt ekranı (upgrade) hesabı kalıcı yapıp oturumu yeniler; profil açık kalır
+        users.user = users.user.copy(email = "ayse@example.com", isAnonymous = false)
+        session.refresh()
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.user?.isAnonymous)
+        assertEquals("ayse@example.com", vm.state.value.user?.email)
+    }
+
     // ---- Onaylar
 
     @Test
