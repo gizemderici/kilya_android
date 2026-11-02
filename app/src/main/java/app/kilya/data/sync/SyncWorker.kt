@@ -13,6 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.kilya.core.di.ApplicationScope
+import app.kilya.data.fall.FallSync
 import app.kilya.data.local.PostureStore
 import app.kilya.data.session.Session
 import app.kilya.data.session.SessionManager
@@ -36,18 +37,23 @@ class SyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
     private val sync: PostureSync,
+    private val falls: FallSync,
 ) : CoroutineWorker(context, params) {
 
-    override suspend fun doWork(): Result = when (val outcome = sync.run()) {
-        is SyncOutcome.Done -> {
-            Timber.d("Senkron: %d gönderildi, %d karantina, %d süresi doldu", outcome.sent, outcome.quarantined, outcome.expired)
-            Result.success()
-        }
-        is SyncOutcome.Retry -> Result.retry()
-        SyncOutcome.ConsentRequired, SyncOutcome.SessionExpired -> {
-            Timber.i("Senkron durdu: %s", outcome)
-            Result.success()
-        }
+    override suspend fun doWork(): Result {
+        val posture = sync.run()
+        log("Duruş", posture)
+        // Düşme olayları da aynı işte gider (İş 8.4); biri tekrar isterse iş tekrar denenir
+        val fall = falls.run()
+        log("Düşme", fall)
+        return if (posture is SyncOutcome.Retry || fall is SyncOutcome.Retry) Result.retry() else Result.success()
+    }
+
+    private fun log(what: String, outcome: SyncOutcome) = when (outcome) {
+        is SyncOutcome.Done ->
+            Timber.d("%s senkronu: %d gönderildi, %d karantina, %d süresi doldu", what, outcome.sent, outcome.quarantined, outcome.expired)
+        // 401/403: oturum ya da onay düzelene kadar denemek boşuna
+        else -> Timber.i("%s senkronu: %s", what, outcome)
     }
 }
 

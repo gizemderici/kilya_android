@@ -3,8 +3,11 @@ package app.kilya.data.ble.fake
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Sahte cihazın o anki ölçümü (montaj eğimi düşülmüş, kalibre edilmiş değerler). */
-data class FakeReading(val pitch: Double, val roll: Double, val moving: Boolean = false)
+/**
+ * Sahte cihazın o anki ölçümü (montaj eğimi düşülmüş, kalibre edilmiş değerler).
+ * [accel] ivme büyüklüğü (g): durgunken 1; serbest düşmede ~0, çarpmada 1'in çok üstü.
+ */
+data class FakeReading(val pitch: Double, val roll: Double, val moving: Boolean = false, val accel: Double = 1.0)
 
 /**
  * Sahte cihazın ne ölçtüğü. [index] akış başından beri kaçıncı örnek,
@@ -39,6 +42,26 @@ fun interface Scenario {
                     in 0 until 30 -> good.reading(index, elapsedMs)
                     in 30 until 45 -> bad.reading(index, elapsedMs)
                     else -> moving.reading(index, elapsedMs)
+                }
+            }
+        }
+
+        /**
+         * Düşme (Aşama 13): ilk çağrıdan itibaren 5 örnek dik oturuş, 1 örnek serbest
+         * düşme, 1 örnek çarpma, sonra yerde yan yatar hâlde hareketsiz. Çalışırken
+         * atanabilir; düşme atandığı andan sayılır.
+         */
+        fun fall(seed: Int = 3): Scenario {
+            val random = Random(seed)
+            var start: Int? = null
+            return Scenario { index, _ ->
+                val i = index - (start ?: index.also { start = it })
+                val jitter = random.nextDouble(-1.0, 1.0)
+                when {
+                    i < 5 -> FakeReading(pitch = 5.0 + jitter, roll = 1.0)
+                    i == 5 -> FakeReading(pitch = 30.0, roll = 10.0, moving = true, accel = 0.1)
+                    i == 6 -> FakeReading(pitch = 70.0, roll = 20.0, moving = true, accel = 3.2)
+                    else -> FakeReading(pitch = 80.0 + jitter, roll = 15.0)
                 }
             }
         }

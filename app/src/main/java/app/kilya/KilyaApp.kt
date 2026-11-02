@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import app.kilya.core.logging.Logging
+import app.kilya.data.fall.FallMonitor
 import app.kilya.data.sync.SyncScheduler
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -18,6 +19,7 @@ class KilyaApp : Application(), Configuration.Provider {
 
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var syncScheduler: SyncScheduler
+    @Inject lateinit var fallMonitor: FallMonitor
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -26,5 +28,6 @@ class KilyaApp : Application(), Configuration.Provider {
         super.onCreate()
         Logging.init(debug = BuildConfig.DEBUG)
         syncScheduler.start()
+        fallMonitor.start()
     }
 }

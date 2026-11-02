@@ -90,6 +90,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- "Düştün mü?" bildirimindeki yanıt düğmeleri (Aşama 13) -->
+        <receiver
+            android:name=".data.fall.FallResponseReceiver"
+            android:exported="false" />
+
         <service
             android:name=".data.tracking.KilyaForegroundService"
             android:exported="false"

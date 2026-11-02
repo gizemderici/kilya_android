@@ -155,6 +155,28 @@ interface FallEventDao {
     @Query("SELECT * FROM fall_event WHERE synced = 0 ORDER BY occurredAt")
     suspend fun unsynced(): List<FallEventEntity>
 
+    /** Kullanıcının henüz yanıtlamadığı olaylar, en yeni önce (Aşama 13). */
+    @Query("SELECT * FROM fall_event WHERE status = 'PENDING' AND occurredAt >= :since ORDER BY occurredAt DESC")
+    fun observeUnanswered(since: Instant): Flow<List<FallEventEntity>>
+
+    @Query("UPDATE fall_event SET serverId = :serverId WHERE clientEventId = :id")
+    suspend fun setServerId(id: String, serverId: String)
+
+    /** Kullanıcı yanıtı: sunucuya yeniden gönderilmesi gerekir. */
+    @Query("UPDATE fall_event SET status = :status, synced = 0 WHERE clientEventId = :id")
+    suspend fun answer(id: String, status: String)
+
+    /** Gönderilen durum hâlâ yereldeki durumsa tamam; arada yanıt değiştiyse bekler. */
+    @Query("UPDATE fall_event SET synced = 1 WHERE clientEventId = :id AND status = :status")
+    suspend fun markSynced(id: String, status: String)
+
+    /** Sunucunun kabul etmeyeceği olay (eski, cihaz silinmiş): bir daha denenmez. */
+    @Query("UPDATE fall_event SET synced = 1 WHERE clientEventId = :id")
+    suspend fun abandon(id: String)
+
+    @Query("DELETE FROM fall_event WHERE synced = 1 AND occurredAt < :cutoff")
+    suspend fun deleteSyncedBefore(cutoff: Instant)
+
     @Query("DELETE FROM fall_event")
     suspend fun clear()
 }

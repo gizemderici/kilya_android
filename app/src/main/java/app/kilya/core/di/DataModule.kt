@@ -5,11 +5,18 @@ import androidx.room.Room
 import androidx.work.WorkManager
 import app.kilya.data.alert.AlertPreferences
 import app.kilya.data.alert.AlertSink
+import app.kilya.data.fall.AndroidFallNotifier
+import app.kilya.data.fall.DataStoreFallPreferences
+import app.kilya.data.fall.FallNotifier
+import app.kilya.data.fall.FallPreferences
+import app.kilya.data.fall.FallStore
+import app.kilya.data.fall.RoomFallStore
 import app.kilya.data.alert.DataStoreAlertPreferences
 import app.kilya.data.alert.PhoneAlertSink
 import app.kilya.data.device.TrackingLauncher
 import app.kilya.data.local.DataStoreTodayCache
 import app.kilya.data.local.DeviceDao
+import app.kilya.data.local.FallEventDao
 import app.kilya.data.local.KilyaDatabase
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.RoomPostureStore
@@ -52,6 +59,15 @@ abstract class DataModule {
     @Binds
     abstract fun alertPreferences(impl: DataStoreAlertPreferences): AlertPreferences
 
+    @Binds
+    abstract fun fallStore(impl: RoomFallStore): FallStore
+
+    @Binds
+    abstract fun fallPreferences(impl: DataStoreFallPreferences): FallPreferences
+
+    @Binds
+    abstract fun fallNotifier(impl: AndroidFallNotifier): FallNotifier
+
     companion object {
         @Provides
         @Singleton
@@ -64,6 +80,9 @@ abstract class DataModule {
 
         @Provides
         fun deviceDao(db: KilyaDatabase): DeviceDao = db.devices()
+
+        @Provides
+        fun fallEventDao(db: KilyaDatabase): FallEventDao = db.fallEvents()
 
         /** Ön plan servisi uygulama ön plandayken başlatılır (Android 12+ arka plandan izin vermez). */
         @Provides

@@ -49,6 +49,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.BuildConfig
 import app.kilya.R
+import app.kilya.ui.fall.FallDetectionSetting
 import app.kilya.domain.model.ConsentType
 import app.kilya.domain.model.GoalType
 import app.kilya.domain.model.VibrationMode
@@ -259,6 +260,9 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
             if (state.device != null) {
                 SectionTitle(R.string.background_section)
                 Section { BackgroundStatus() }
+                // Düşme algılama (Aşama 13): deneysel, varsayılan kapalı
+                SectionTitle(R.string.fall_section)
+                Section { FallDetectionSetting() }
             }
 
             // Onaylar

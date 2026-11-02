@@ -320,6 +320,20 @@
     <string name="alert_test">Uyarıyı dene</string>
 
     <!-- Arka planda çalışma (İş 7.5) -->
+    <!-- Düşme algılama (Aşama 13, deneysel) -->
+    <string name="fall_section">Düşme algılama</string>
+    <string name="fall_setting">Düşme algılama (deneysel)</string>
+    <string name="fall_setting_body">Cihaz düşmeye benzer bir hareket algılarsa sana sorar. Tıbbi cihaz değildir.</string>
+    <string name="fall_confirm_title">Düşme algılama açılsın mı?</string>
+    <string name="fall_confirm_body">Bu özellik deneyseldir: bazı düşmeleri kaçırabilir, bazen yanlış alarm verebilir. Tıbbi cihaz değildir ve acil durum çözümü yerine geçmez; kimseye haber vermez. Algılanan olaylar ve yanıtların algılamayı iyileştirmek için sağlık verisi onayın kapsamında sunucuya gönderilir.</string>
+    <string name="fall_confirm_action">Anladım, aç</string>
+    <string name="fall_channel_name">Düşme algılama</string>
+    <string name="fall_notif_title">Düştün mü?</string>
+    <string name="fall_notif_body">Cihaz düşmeye benzer bir hareket algıladı (deneysel). Yanıtın algılamayı iyileştirir.</string>
+    <string name="fall_prompt_title">%1$s: düştün mü?</string>
+    <string name="fall_prompt_body">Cihaz düşmeye benzer bir hareket algıladı (deneysel algılama).</string>
+    <string name="fall_answer_yes">Evet, düştüm</string>
+    <string name="fall_answer_no">Yanlış alarm</string>
     <string name="background_section">Arka planda çalışma</string>
     <string name="background_ok">Kilya arka planda kesintisiz çalışabiliyor.</string>
     <string name="background_restricted">Pil optimizasyonu açık</string>

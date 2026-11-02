@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.R
+import app.kilya.ui.fall.FallPrompt
 import app.kilya.domain.home.GroupLoad
 import app.kilya.domain.home.LoadLevel
 import app.kilya.domain.home.ProvisionalToday
@@ -96,7 +97,7 @@ data class HomeActions(
 fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
-    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking))
+    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking)) { FallPrompt() }
 }
 
 /** Arayüz testleri için `internal` (İş 14.3). */
@@ -107,6 +108,8 @@ internal fun HomeContent(
     live: LiveStatus,
     onRefresh: () -> Unit,
     actions: HomeActions,
+    /** Yanıtlanmamış düşme olayı (Aşama 13); ayrı ViewModel'i olduğu için yuva. */
+    fallPrompt: @Composable () -> Unit = {},
 ) {
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -128,6 +131,7 @@ internal fun HomeContent(
                 )
                 Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
             }
+            fallPrompt()
             ProblemCard(state, live, actions)
             ScoreCard(state)
             StatsRow(state)

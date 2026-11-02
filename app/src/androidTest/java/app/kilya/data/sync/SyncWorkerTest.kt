@@ -7,14 +7,20 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
+import app.kilya.data.fall.FallStore
+import app.kilya.data.fall.FallSync
+import app.kilya.data.fall.LocalFall
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.SyncState
 import app.kilya.domain.model.AppClock
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.BatchResult
+import app.kilya.domain.model.FallEvent
+import app.kilya.domain.model.FallStatus
 import app.kilya.domain.model.PostureMinute
 import app.kilya.domain.model.StoredPostureMinute
+import app.kilya.domain.repository.EventsRepository
 import app.kilya.domain.repository.PostureRepository
 import java.time.Instant
 import kotlinx.coroutines.flow.flowOf
@@ -53,6 +59,25 @@ class SyncWorkerTest {
         override suspend fun deleteFinishedBefore(before: Instant) = 0
     }
 
+    /** Bekleyen düşme olayı yok: iş yalnızca duruş sonucuna göre biter. */
+    private object NoFalls : FallStore {
+        override suspend fun insert(event: LocalFall) = Unit
+        override suspend fun unsynced() = emptyList<LocalFall>()
+        override fun observeUnanswered(since: Instant) = flowOf(emptyList<LocalFall>())
+        override suspend fun setServerId(id: String, serverId: String) = Unit
+        override suspend fun answer(id: String, status: FallStatus) = Unit
+        override suspend fun markSynced(id: String, status: FallStatus) = Unit
+        override suspend fun abandon(id: String) = Unit
+        override suspend fun deleteSyncedBefore(cutoff: Instant) = Unit
+    }
+
+    private object NoEvents : EventsRepository {
+        override suspend fun reportFall(clientEventId: String, deviceId: String, occurredAt: Instant, confidence: Double) =
+            AppResult.Err(AppError.Unknown())
+        override suspend fun listFalls(from: Instant?, to: Instant?) = AppResult.Ok(emptyList<FallEvent>())
+        override suspend fun updateFall(eventId: String, status: FallStatus) = AppResult.Err(AppError.Unknown())
+    }
+
     private fun run(response: AppResult<BatchResult>): Pair<ListenableWorker.Result, OneMinuteStore> {
         val store = OneMinuteStore(PostureMinute(now.minusSeconds(120), 50, 10, 1.0, 2.0, 83))
         val repo = object : PostureRepository {
@@ -64,7 +89,7 @@ class SyncWorkerTest {
         val worker = TestListenableWorkerBuilder<SyncWorker>(context)
             .setWorkerFactory(object : WorkerFactory() {
                 override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                    SyncWorker(appContext, workerParameters, sync)
+                    SyncWorker(appContext, workerParameters, sync, FallSync(NoFalls, NoEvents, clock))
             })
             .build()
         return runBlocking { worker.doWork() } to store
