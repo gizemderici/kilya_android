@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -66,6 +67,25 @@ class StatsViewModelTest {
     }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(dispatcher) { block() }
+
+    /** Sekmeye geri dönünce yeni gönderilen dakikalar görünür; ilk görünüşte ikinci kez yüklenmez. */
+    @Test
+    fun returningToScreenReloadsWithoutClearing() = test {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onShown()
+        assertFalse("ilk görünüşte init zaten yükledi", vm.state.value.refreshing)
+
+        // Ekran açıkken telefon yeni bir dakika gönderdi (İstanbul 09:00)
+        posture.stored["d1" to Instant.parse("2026-11-02T06:00:00Z")] = PostureMinute(Instant.parse("2026-11-02T06:00:00Z"), 60, 0, 0.0, 0.0, 100)
+        vm.onShown()
+        assertTrue(vm.state.value.refreshing)
+        assertFalse("veri silinmeden yenilenir", vm.state.value.loading)
+        advanceUntilIdle()
+
+        assertEquals(listOf(480, 540), vm.state.value.detail!!.points.map { it.minuteOfDay })
+        assertFalse(vm.state.value.refreshing)
+    }
 
     @Test
     fun opensWithTodayInUserTimezone() = test {

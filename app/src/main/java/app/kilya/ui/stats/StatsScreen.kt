@@ -13,12 +13,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.R
 import app.kilya.domain.model.WeeklyStat
@@ -76,46 +79,58 @@ private val TR = Locale.forLanguageTag("tr")
 @Composable
 fun StatsScreen(viewModel: StatsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StatsContent(state, viewModel::selectTab, viewModel::selectRange, viewModel::load, viewModel::shiftDetail, viewModel::retryDetail)
+    // Sekmeye ya da uygulamaya geri dönünce yeni gönderilen dakikalar görünsün
+    LifecycleResumeEffect(Unit) {
+        viewModel.onShown()
+        onPauseOrDispose { }
+    }
+    StatsContent(
+        state, viewModel::selectTab, viewModel::selectRange, { viewModel.load() }, viewModel::refresh,
+        viewModel::shiftDetail, viewModel::retryDetail,
+    )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StatsContent(
     state: StatsState,
     onTab: (StatsTab) -> Unit,
     onRange: (StatsRange) -> Unit,
     onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     onShiftDetail: (Long) -> Unit,
     onRetryDetail: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        KilyaWordmark()
-        Column {
-            KilyaScreenTitle(stringResource(R.string.title_stats))
-            Text(stringResource(R.string.stats_subtitle), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
-        }
-        SecondaryTabRow(selectedTabIndex = state.tab.ordinal, containerColor = MaterialTheme.colorScheme.background) {
-            Tab(selected = state.tab == StatsTab.DAILY, onClick = { onTab(StatsTab.DAILY) }, text = { Text(stringResource(R.string.stats_tab_daily)) })
-            Tab(selected = state.tab == StatsTab.WEEKLY, onClick = { onTab(StatsTab.WEEKLY) }, text = { Text(stringResource(R.string.stats_tab_weekly)) })
-        }
-        state.error?.let {
-            KilyaMessageCard(
-                title = stringResource(R.string.stats_error),
-                message = "",
-                kind = MessageKind.Error,
-                actionLabel = stringResource(R.string.action_retry),
-                onAction = onRetry,
-            )
-        }
-        when (state.tab) {
-            StatsTab.DAILY -> Daily(state, onRange, onShiftDetail, onRetryDetail)
-            StatsTab.WEEKLY -> Weekly(state.weeks)
+    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            KilyaWordmark()
+            Column {
+                KilyaScreenTitle(stringResource(R.string.title_stats))
+                Text(stringResource(R.string.stats_subtitle), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
+            }
+            SecondaryTabRow(selectedTabIndex = state.tab.ordinal, containerColor = MaterialTheme.colorScheme.background) {
+                Tab(selected = state.tab == StatsTab.DAILY, onClick = { onTab(StatsTab.DAILY) }, text = { Text(stringResource(R.string.stats_tab_daily)) })
+                Tab(selected = state.tab == StatsTab.WEEKLY, onClick = { onTab(StatsTab.WEEKLY) }, text = { Text(stringResource(R.string.stats_tab_weekly)) })
+            }
+            state.error?.let {
+                KilyaMessageCard(
+                    title = stringResource(R.string.stats_error),
+                    message = "",
+                    kind = MessageKind.Error,
+                    actionLabel = stringResource(R.string.action_retry),
+                    onAction = onRetry,
+                )
+            }
+            when (state.tab) {
+                StatsTab.DAILY -> Daily(state, onRange, onShiftDetail, onRetryDetail)
+                StatsTab.WEEKLY -> Weekly(state.weeks)
+            }
         }
     }
 }
@@ -460,7 +475,7 @@ private fun StatsPreview() {
                 detailDate = today,
                 detail = DayDetail(today, (480 until 1020 step 2).map { MinutePoint(it, 40 + it % 60, it % 7 != 0) }, 1440, 270, 230, 85),
             ),
-            {}, {}, {}, {}, {},
+            {}, {}, {}, {}, {}, {},
         )
     }
 }

@@ -34,6 +34,8 @@ enum class StatsTab { DAILY, WEEKLY }
 
 data class StatsState(
     val loading: Boolean = true,
+    /** Veri ekranda dururken yeniden çekiliyor (geri dönüş ya da aşağı çekme). */
+    val refreshing: Boolean = false,
     val tab: StatsTab = StatsTab.DAILY,
     val range: StatsRange = StatsRange.WEEK,
     val days: List<DayPoint> = emptyList(),
@@ -66,6 +68,7 @@ class StatsViewModel @Inject constructor(
     private val _state = MutableStateFlow(StatsState())
     val state: StateFlow<StatsState> = _state.asStateFlow()
     private var detailJob: Job? = null
+    private var shown = false
 
     init {
         load()
@@ -83,9 +86,24 @@ class StatsViewModel @Inject constructor(
         load()
     }
 
-    fun load() {
+    /**
+     * Ekran her görününce çağrılır. İlk açılışta `init` zaten yükledi; sonrakilerde
+     * (başka sekmeden ya da arka plandan dönüş) yeni gönderilen dakikalar görünsün.
+     */
+    fun onShown() {
+        if (shown) refresh() else shown = true
+    }
+
+    /** Ekrandaki veriyi silmeden yeniden çek (aşağı çekince de). */
+    fun refresh() {
+        val s = _state.value
+        if (s.loading || s.refreshing) return
+        load(silent = true)
+    }
+
+    fun load(silent: Boolean = false) {
         val range = _state.value.range
-        _state.update { it.copy(loading = true, error = null) }
+        _state.update { if (silent) it.copy(refreshing = true, error = null) else it.copy(loading = true, error = null) }
         viewModelScope.launch {
             val today = clock.now().atZone(zone()).toLocalDate()
             val dates = range.dates(today)
@@ -106,7 +124,7 @@ class StatsViewModel @Inject constructor(
                 is AppResult.Err -> _state.update { it.copy(error = r.error) }
             }
             (weekly.await() as? AppResult.Ok)?.let { ok -> _state.update { it.copy(weeks = ok.value) } }
-            _state.update { it.copy(loading = false) }
+            _state.update { it.copy(loading = false, refreshing = false) }
         }
     }
 
