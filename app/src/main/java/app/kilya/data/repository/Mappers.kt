@@ -14,10 +14,12 @@ import app.kilya.api.model.PostureMinuteDto
 import app.kilya.api.model.PostureMinuteResponseDto
 import app.kilya.api.model.PutDeviceSettingsDto
 import app.kilya.api.model.RecommendationDto
+import app.kilya.api.model.ThetaMaxResponseDto
 import app.kilya.api.model.TodayStatsDto
 import app.kilya.api.model.UpdateProfileDto
 import app.kilya.api.model.UserResponseDto
 import app.kilya.api.model.WeeklyStatDto
+import app.kilya.domain.fuzzy.ThetaMax
 import app.kilya.domain.model.AuthUser
 import app.kilya.domain.model.BatchResult
 import app.kilya.domain.model.Calibration
@@ -78,6 +80,9 @@ internal fun ProfileUpdate.toDto() = UpdateProfileDto(
     weightKg = weightKg?.toDouble(),
     timezone = timezone,
 )
+
+internal fun ThetaMaxResponseDto.toDomain() =
+    ThetaMax(forward = forwardDeg, backward = backwardDeg, right = rightDeg, left = leftDeg)
 
 internal fun GoalResponseDto.toDomain() =
     Goal(type = GoalType.valueOf(type.name), dailyTargetMinutes = dailyTargetMinutes?.asInt())

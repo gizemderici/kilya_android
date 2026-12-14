@@ -8,6 +8,7 @@ import app.kilya.data.ble.BleConnectionState
 import app.kilya.data.ble.BleError
 import app.kilya.data.ble.BleResult
 import app.kilya.data.ble.protocol.KilyaProtocol
+import app.kilya.data.fuzzy.FuzzySource
 import app.kilya.data.local.PostureStore
 import app.kilya.data.posture.PostureTracker
 import app.kilya.data.sync.SyncScheduler
@@ -74,6 +75,8 @@ class TrackingController @Inject constructor(
     private val alerts: AlertSink,
     private val alertPreferences: AlertPreferences,
     @ApplicationScope private val scope: CoroutineScope,
+    /** Kas katılımı (Ek C #40); θmax ölçülmediyse boş. */
+    private val fuzzy: FuzzySource = FuzzySource.NONE,
 ) {
     private val _state = MutableStateFlow<TrackingState>(TrackingState.Idle)
     val state: StateFlow<TrackingState> = _state.asStateFlow()
@@ -121,6 +124,8 @@ class TrackingController @Inject constructor(
             },
             scope.launch { watchConnection(target, t, rule) },
             scope.launch { alertPreferences.nightQuiet.collect { nightQuiet = it } },
+            // θmax ölçülünce ya da değişince izleme durmadan yeni model devreye girer
+            scope.launch { fuzzy.pipelines().collect { p -> lock.withLock { t.fuzzy = p } } },
         )
         // Akışı bağlantı izleyicisi başlatır (bağlı durum görülünce)
         if (!isConnected(ble.state.value)) {

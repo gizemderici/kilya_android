@@ -20,6 +20,7 @@ import app.kilya.api.model.LogoutDto
 import app.kilya.api.model.PairDeviceDto
 import app.kilya.api.model.PostureBatchDto
 import app.kilya.api.model.PutGoalsDto
+import app.kilya.api.model.PutThetaMaxDto
 import app.kilya.api.model.RegisterDto
 import app.kilya.api.model.ResetPasswordDto
 import app.kilya.api.model.UpdateDeviceDto
@@ -32,6 +33,7 @@ import app.kilya.data.remote.apiCallNoContent
 import app.kilya.data.remote.auth.TokenPair
 import app.kilya.data.remote.auth.TokenStore
 import app.kilya.domain.model.AppError
+import app.kilya.domain.fuzzy.ThetaMax
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.AuthUser
 import app.kilya.domain.model.BatchResult
@@ -160,6 +162,14 @@ class ApiUserRepository @Inject constructor(
     override suspend fun setGoals(goals: List<Goal>) =
         apiCall { meApi.putGoals(PutGoalsDto(goals.map { it.toDto() }.toSet())) }
             .map { r -> r.goals.map { it.toDomain() } }
+
+    override suspend fun getThetaMax() = retry.call { meApi.getThetaMax() }.map { it.toDomain() }
+
+    override suspend fun setThetaMax(value: ThetaMax): AppResult<ThetaMax> {
+        require(value.complete) { "θmax dört yönde de ölçülmeli" }
+        return apiCall { meApi.putThetaMax(PutThetaMaxDto(value.forward!!, value.backward!!, value.right!!, value.left!!)) }
+            .map { it.toDomain() }
+    }
 
     override suspend fun getConsents() =
         retry.call { meApi.getConsents() }.map { r -> r.consents.map { it.toDomain() } }

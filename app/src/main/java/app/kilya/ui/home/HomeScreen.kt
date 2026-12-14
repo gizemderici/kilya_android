@@ -53,11 +53,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.R
 import app.kilya.data.fall.FallFeature
 import app.kilya.ui.fall.FallPrompt
+import app.kilya.domain.fuzzy.BodyRegion
+import app.kilya.domain.fuzzy.Side
 import app.kilya.domain.home.GroupLoad
 import app.kilya.domain.home.LoadLevel
 import app.kilya.domain.home.ProvisionalToday
-import app.kilya.domain.home.RegionGroup
-import app.kilya.domain.home.Side
 import app.kilya.domain.model.GoalProgress
 import app.kilya.domain.model.Recommendation
 import app.kilya.domain.model.TodayStats
@@ -314,19 +314,12 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
 
 // ---------------------------------------------------------------- Kas yükü (İş 9.2)
 
-private val RegionGroup.label: Int
+private val BodyRegion.label: Int
     get() = when (this) {
-        RegionGroup.PEC -> R.string.region_pec
-        RegionGroup.SERR -> R.string.region_serr
-        RegionGroup.RECT_UP -> R.string.region_rect_up
-        RegionGroup.RECT_LOW -> R.string.region_rect_low
-        RegionGroup.OBL_EXT -> R.string.region_obl_ext
-        RegionGroup.OBL_INT -> R.string.region_obl_int
-        RegionGroup.ES_LUMB -> R.string.region_es_lumb
-        RegionGroup.ES_THOR -> R.string.region_es_thor
-        RegionGroup.QL -> R.string.region_ql
-        RegionGroup.LAT -> R.string.region_lat
-        RegionGroup.TRAP -> R.string.region_trap
+        BodyRegion.MID_BACK -> R.string.region_orta_bel
+        BodyRegion.SIDE_BACK -> R.string.region_yan_bel
+        BodyRegion.FRONT_ABDOMEN -> R.string.region_karin_on
+        BodyRegion.SIDE_ABDOMEN -> R.string.region_karin_yan
     }
 
 private val LoadLevel.color: Color
@@ -461,10 +454,10 @@ private fun HomePreview() {
                 displayName = "Gizem",
                 today = TodayStats(
                     LocalDate.now(), 72, 185, 0.68, 4, GoalProgress(240, 126),
-                    mapOf("trap_R" to 0.72, "trap_L" to 0.41, "es_lumb_R" to 0.5, "es_lumb_L" to 0.48, "pec_L" to 0.2),
+                    mapOf("orta_bel_sag" to 0.72, "orta_bel_sol" to 0.41, "yan_bel_sag" to 0.5, "yan_bel_sol" to 0.48, "karin_on_sol" to 0.2),
                 ),
                 provisional = ProvisionalToday(74, 190, 0.7, 5),
-                groups = GroupLoad.from(mapOf("trap_R" to 0.72, "trap_L" to 0.41, "es_lumb_R" to 0.5, "es_lumb_L" to 0.48, "pec_L" to 0.2)),
+                groups = GroupLoad.from(mapOf("orta_bel_sag" to 0.72, "orta_bel_sol" to 0.41, "yan_bel_sag" to 0.5, "yan_bel_sol" to 0.48, "karin_on_sol" to 0.2)),
                 recommendations = listOf(
                     Recommendation("A", "trap", 0.7, "Omuzlarını gevşet", "Omuzlarını kulaklarına doğru kaldırıp bırak."),
                     Recommendation("B", "es_lumb", 0.5, "Kısa bir mola ver", "Kalk, birkaç dakika yürü."),

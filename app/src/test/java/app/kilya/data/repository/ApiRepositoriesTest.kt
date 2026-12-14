@@ -207,7 +207,7 @@ class ApiRepositoriesTest {
         enqueue(
             200,
             """{"date":"2026-10-22","score":72,"wearMinutes":185,"goodRatio":0.71,"vibrationCount":4,
-               "goalProgress":{"targetMinutes":240,"goodMinutes":131},"regionLoads":{"trap_L":0.3}}""",
+               "goalProgress":{"targetMinutes":240,"goodMinutes":131},"regionLoads":{"orta_bel_sol":0.3}}""",
         )
 
         val today = (stats.today() as AppResult.Ok).value
@@ -215,7 +215,7 @@ class ApiRepositoriesTest {
         assertEquals(LocalDate.of(2026, 10, 22), today.date)
         assertEquals(72, today.score)
         assertEquals(131, today.goalProgress!!.goodMinutes)
-        assertEquals(0.3, today.regionLoads.getValue("trap_L"), 0.0)
+        assertEquals(0.3, today.regionLoads.getValue("orta_bel_sol"), 0.0)
     }
 
     @Test

@@ -800,6 +800,67 @@
         ]
       }
     },
+    "/api/v1/me/theta-max": {
+      "get": {
+        "operationId": "MeController_getThetaMax_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThetaMaxResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "MeController_putThetaMax_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutThetaMaxDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThetaMaxResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Yeni ölçümü yazar; dört yön birlikte gönderilir (1–90 derece).",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/v1/me/consents": {
       "get": {
         "operationId": "MeController_getConsents_v1",
@@ -2034,6 +2095,39 @@
           "createdAt"
         ]
       },
+      "ThetaMaxResponseDto": {
+        "type": "object",
+        "properties": {
+          "forwardDeg": {
+            "type": "number",
+            "nullable": true
+          },
+          "backwardDeg": {
+            "type": "number",
+            "nullable": true
+          },
+          "rightDeg": {
+            "type": "number",
+            "nullable": true
+          },
+          "leftDeg": {
+            "type": "number",
+            "nullable": true
+          },
+          "measuredAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "forwardDeg",
+          "backwardDeg",
+          "rightDeg",
+          "leftDeg",
+          "measuredAt"
+        ]
+      },
       "ConsentResponseDto": {
         "type": "object",
         "properties": {
@@ -2102,8 +2196,8 @@
         "properties": {
           "format": {
             "type": "string",
-            "description": "Biçim sürümü; alanlar değişince artırılır.",
-            "example": "kilya-export/1"
+            "description": "Biçim sürümü; alanlar değişince artırılır (2: θmax eklendi).",
+            "example": "kilya-export/2"
           },
           "exportedAt": {
             "format": "date-time",
@@ -2117,6 +2211,9 @@
             "items": {
               "$ref": "#/components/schemas/GoalResponseDto"
             }
+          },
+          "thetaMax": {
+            "$ref": "#/components/schemas/ThetaMaxResponseDto"
           },
           "consents": {
             "type": "array",
@@ -2137,6 +2234,7 @@
           "exportedAt",
           "profile",
           "goals",
+          "thetaMax",
           "consents",
           "sessions"
         ]
@@ -2214,6 +2312,45 @@
         },
         "required": [
           "goals"
+        ]
+      },
+      "PutThetaMaxDto": {
+        "type": "object",
+        "properties": {
+          "forwardDeg": {
+            "type": "number",
+            "description": "Öne (+pitch).",
+            "example": 62.5,
+            "minimum": 1,
+            "maximum": 90
+          },
+          "backwardDeg": {
+            "type": "number",
+            "description": "Geriye (−pitch).",
+            "example": 24,
+            "minimum": 1,
+            "maximum": 90
+          },
+          "rightDeg": {
+            "type": "number",
+            "description": "Sağa (+roll).",
+            "example": 31,
+            "minimum": 1,
+            "maximum": 90
+          },
+          "leftDeg": {
+            "type": "number",
+            "description": "Sola (−roll).",
+            "example": 29.5,
+            "minimum": 1,
+            "maximum": 90
+          }
+        },
+        "required": [
+          "forwardDeg",
+          "backwardDeg",
+          "rightDeg",
+          "leftDeg"
         ]
       },
       "ConsentsResponseDto": {
@@ -2418,7 +2555,7 @@
           "streamPeriodMs": {
             "type": "number",
             "description": "Cihazın kaç milisaniyede bir örnek göndereceği.",
-            "example": 400,
+            "example": 100,
             "minimum": 20,
             "maximum": 5000
           },
@@ -2613,10 +2750,10 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "Kas yükü haritası: bölge kimliği → 0-1 arası yük.\nKimlikler PC istemcisindeki etiketlerle aynı (ör. `es_lumb_R`, `trap_L`).",
+            "description": "Kas yükü haritası: bölge kimliği → 0-1 arası beklenen katılım. Telefondaki\nfuzzy modelin o dakikadaki **hareket anlarının** ortalaması; statik duruşta\ndeğer üretilmez, hareketsiz dakikada alan gönderilmez.\nKimlikler PC istemcisindeki bölgelerle aynı (ör. `orta_bel_sag`, `karin_yan_sol`).",
             "example": {
-              "es_lumb_R": 0.62,
-              "trap_L": 0.3
+              "orta_bel_sag": 0.62,
+              "yan_bel_sol": 0.3
             }
           }
         },

@@ -18,7 +18,7 @@ import app.kilya.data.session.SessionManager
 import app.kilya.data.sync.PostureSync
 import app.kilya.data.sync.SyncScheduler
 import app.kilya.data.tracking.TrackingController
-import app.kilya.domain.home.RegionGroup
+import app.kilya.domain.fuzzy.BodyRegion
 import app.kilya.domain.model.AppClock
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.Device
@@ -58,8 +58,8 @@ class HomeViewModelTest {
     }
 
     private val stats = FakeStatsRepository().apply {
-        todayStats = TodayStats(today, 72, 120, 0.7, 3, null, mapOf("trap_R" to 0.7, "trap_L" to 0.3))
-        recommendations = listOf(Recommendation("TRAP_1", "trap", 0.6, "Omuzlarını gevşet", "…"))
+        todayStats = TodayStats(today, 72, 120, 0.7, 3, null, mapOf("orta_bel_sag" to 0.7, "orta_bel_sol" to 0.3))
+        recommendations = listOf(Recommendation("ES_THOR_RESET_1", "orta_bel", 0.6, "Oturuşunu sıfırla", "…"))
     }
     private val devices = FakeDeviceRepository()
     private val posture = FakePostureRepository()
@@ -99,7 +99,7 @@ class HomeViewModelTest {
         assertEquals("önce bekleyen gönderildi", 1, posture.stored.size)
         assertEquals(72, s.score)
         assertNull("gönderildi, geçici değer yok", s.provisional)
-        assertEquals(RegionGroup.TRAP, s.groups.single().group)
+        assertEquals(BodyRegion.MID_BACK, s.groups.single().group)
         assertEquals(1, s.recommendations.size)
         assertEquals(now, s.lastSyncedAt)
         assertEquals(false, s.hasDevice)

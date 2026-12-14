@@ -1,5 +1,7 @@
 package app.kilya.domain.posture
 
+import app.kilya.domain.fuzzy.FuzzyFrame
+import app.kilya.domain.fuzzy.RegionLoadAccumulator
 import app.kilya.domain.model.PostureMinute
 import app.kilya.domain.model.minuteStart
 import java.time.Instant
@@ -33,6 +35,10 @@ fun interface ScoreCalculator {
  * - Yalnızca sayılan (iyi/kötü) örnekler toplanır; hiç sayılan örnek yoksa satır
  *   yok (bağlantısız süre takılı süre sayılmaz).
  * - Açı ortalamaları süreyle ağırlıklı; roll ±180'de sardığı için dairesel.
+ * - Kas bölgeleri fuzzy karelerinden, yalnızca hareket anlarında
+ *   ([RegionLoadAccumulator]); hareketli örnekler duruş için sayılmasa da
+ *   buraya girer. Dakikada sayılan (iyi/kötü) süre yoksa satır yazılmadığından
+ *   o dakikanın bölge değeri de gönderilmez.
  *
  * Saf Kotlin; zamanı çağıran verir. Dakika dolunca [add] satırı döner; bağlantı
  * kopunca ya da servis durunca [flush] kısmi dakikayı (gerçek saniyelerle) verir.
@@ -48,13 +54,18 @@ class MinuteAggregator(
     private var rollCos = 0.0
     private var weight = 0.0
     private var alerts = 0
+    private val loads = RegionLoadAccumulator()
 
-    /** Örneği ekler; dakika değiştiyse biten dakikanın satırını döner. */
-    fun add(sample: ClassifiedSample, at: Instant): PostureMinute? {
+    /**
+     * Örneği ekler; dakika değiştiyse biten dakikanın satırını döner. [frame]:
+     * aynı örneğin fuzzy karesi (θmax yoksa ya da ω henüz hesaplanmadıysa yok).
+     */
+    fun add(sample: ClassifiedSample, at: Instant, frame: FuzzyFrame? = null): PostureMinute? {
         val start = at.minuteStart()
         // Saat geri alınsa da ileri gitse de dakika değişti sayılır
         val finished = if (minute != null && minute != start) flush() else null
         minute = start
+        frame?.let { loads.add(it, sample.seconds) }
         if (sample.state == PostureState.IGNORED || sample.seconds <= 0.0) return finished
         val angles = sample.angles ?: return finished
         when (sample.state) {
@@ -82,6 +93,7 @@ class MinuteAggregator(
         val row = if (start != null && weight > 0.0) toMinute(start) else null
         minute = null
         good = 0.0; bad = 0.0; pitchSum = 0.0; rollSin = 0.0; rollCos = 0.0; weight = 0.0; alerts = 0
+        loads.reset()
         return row
     }
 
@@ -97,6 +109,7 @@ class MinuteAggregator(
             avgRoll = round2(avgRoll.coerceIn(-180.0, 180.0)),
             score = score.coerceIn(0, 100),
             vibrationCount = alerts.takeIf { it > 0 }?.coerceAtMost(SECONDS_PER_MINUTE),
+            regionLoads = loads.result(),
         )
     }
 

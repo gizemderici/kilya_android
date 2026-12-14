@@ -3,6 +3,8 @@ package app.kilya.data.posture
 import app.kilya.data.ble.BleSample
 import app.kilya.data.ble.protocol.OrientPacket
 import app.kilya.data.ble.protocol.RawPacket
+import app.kilya.domain.fuzzy.FuzzyFrame
+import app.kilya.domain.fuzzy.FuzzyPipeline
 import app.kilya.domain.model.AppClock
 import app.kilya.domain.model.PostureMinute
 import app.kilya.domain.posture.ClassifiedSample
@@ -27,6 +29,9 @@ fun BleSample.toPostureInput(): PostureInput {
  * Örnek akışını dakikalık özetlere çevirir: BLE örneği → [PostureEngine] →
  * [MinuteAggregator] → [onMinute] (Aşama 8'de Room'a yazar). Sahibi ön plan
  * servisi olacak (İş 7.1); bağlantı kopunca ve servis durunca [stop] çağrılır.
+ *
+ * Kalibre edilmiş her örnek ayrıca [fuzzy] modelden geçer (Ek C #40); dakikanın
+ * kas bölgesi değerleri buradan. θmax yoksa [fuzzy] boş, bölge değeri yok.
  */
 class PostureTracker(
     private val engine: PostureEngine,
@@ -38,10 +43,18 @@ class PostureTracker(
     var last: ClassifiedSample? = null
         private set
 
+    /** θmax değişince yenisi verilir; ω geçmişi yeni modelle baştan başlar. */
+    var fuzzy: FuzzyPipeline? = null
+
     suspend fun onSample(sample: BleSample) {
-        val classified = engine.classify(sample.toPostureInput())
+        val input = sample.toPostureInput()
+        val classified = engine.classify(input)
         last = classified
-        aggregator.add(classified, clock.now())?.let { onMinute(it) }
+        // Hareketli örnek de girer (duruş için sayılmasa da kas katılımı hareketten gelir)
+        val frame: FuzzyFrame? = classified.angles
+            ?.takeIf { input.calibrated }
+            ?.let { fuzzy?.update(input.timeMs, it.pitch, it.roll) }
+        aggregator.add(classified, clock.now(), frame)?.let { onMinute(it) }
     }
 
     /** Son örnekte uyarı verildi; bu dakikanın uyarı sayısına eklenir. */
@@ -50,6 +63,7 @@ class PostureTracker(
     /** Bağlantı koptu ya da izleme durdu: kısmi dakika gerçek saniyeleriyle yazılır. */
     suspend fun stop() {
         engine.reset()
+        fuzzy?.reset()
         last = null
         aggregator.flush()?.let { onMinute(it) }
     }

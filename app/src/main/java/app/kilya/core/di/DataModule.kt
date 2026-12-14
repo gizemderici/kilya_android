@@ -14,6 +14,11 @@ import app.kilya.data.fall.RoomFallStore
 import app.kilya.data.alert.DataStoreAlertPreferences
 import app.kilya.data.alert.PhoneAlertSink
 import app.kilya.data.device.TrackingLauncher
+import app.kilya.data.fuzzy.DataStoreThetaMaxStore
+import app.kilya.data.fuzzy.FuzzySource
+import app.kilya.data.fuzzy.ThetaMaxFuzzySource
+import app.kilya.data.fuzzy.ThetaMaxStore
+import app.kilya.data.fuzzy.loadFuzzyModel
 import app.kilya.data.local.DataStoreTodayCache
 import app.kilya.data.local.DeviceDao
 import app.kilya.data.local.FallEventDao
@@ -27,6 +32,7 @@ import app.kilya.data.sync.MissingDeviceHandler
 import app.kilya.data.tracking.DataStoreTrackingPreference
 import app.kilya.data.tracking.KilyaForegroundService
 import app.kilya.data.tracking.TrackingPreference
+import app.kilya.domain.fuzzy.FuzzyModel
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -68,6 +74,12 @@ abstract class DataModule {
     @Binds
     abstract fun fallNotifier(impl: AndroidFallNotifier): FallNotifier
 
+    @Binds
+    abstract fun thetaMaxStore(impl: DataStoreThetaMaxStore): ThetaMaxStore
+
+    @Binds
+    abstract fun fuzzySource(impl: ThetaMaxFuzzySource): FuzzySource
+
     companion object {
         @Provides
         @Singleton
@@ -77,6 +89,11 @@ abstract class DataModule {
         @Provides
         @Singleton
         fun workManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
+
+        /** Kas katılımı modeli (Ek C #40); parametreler `assets/fuzzy/`. */
+        @Provides
+        @Singleton
+        fun fuzzyModel(@ApplicationContext context: Context): FuzzyModel = loadFuzzyModel(context)
 
         @Provides
         fun deviceDao(db: KilyaDatabase): DeviceDao = db.devices()

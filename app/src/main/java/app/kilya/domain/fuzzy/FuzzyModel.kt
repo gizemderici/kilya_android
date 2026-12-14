@@ -65,6 +65,9 @@ data class RegionSide(val region: BodyRegion, val side: Side) {
 
     companion object {
         val ALL: List<RegionSide> = BodyRegion.entries.flatMap { r -> Side.entries.map { RegionSide(r, it) } }
+
+        /** `orta_bel_sag` → bölge ve taraf; bilinmeyen (ör. eski 22 bölgeli) kimlikte `null`. */
+        fun parse(id: String): RegionSide? = ALL.firstOrNull { it.id == id }
     }
 }
 

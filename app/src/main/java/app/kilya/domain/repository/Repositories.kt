@@ -1,5 +1,6 @@
 package app.kilya.domain.repository
 
+import app.kilya.domain.fuzzy.ThetaMax
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.AuthUser
 import app.kilya.domain.model.BatchResult
@@ -60,6 +61,12 @@ interface UserRepository {
 
     /** Listenin tamamını değiştirir. */
     suspend fun setGoals(goals: List<Goal>): AppResult<List<Goal>>
+
+    /** Kişiye özel en büyük eğilme açıları (fuzzy model, Ek C #40); ölçülmediyse alanlar boş. */
+    suspend fun getThetaMax(): AppResult<ThetaMax>
+
+    /** Dört yön birlikte yazılır (1–90°); [value] tam olmalı. */
+    suspend fun setThetaMax(value: ThetaMax): AppResult<ThetaMax>
     suspend fun getConsents(): AppResult<List<Consent>>
     suspend fun grantConsent(type: ConsentType): AppResult<Consent>
     suspend fun revokeConsent(type: ConsentType): AppResult<Unit>

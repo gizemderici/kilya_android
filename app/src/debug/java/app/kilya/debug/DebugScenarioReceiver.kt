@@ -15,7 +15,8 @@ import timber.log.Timber
  *
  *     adb shell am broadcast -n app.kilya/.debug.DebugScenarioReceiver --es name fall
  *
- * Adlar: `good`, `bad`, `moving`, `mixed`, `fall` (Aşama 13 denemesi).
+ * Adlar: `good`, `bad`, `moving`, `mixed`, `exercise` (fuzzy kas katılımı),
+ * `fall` (Aşama 13 denemesi).
  */
 @AndroidEntryPoint
 class DebugScenarioReceiver : BroadcastReceiver() {
@@ -29,6 +30,7 @@ class DebugScenarioReceiver : BroadcastReceiver() {
             "bad" -> Scenario.bad()
             "moving" -> Scenario.moving()
             "mixed" -> Scenario.mixed()
+            "exercise" -> Scenario.exercise()
             "fall" -> Scenario.fall()
             else -> return Timber.w("Bilinmeyen senaryo: %s", intent.getStringExtra("name"))
         }

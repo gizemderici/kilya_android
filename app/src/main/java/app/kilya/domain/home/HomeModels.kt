@@ -1,42 +1,12 @@
 package app.kilya.domain.home
 
+import app.kilya.domain.fuzzy.BodyRegion
+import app.kilya.domain.fuzzy.RegionSide
+import app.kilya.domain.fuzzy.Side
 import app.kilya.domain.model.PostureMinute
 import app.kilya.domain.model.TodayStats
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-/**
- * Kas bölgesi grupları; backend `body-regions.ts` ve PC istemcisindeki
- * `regions.py` ile aynı kimlikler. Her grubun sağ (`_R`) ve sol (`_L`) bölgesi var.
- */
-enum class RegionGroup(val id: String) {
-    PEC("pec"),
-    SERR("serr"),
-    RECT_UP("rect_up"),
-    RECT_LOW("rect_low"),
-    OBL_EXT("obl_ext"),
-    OBL_INT("obl_int"),
-    ES_LUMB("es_lumb"),
-    ES_THOR("es_thor"),
-    QL("ql"),
-    LAT("lat"),
-    TRAP("trap");
-
-    companion object {
-        /** `es_lumb_R` → [ES_LUMB] ve taraf; bilinmeyen kimlikte `null`. */
-        fun parse(regionId: String): Pair<RegionGroup, Side>? {
-            val side = when {
-                regionId.endsWith("_R") -> Side.RIGHT
-                regionId.endsWith("_L") -> Side.LEFT
-                else -> return null
-            }
-            val group = entries.firstOrNull { it.id == regionId.dropLast(2) } ?: return null
-            return group to side
-        }
-    }
-}
-
-enum class Side { RIGHT, LEFT }
 
 /** Öneri eşikleriyle aynı (backend `recommendations.ts`: 0,4 / 0,6). */
 enum class LoadLevel {
@@ -59,7 +29,7 @@ enum class LoadLevel {
  * taraflar arasında belirgin fark varsa ([SIDE_DIFFERENCE]) ağır taraf.
  */
 data class GroupLoad(
-    val group: RegionGroup,
+    val group: BodyRegion,
     val load: Double,
     val level: LoadLevel,
     val heavierSide: Side?,
@@ -69,10 +39,10 @@ data class GroupLoad(
 
         /** Yükü en yüksekten düşüğe; verisi olmayan grup listede yok. */
         fun from(regionLoads: Map<String, Double>): List<GroupLoad> {
-            val bySide = mutableMapOf<RegionGroup, MutableMap<Side, Double>>()
+            val bySide = mutableMapOf<BodyRegion, MutableMap<Side, Double>>()
             regionLoads.forEach { (id, load) ->
-                val (group, side) = RegionGroup.parse(id) ?: return@forEach
-                bySide.getOrPut(group) { mutableMapOf() }[side] = load.coerceIn(0.0, 1.0)
+                val rs = RegionSide.parse(id) ?: return@forEach
+                bySide.getOrPut(rs.region) { mutableMapOf() }[rs.side] = load.coerceIn(0.0, 1.0)
             }
             return bySide.map { (group, sides) ->
                 val right = sides[Side.RIGHT] ?: 0.0

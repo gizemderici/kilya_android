@@ -23,7 +23,7 @@ class PostureStoreRoomTest {
 
     private fun minute(offsetMin: Long, good: Int = 50, bad: Int = 10) =
         PostureMinute(t0.plusSeconds(60 * offsetMin), good, bad, avgPitch = 12.34, avgRoll = -5.5, score = 83,
-            regionLoads = mapOf("es_lumb_R" to 0.4))
+            regionLoads = mapOf("orta_bel_sag" to 0.4))
 
     @Before
     fun setUp() {

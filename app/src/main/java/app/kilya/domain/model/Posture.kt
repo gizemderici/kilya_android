@@ -16,7 +16,7 @@ data class PostureMinute(
     val avgRoll: Double,
     val score: Int,
     val vibrationCount: Int? = null,
-    /** Bölge kimliği → 0–1 yük (22 bölge, ör. `es_lumb_R`). */
+    /** Bölge kimliği → 0–1 beklenen katılım (fuzzy model, 8 bölge, ör. `orta_bel_sag`). */
     val regionLoads: Map<String, Double>? = null,
 )
 

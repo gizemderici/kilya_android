@@ -1,6 +1,7 @@
 package app.kilya.data.session
 
 import androidx.room.withTransaction
+import app.kilya.data.fuzzy.ThetaMaxStore
 import app.kilya.data.local.KilyaDatabase
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.TodayStore
@@ -21,6 +22,7 @@ class RoomLocalDataCleaner @Inject constructor(
     private val db: KilyaDatabase,
     private val cache: TodayStore,
     private val tracking: TrackingController,
+    private val thetaMax: ThetaMaxStore,
 ) : LocalDataCleaner {
     override suspend fun clear() {
         tracking.stop()
@@ -30,6 +32,7 @@ class RoomLocalDataCleaner @Inject constructor(
             db.fallEvents().clear()
         }
         cache.clear()
+        thetaMax.save(null)
     }
 }
 

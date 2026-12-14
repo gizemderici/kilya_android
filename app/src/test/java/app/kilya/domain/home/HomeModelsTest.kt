@@ -1,5 +1,7 @@
 package app.kilya.domain.home
 
+import app.kilya.domain.fuzzy.BodyRegion
+import app.kilya.domain.fuzzy.Side
 import app.kilya.domain.model.PostureMinute
 import app.kilya.domain.model.TodayStats
 import java.time.Instant
@@ -14,16 +16,17 @@ class HomeModelsTest {
     @Test
     fun groupLoadIsMaxOfSidesSortedWithHeavierSide() {
         val groups = GroupLoad.from(
-            mapOf("trap_R" to 0.72, "trap_L" to 0.41, "es_lumb_R" to 0.5, "es_lumb_L" to 0.45, "pec_L" to 0.1, "bilinmeyen_R" to 0.9, "neck" to 0.9),
+            // Eski 22 bölgeli kimlik (es_lumb_R) ve bilinmeyenler yok sayılır
+            mapOf("orta_bel_sag" to 0.72, "orta_bel_sol" to 0.41, "yan_bel_sag" to 0.5, "yan_bel_sol" to 0.45, "karin_on_sol" to 0.1, "es_lumb_R" to 0.9, "neck" to 0.9),
         )
-        assertEquals(listOf(RegionGroup.TRAP, RegionGroup.ES_LUMB, RegionGroup.PEC), groups.map { it.group })
+        assertEquals(listOf(BodyRegion.MID_BACK, BodyRegion.SIDE_BACK, BodyRegion.FRONT_ABDOMEN), groups.map { it.group })
         assertEquals(0.72, groups[0].load, 0.0)
         assertEquals(LoadLevel.HIGH, groups[0].level)
         assertEquals(Side.RIGHT, groups[0].heavierSide)
         assertNull("fark küçük", groups[1].heavierSide)
         assertEquals(LoadLevel.MEDIUM, groups[1].level)
         assertNull("yalnızca sol var ama fark 0,1 < 0,2", groups[2].heavierSide)
-        assertEquals(Side.LEFT, GroupLoad.from(mapOf("lat_L" to 0.5)).single().heavierSide)
+        assertEquals(Side.LEFT, GroupLoad.from(mapOf("karin_yan_sol" to 0.5)).single().heavierSide)
     }
 
     @Test

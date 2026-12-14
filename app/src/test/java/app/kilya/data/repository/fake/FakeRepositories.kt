@@ -1,5 +1,6 @@
 package app.kilya.data.repository.fake
 
+import app.kilya.domain.fuzzy.ThetaMax
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.AuthUser
@@ -144,6 +145,15 @@ class FakeUserRepository : FakeRepository(), UserRepository {
     override suspend fun setGoals(goals: List<Goal>) = respond("setGoals") {
         this.goals = goals
         ok(goals)
+    }
+
+    var thetaMax = ThetaMax()
+
+    override suspend fun getThetaMax() = respond("getThetaMax") { ok(thetaMax) }
+
+    override suspend fun setThetaMax(value: ThetaMax) = respond("setThetaMax") {
+        thetaMax = value
+        ok(value)
     }
 
     override suspend fun getConsents() = respond("getConsents") { ok(consents.values.toList()) }
