@@ -27,6 +27,8 @@ sealed interface Route {
     @Serializable data object Permissions : Route
     /** [setup]: kurulumun parçası; bitince ana ekrana geçilir. Değilse geri dönülür. */
     @Serializable data class Calibration(val setup: Boolean = false) : Route
+    /** Hareket aralığı (θmax, Ek C #40); [setup]: kurulumda kalibrasyondan sonra. */
+    @Serializable data class ThetaMax(val setup: Boolean = false) : Route
 
     // Alt menüdeki ana bölümler (Aşama 9–10)
     @Serializable data object Home : Route

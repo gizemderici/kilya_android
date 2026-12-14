@@ -193,7 +193,7 @@ class DeviceSetupTest {
         assertTrue(e.ble.calibrated)
 
         vm.finish(); runCurrent()
-        assertEquals(CalibrationExit.HOME, vm.exits.first())
+        assertEquals(CalibrationExit.THETA_MAX, vm.exits.first())
         assertEquals(1, launched.size)
     }
 

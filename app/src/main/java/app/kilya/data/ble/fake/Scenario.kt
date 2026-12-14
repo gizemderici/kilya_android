@@ -47,17 +47,19 @@ fun interface Scenario {
         }
 
         /**
-         * Öne eğilip dönme tekrarları (Ek C #40, fuzzy kas katılımı): 5 sn'de
-         * [peakDeg]'e kadar öne, 5 sn'de dik duruşa, sonra 5 sn dik ve hareketsiz.
-         * Hareket sırasında `moving` açık; duruş için sayılmaz ama kas modeline girer.
+         * Eğilip dönme tekrarları (Ek C #40, fuzzy kas katılımı ve hareket aralığı):
+         * 5 sn'de ([peakPitch], [peakRoll])'a kadar eğil, 5 sn'de dik duruşa dön,
+         * sonra 5 sn dik ve hareketsiz. Varsayılan: öne 60°. Hareket sırasında
+         * `moving` açık; duruş için sayılmaz ama kas modeline girer.
          */
-        fun exercise(peakDeg: Double = 60.0): Scenario = Scenario { _, elapsedMs ->
+        fun exercise(peakPitch: Double = 60.0, peakRoll: Double = 0.0): Scenario = Scenario { _, elapsedMs ->
             val t = (elapsedMs % 15_000) / 1000.0
-            when {
-                t < 5 -> FakeReading(pitch = peakDeg * t / 5, roll = 0.5, moving = true)
-                t < 10 -> FakeReading(pitch = peakDeg * (10 - t) / 5, roll = 0.5, moving = true)
-                else -> FakeReading(pitch = 3.0, roll = 0.5)
+            val f = when {
+                t < 5 -> t / 5
+                t < 10 -> (10 - t) / 5
+                else -> 0.0
             }
+            FakeReading(pitch = 3.0 + (peakPitch - 3.0) * f, roll = 0.5 + (peakRoll - 0.5) * f, moving = t < 10)
         }
 
         /**

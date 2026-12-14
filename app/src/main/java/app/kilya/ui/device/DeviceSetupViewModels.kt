@@ -123,7 +123,8 @@ data class CalibrationState(
 )
 
 /** Kalibrasyon ekranından çıkış. */
-enum class CalibrationExit { HOME, BACK }
+/** Kurulumda kalibrasyondan sonra hareket aralığı ölçülür (Ek C #40). */
+enum class CalibrationExit { THETA_MAX, BACK }
 
 /**
  * Kalibrasyon (İş 6.3, tasarım 10): kullanıcı dik ve hareketsizken cihaz 2 sn
@@ -208,7 +209,7 @@ class CalibrationViewModel @Inject constructor(
         viewModelScope.launch {
             if (_state.value.setup) {
                 manager.startTracking()
-                _exits.send(CalibrationExit.HOME)
+                _exits.send(CalibrationExit.THETA_MAX)
             } else {
                 _exits.send(CalibrationExit.BACK)
             }

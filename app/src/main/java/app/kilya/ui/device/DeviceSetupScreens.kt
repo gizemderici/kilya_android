@@ -189,15 +189,15 @@ private fun FoundDevice(device: ScannedDevice, connecting: Boolean, enabled: Boo
 
 @Composable
 fun CalibrationScreen(
-    onHome: () -> Unit,
+    onThetaMax: () -> Unit,
     onBack: () -> Unit,
     viewModel: CalibrationViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val home by rememberUpdatedState(onHome)
+    val thetaMax by rememberUpdatedState(onThetaMax)
     val back by rememberUpdatedState(onBack)
     LaunchedEffect(viewModel) {
-        viewModel.exits.collect { if (it == CalibrationExit.HOME) home() else back() }
+        viewModel.exits.collect { if (it == CalibrationExit.THETA_MAX) thetaMax() else back() }
     }
     // Android 13+: izleme başlamadan kalıcı bildirim izni; verilmese de izleme çalışır
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {

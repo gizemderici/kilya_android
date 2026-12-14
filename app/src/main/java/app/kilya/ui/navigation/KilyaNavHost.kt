@@ -14,6 +14,7 @@ import app.kilya.ui.auth.RegisterScreen
 import app.kilya.ui.auth.ResetPasswordScreen
 import app.kilya.ui.auth.WelcomeScreen
 import app.kilya.ui.device.CalibrationScreen
+import app.kilya.ui.device.ThetaMaxScreen
 import app.kilya.ui.device.DeviceConnectScreen
 import app.kilya.ui.device.PermissionsScreen
 import app.kilya.ui.home.HomeActions
@@ -119,7 +120,22 @@ fun KilyaNavHost(
             PermissionsScreen(onReady = back, onClose = back)
         }
         composable<Route.Calibration> {
-            CalibrationScreen(onHome = { navController.navigateToMainClearingStack() }, onBack = back)
+            CalibrationScreen(
+                // Kurulum: hareket aralığına geç; geri tuşu kalibrasyona dönmesin
+                onThetaMax = {
+                    navController.navigate(Route.ThetaMax(setup = true)) {
+                        popUpTo<Route.Calibration> { inclusive = true }
+                    }
+                },
+                onBack = back,
+            )
+        }
+        composable<Route.ThetaMax> { entry ->
+            val setup = entry.toRoute<Route.ThetaMax>().setup
+            ThetaMaxScreen(
+                onDone = { if (setup) navController.navigateToMainClearingStack() else back() },
+                onBack = back,
+            )
         }
 
         // --- Ana bölümler (alt menü) ---
@@ -143,6 +159,7 @@ fun KilyaNavHost(
                     onSignedOut = { navController.navigateToWelcomeClearingStack() },
                     onConnectDevice = { navController.navigate(Route.DeviceConnect) },
                     onCalibrate = { navController.navigate(Route.Calibration()) },
+                    onThetaMax = { navController.navigate(Route.ThetaMax()) },
                 ),
             )
         }

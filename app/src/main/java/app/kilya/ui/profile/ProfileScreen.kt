@@ -83,6 +83,8 @@ data class ProfileNav(
     /** Cihaz yokken ya da eşleştirme kaldırılınca (İş 6.5). */
     val onConnectDevice: () -> Unit,
     val onCalibrate: () -> Unit,
+    /** Hareket aralığı (θmax, Ek C #40). */
+    val onThetaMax: () -> Unit = {},
 )
 
 @Composable
@@ -213,6 +215,8 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                     }
                     Divider()
                     InfoRow(R.string.profile_device_calibrate, "", onClick = nav.onCalibrate)
+                    Divider()
+                    InfoRow(R.string.profile_device_theta, "", note = stringResource(R.string.profile_device_theta_body), onClick = nav.onThetaMax)
                     Divider()
                     InfoRow(R.string.profile_device_unpair, "", danger = true) { confirmUnpair = true }
                 }
