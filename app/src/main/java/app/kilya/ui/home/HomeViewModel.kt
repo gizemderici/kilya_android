@@ -49,6 +49,8 @@ data class HomeState(
     /** Bugünün gönderilmemiş dakikalarıyla geçici değer; varsa ekranda "eşitlenmedi". */
     val provisional: ProvisionalToday? = null,
     val groups: List<GroupLoad> = emptyList(),
+    /** Bölge kimliği → günün ortalama katılımı; vücut haritası için (Ek C #40). */
+    val regionLoads: Map<String, Double> = emptyMap(),
     val recommendations: List<Recommendation> = emptyList(),
     /** Sunucudan son başarılı alış zamanı (önbellekten gelebilir). */
     val lastSyncedAt: Instant? = null,
@@ -146,6 +148,7 @@ class HomeViewModel @Inject constructor(
             loading = false,
             today = cached.stats,
             groups = GroupLoad.from(cached.stats.regionLoads),
+            regionLoads = cached.stats.regionLoads,
             lastSyncedAt = cached.fetchedAt,
         )
     }

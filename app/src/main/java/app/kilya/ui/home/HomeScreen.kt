@@ -138,7 +138,7 @@ internal fun HomeContent(
             ProblemCard(state, live, actions)
             ScoreCard(state)
             StatsRow(state)
-            LoadCard(state.groups)
+            LoadCard(state.groups, state.regionLoads)
             if (state.recommendations.isNotEmpty()) Recommendations(state.recommendations)
             ShortcutCard(
                 title = stringResource(R.string.home_shortcut_calibration),
@@ -337,7 +337,7 @@ private val LoadLevel.label: Int
     }
 
 @Composable
-private fun LoadCard(groups: List<GroupLoad>) {
+private fun LoadCard(groups: List<GroupLoad>, regionLoads: Map<String, Double>) {
     HomeCard {
         Text(stringResource(R.string.home_load_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
@@ -345,6 +345,8 @@ private fun LoadCard(groups: List<GroupLoad>) {
             Text(stringResource(R.string.home_load_empty), style = MaterialTheme.typography.bodySmall, color = InkMuted)
             return@HomeCard
         }
+        BodyMap(regionLoads)
+        Spacer(Modifier.height(12.dp))
         groups.firstOrNull { it.level != LoadLevel.LOW && it.heavierSide != null }?.let { g ->
             Text(
                 stringResource(if (g.heavierSide == Side.RIGHT) R.string.home_load_side_right else R.string.home_load_side_left) +
