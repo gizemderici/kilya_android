@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.R
+import app.kilya.data.fall.FallFeature
 import app.kilya.ui.fall.FallPrompt
 import app.kilya.domain.home.GroupLoad
 import app.kilya.domain.home.LoadLevel
@@ -97,7 +98,9 @@ data class HomeActions(
 fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
-    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking)) { FallPrompt() }
+    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking)) {
+        if (FallFeature.AVAILABLE) FallPrompt()
+    }
 }
 
 /** Arayüz testleri için `internal` (İş 14.3). */

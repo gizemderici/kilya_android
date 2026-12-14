@@ -63,6 +63,15 @@ class RoomFallStore @Inject constructor(private val dao: FallEventDao) : FallSto
         LocalFall(clientEventId, deviceId, occurredAt, confidence, FallStatus.valueOf(status), serverId, synced)
 }
 
+/**
+ * Düşme algılama uygulamada sunuluyor mu. **Kapalı (Aralık 2026, Gizem'in kararı):**
+ * KILYA düşme algılamayacak; profildeki anahtar, ana ekran kartı ve algılama
+ * çalışmaz. Kod ve kayıtlı olayların senkronu yerinde kalır; geri açmak için `true`.
+ */
+object FallFeature {
+    const val AVAILABLE = false
+}
+
 /** Düşme algılama açık mı (Aşama 13). Deneysel olduğu için varsayılan kapalı; kullanıcı açar. */
 interface FallPreferences {
     val enabled: Flow<Boolean>

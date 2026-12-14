@@ -49,6 +49,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.BuildConfig
 import app.kilya.R
+import app.kilya.data.fall.FallFeature
 import app.kilya.ui.fall.FallDetectionSetting
 import app.kilya.domain.model.ConsentType
 import app.kilya.domain.model.GoalType
@@ -221,25 +222,9 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
             state.deviceSettings?.let { s ->
                 SectionTitle(R.string.alert_section)
                 Section {
-                    Text(
-                        stringResource(R.string.alert_phone_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = InkMuted,
-                        modifier = Modifier.padding(vertical = 8.dp),
-                    )
-                    Text(stringResource(R.string.alert_mode), style = MaterialTheme.typography.bodyMedium)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        VibrationMode.entries.forEach { mode ->
-                            FilterChip(
-                                selected = s.vibrationMode == mode,
-                                onClick = { viewModel.saveAlertSettings(mode, s.holdSeconds) },
-                                label = { Text(stringResource(mode.label)) },
-                                enabled = !state.busy,
-                            )
-                        }
+                    // Cihazda titreşim motoru yok: uyarıyı telefon verir (titreşim + bildirim)
+                    SwitchRow(R.string.alert_enabled, R.string.alert_enabled_body, s.vibrationMode != VibrationMode.OFF, !state.busy) { on ->
+                        viewModel.saveAlertSettings(if (on) VibrationMode.SOFT else VibrationMode.OFF, s.holdSeconds)
                     }
                     Divider()
                     InfoRow(
@@ -260,9 +245,11 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
             if (state.device != null) {
                 SectionTitle(R.string.background_section)
                 Section { BackgroundStatus() }
-                // Düşme algılama (Aşama 13): deneysel, varsayılan kapalı
-                SectionTitle(R.string.fall_section)
-                Section { FallDetectionSetting() }
+                // Düşme algılama (Aşama 13): şimdilik sunulmuyor
+                if (FallFeature.AVAILABLE) {
+                    SectionTitle(R.string.fall_section)
+                    Section { FallDetectionSetting() }
+                }
             }
 
             // Onaylar
@@ -594,14 +581,6 @@ private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int,
 }
 
 private val PERIOD_CHOICES = listOf(200, 400, 1000)
-
-private val VibrationMode.label: Int
-    get() = when (this) {
-        VibrationMode.OFF -> R.string.alert_mode_off
-        VibrationMode.SOFT -> R.string.alert_mode_soft
-        VibrationMode.STRONG -> R.string.alert_mode_strong
-        VibrationMode.PATTERN -> R.string.alert_mode_pattern
-    }
 
 /** Uyarı süresi 1–60 sn (backend sınırı). */
 @Composable

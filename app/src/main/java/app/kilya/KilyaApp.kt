@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import app.kilya.core.logging.Logging
+import app.kilya.data.fall.FallFeature
 import app.kilya.data.fall.FallMonitor
 import app.kilya.data.sync.SyncScheduler
 import dagger.hilt.android.HiltAndroidApp
@@ -28,6 +29,6 @@ class KilyaApp : Application(), Configuration.Provider {
         super.onCreate()
         Logging.init(debug = BuildConfig.DEBUG)
         syncScheduler.start()
-        fallMonitor.start()
+        if (FallFeature.AVAILABLE) fallMonitor.start()
     }
 }

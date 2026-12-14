@@ -23,7 +23,6 @@ object KilyaProtocol {
     val RESPONSE: UUID = uuid(0x0003)
     /** Cihaz → telefon örnek akışı (bildirim). */
     val DATA: UUID = uuid(0x0004)
-    val TEXT: UUID = uuid(0x0005)
 
     /** Ad kontrolü büyük-küçük harf duyarsız yapılmalı (Ek C #19). */
     const val DEVICE_NAME_PREFIX = "Kilya"
