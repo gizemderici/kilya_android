@@ -73,6 +73,9 @@ class OnboardingViewModelsTest {
             listOf(Goal(GoalType.POSTURE, GoalRules.DEFAULT_DAILY_MINUTES + 30), Goal(GoalType.BACK_PAIN, null)),
             users.goals,
         )
+        // Onaydan geri dönünce düğme yeniden kullanılabilir olmalı
+        assertFalse(vm.state.value.submitting)
+        assertTrue(vm.state.value.canContinue)
     }
 
     @Test

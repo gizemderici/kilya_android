@@ -79,7 +79,11 @@ class GoalsViewModel @Inject constructor(private val users: UserRepository) : Au
                 Goal(type, dailyTargetMinutes = if (type == GoalType.POSTURE) s.dailyTargetMinutes else null)
             }
             when (val result = users.setGoals(goals)) {
-                is AppResult.Ok -> navigate(Route.Consent, clearBackStack = false)
+                is AppResult.Ok -> {
+                    // Onay ekranından geri dönülebilir; düğme yüklemede kalmasın
+                    _state.update { it.copy(submitting = false) }
+                    navigate(Route.Consent, clearBackStack = false)
+                }
                 is AppResult.Err -> _state.update { it.copy(submitting = false, error = result.error.toFormError()) }
             }
         }
