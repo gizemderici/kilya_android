@@ -1,0 +1,37 @@
+{
+  "version": "0.1-ornek",
+  "_not": "Ornek degerler (KILYA_CLIENT_FUZZY_HANDOFF.md, Bolum 4.1). Pilot veriyle guncellenecek; degisiklikte version artirilmali.",
+  "T_inis_s": 5.0,
+  "theta_n": {
+    "notr":   [0.00, 0.00, 0.05, 0.15],
+    "dusuk":  [0.05, 0.25, 0.25, 0.45],
+    "orta":   [0.30, 0.50, 0.50, 0.70],
+    "yuksek": [0.55, 0.75, 1.00, 1.00]
+  },
+  "omega_n": {
+    "yaklasiyor":  [-9.0, -9.0, -0.30, -0.10],
+    "sifir":       [-0.20, 0.00, 0.00, 0.20],
+    "uzaklasiyor": [0.10, 0.30, 9.0, 9.0]
+  },
+  "cikti_katilim": {
+    "dusuk":  [0.00, 0.00, 0.10, 0.35],
+    "orta":   [0.20, 0.50, 0.50, 0.80],
+    "yuksek": [0.65, 0.90, 1.00, 1.00]
+  },
+  "omega_n_clip": 2.0,
+  "centroid_points": 1001,
+  "kinematik": {
+    "_not": "Yon tespiti, omega tahmini ve faz (Bolum 3).",
+    "notr_theta_n": 0.15,
+    "notr_sifir_min": 0.5,
+    "yon_histerezis_paket": 2,
+    "omega_pencere_paket": 3
+  },
+  "tekrar": {
+    "_not": "Metronom ve beklenen faz (Bolum 6). Tekrar: T_inis_s uzaklasma + T_inis_s donus, 1 Hz vurus.",
+    "faz_tolerans_s": 0.5,
+    "geri_sayim_s": 3,
+    "tekrar_sayisi": 3,
+    "dinlenme_s": 30
+  }
+}

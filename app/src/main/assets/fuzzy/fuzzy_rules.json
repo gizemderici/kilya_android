@@ -1,0 +1,56 @@
+{
+  "version": "3",
+  "_not": [
+    "Kural tablosu (KILYA_CLIENT_FUZZY_HANDOFF.md, Bolum 4.3, surum 3).",
+    "guc: ateslenme gucu ifadesi. Terimler: t.<theta kumesi>, w.<omega kumesi>; operatorler: min, max, not (1 - x); sayilar sabit.",
+    "taraf: S = iki taraf, KAR = egilinen tarafin karsisi, AYN = egilinen taraf (yalnizca sag/sol).",
+    "Sira onemli: bir bolgede esit guclu iki tip varsa once gelen kural secilir (referans uygulamayla ayni)."
+  ],
+  "kurallar": [
+    {"id": "R0",  "yon": ["*"],          "guc": "t.notr",
+     "bolgeler": ["orta_bel", "yan_bel", "karin_on", "karin_yan"], "taraf": "S", "tip": "pasif", "cikti": "dusuk",
+     "kanit": "G", "kaynak": "Floyd 1955; Andersson 1996"},
+
+    {"id": "R1",  "yon": ["on"],         "guc": {"min": ["w.uzaklasiyor", {"max": ["t.dusuk", "t.orta"]}]},
+     "bolgeler": ["orta_bel", "yan_bel"], "taraf": "S", "tip": "eksantrik", "cikti": "yuksek",
+     "kanit": "G", "kaynak": "Floyd 1955; McGorry 2001; Kang & Mirka 2023"},
+    {"id": "R2a", "yon": ["on"],         "guc": {"min": ["w.uzaklasiyor", "t.yuksek"]},
+     "bolgeler": ["orta_bel"], "taraf": "S", "tip": "pasif", "cikti": "dusuk",
+     "kanit": "G", "kaynak": "Floyd 1955; Andersson 1996; Ma 2017"},
+    {"id": "R2b", "yon": ["on"],         "guc": {"min": ["w.uzaklasiyor", "t.yuksek"]},
+     "bolgeler": ["yan_bel"], "taraf": "S", "tip": "eksantrik", "cikti": "orta",
+     "kanit": "G", "kaynak": "Andersson 1996"},
+    {"id": "R4",  "yon": ["on"],         "guc": "w.yaklasiyor",
+     "bolgeler": ["orta_bel", "yan_bel"], "taraf": "S", "tip": "konsantrik", "cikti": "yuksek",
+     "kanit": "G", "kaynak": "Floyd 1955; McGorry 2001"},
+    {"id": "R3",  "yon": ["on"],         "guc": {"max": ["w.uzaklasiyor", "w.yaklasiyor"]},
+     "bolgeler": ["karin_on", "karin_yan"], "taraf": "S", "tip": "pasif", "cikti": "dusuk",
+     "kanit": "O", "kaynak": "Olson; Kang & Mirka 2023"},
+
+    {"id": "R5a", "yon": ["geri"],       "guc": {"min": ["w.uzaklasiyor", "t.notr", 0.3]},
+     "bolgeler": ["orta_bel"], "taraf": "S", "tip": "konsantrik", "cikti": "dusuk",
+     "kanit": "G", "kaynak": "Floyd 1955 (kisa olay, ust sinir 0,3)"},
+    {"id": "R5",  "yon": ["geri"],       "guc": {"min": ["w.uzaklasiyor", {"not": "t.notr"}]},
+     "bolgeler": ["karin_on"], "taraf": "S", "tip": "eksantrik", "cikti": "yuksek",
+     "kanit": "G", "kaynak": "Floyd 1955"},
+    {"id": "R5b", "yon": ["geri"],       "guc": {"min": ["w.uzaklasiyor", {"not": "t.notr"}]},
+     "bolgeler": ["orta_bel"], "taraf": "S", "tip": "pasif", "cikti": "dusuk",
+     "kanit": "G", "kaynak": "Floyd 1955"},
+    {"id": "R7",  "yon": ["geri"],       "guc": "w.yaklasiyor",
+     "bolgeler": ["karin_on"], "taraf": "S", "tip": "konsantrik", "cikti": "yuksek",
+     "kanit": "G", "kaynak": "Floyd 1955"},
+
+    {"id": "R8",  "yon": ["sag", "sol"], "guc": "w.uzaklasiyor",
+     "bolgeler": ["yan_bel", "karin_yan"], "taraf": "KAR", "tip": "eksantrik", "cikti": "orta",
+     "kanit": "G", "kaynak": "Andersson 1996; Floyd 1955; Lavender 1995; McGill 1996"},
+    {"id": "R10", "yon": ["sag", "sol"], "guc": "w.yaklasiyor",
+     "bolgeler": ["yan_bel", "karin_yan"], "taraf": "KAR", "tip": "konsantrik", "cikti": "orta",
+     "kanit": "O", "kaynak": "Andersson 1996 (sayisal veri yok)"},
+    {"id": "R8b", "yon": ["sag", "sol"], "guc": {"max": ["w.uzaklasiyor", "w.yaklasiyor"]},
+     "bolgeler": ["yan_bel", "karin_yan"], "taraf": "AYN", "tip": "pasif", "cikti": "dusuk",
+     "kanit": "G", "kaynak": "Andersson 1996"},
+    {"id": "R8c", "yon": ["sag", "sol"], "guc": {"max": ["w.uzaklasiyor", "w.yaklasiyor"]},
+     "bolgeler": ["orta_bel", "karin_on"], "taraf": "S", "tip": "pasif", "cikti": "dusuk",
+     "kanit": "G", "kaynak": "Andersson 1996; Lavender 1995"}
+  ]
+}

@@ -1,0 +1,92 @@
+
+### ('on', 54, 12, 80)  θn=0.675 ωn=0.75 → faz
+  orta_bel  sag  pasif      güç=0.625  katılım=0.28
+  orta_bel  sol  pasif      güç=0.625  katılım=0.28
+  yan_bel   sag  eksantrik  güç=0.625  katılım=0.54
+  yan_bel   sol  eksantrik  güç=0.625  katılım=0.54
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  pasif      güç=1.000  katılım=0.12
+  karin_yan sol  pasif      güç=1.000  katılım=0.12
+
+### ('on', 20, 14, 80)  θn=0.250 ωn=0.88 → faz
+  orta_bel  sag  eksantrik  güç=1.000  katılım=0.88
+  orta_bel  sol  eksantrik  güç=1.000  katılım=0.88
+  yan_bel   sag  eksantrik  güç=1.000  katılım=0.88
+  yan_bel   sol  eksantrik  güç=1.000  katılım=0.88
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  pasif      güç=1.000  katılım=0.12
+  karin_yan sol  pasif      güç=1.000  katılım=0.12
+
+### ('on', 70, -15, 80)  θn=0.875 ωn=-0.94 → faz
+  orta_bel  sag  konsantrik güç=1.000  katılım=0.88
+  orta_bel  sol  konsantrik güç=1.000  katılım=0.88
+  yan_bel   sag  konsantrik güç=1.000  katılım=0.88
+  yan_bel   sol  konsantrik güç=1.000  katılım=0.88
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  pasif      güç=1.000  katılım=0.12
+  karin_yan sol  pasif      güç=1.000  katılım=0.12
+
+### ('on', 78, 0.5, 80)  θn=0.975 ωn=0.03 → gecis
+
+### ('geri', -15, -6, 30)  θn=0.500 ωn=1.00 → faz
+  orta_bel  sag  pasif      güç=1.000  katılım=0.12
+  orta_bel  sol  pasif      güç=1.000  katılım=0.12
+  karin_on  sag  eksantrik  güç=1.000  katılım=0.88
+  karin_on  sol  eksantrik  güç=1.000  katılım=0.88
+
+### ('geri', -3, -6, 30)  θn=0.100 ωn=1.00 → faz
+  orta_bel  sag  pasif      güç=0.500  katılım=0.15
+  orta_bel  sol  pasif      güç=0.500  katılım=0.15
+  yan_bel   sag  pasif      güç=0.500  katılım=0.15
+  yan_bel   sol  pasif      güç=0.500  katılım=0.15
+  karin_on  sag  eksantrik  güç=0.500  katılım=0.50
+  karin_on  sol  eksantrik  güç=0.500  katılım=0.50
+  karin_yan sag  pasif      güç=0.500  katılım=0.15
+  karin_yan sol  pasif      güç=0.500  katılım=0.15
+
+### ('geri', -10, 6, 30)  θn=0.333 ωn=-1.00 → faz
+  karin_on  sag  konsantrik güç=1.000  katılım=0.88
+  karin_on  sol  konsantrik güç=1.000  katılım=0.88
+
+### ('sag', 20, 7, 35)  θn=0.571 ωn=1.00 → faz
+  orta_bel  sag  pasif      güç=1.000  katılım=0.12
+  orta_bel  sol  pasif      güç=1.000  katılım=0.12
+  yan_bel   sag  pasif      güç=1.000  katılım=0.12
+  yan_bel   sol  eksantrik  güç=1.000  katılım=0.50
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  pasif      güç=1.000  katılım=0.12
+  karin_yan sol  eksantrik  güç=1.000  katılım=0.50
+
+### ('sol', -20, -7, 35)  θn=0.571 ωn=1.00 → faz
+  orta_bel  sag  pasif      güç=1.000  katılım=0.12
+  orta_bel  sol  pasif      güç=1.000  katılım=0.12
+  yan_bel   sag  eksantrik  güç=1.000  katılım=0.50
+  yan_bel   sol  pasif      güç=1.000  katılım=0.12
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  eksantrik  güç=1.000  katılım=0.50
+  karin_yan sol  pasif      güç=1.000  katılım=0.12
+
+### ('sag', 25, -6, 35)  θn=0.714 ωn=-0.86 → faz
+  orta_bel  sag  pasif      güç=1.000  katılım=0.12
+  orta_bel  sol  pasif      güç=1.000  katılım=0.12
+  yan_bel   sag  pasif      güç=1.000  katılım=0.12
+  yan_bel   sol  konsantrik güç=1.000  katılım=0.50
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  pasif      güç=1.000  katılım=0.12
+  karin_yan sol  konsantrik güç=1.000  katılım=0.50
+
+### ('on', 2, 0, 80)  θn=0.025 ωn=0.00 → faz
+  orta_bel  sag  pasif      güç=1.000  katılım=0.12
+  orta_bel  sol  pasif      güç=1.000  katılım=0.12
+  yan_bel   sag  pasif      güç=1.000  katılım=0.12
+  yan_bel   sol  pasif      güç=1.000  katılım=0.12
+  karin_on  sag  pasif      güç=1.000  katılım=0.12
+  karin_on  sol  pasif      güç=1.000  katılım=0.12
+  karin_yan sag  pasif      güç=1.000  katılım=0.12
+  karin_yan sol  pasif      güç=1.000  katılım=0.12
