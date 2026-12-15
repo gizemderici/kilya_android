@@ -44,8 +44,8 @@ object KilyaProtocol {
     const val FLAG_CALIBRATED = 0x01
     const val FLAG_MOVING = 0x02
 
-    /** Varsayılan akış: 400 ms, ORIENT. */
-    const val DEFAULT_PERIOD_MS = 400
+    /** Varsayılan akış: 100 ms (10 Hz, fuzzy model ve backend varsayılanı), ORIENT. */
+    const val DEFAULT_PERIOD_MS = 100
     const val DEFAULT_CAL_SECONDS = 2
 }
 

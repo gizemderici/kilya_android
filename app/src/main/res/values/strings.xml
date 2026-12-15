@@ -324,8 +324,8 @@
     <string name="profile_threshold_body">Bu açıdan fazla öne ya da yana eğilmek kötü duruş sayılır.</string>
     <string name="profile_threshold_value">%1$d°</string>
     <string name="profile_period">Ölçüm aralığı</string>
-    <string name="profile_period_body">Cihazın ne sıklıkla ölçüm göndereceği. Kısa aralık daha çok pil harcar.</string>
-    <string name="profile_period_value">%1$d ms</string>
+    <string name="profile_period_body">Cihazın ne sıklıkla ölçüm göndereceği. Kısa aralık daha çok pil harcar; kas haritası için 100 ms önerilir.</string>
+    <string name="profile_period_value">%1$d ms</string>
 
     <!-- Uyarılar (İş 11.1) -->
     <string name="alert_channel_name">Duruş uyarıları</string>

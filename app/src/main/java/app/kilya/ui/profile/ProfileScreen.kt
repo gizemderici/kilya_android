@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,6 +69,7 @@ import app.kilya.ui.onboarding.text
 import app.kilya.ui.theme.InkMuted
 import java.time.LocalDate
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /*
  * Profil (İş 10.3, tasarım 12). Cihaz yönetimi (İş 6.5) ve uyarı ayarları
@@ -551,7 +553,7 @@ private fun TextDialog(title: Int, initial: String, busy: Boolean, onSave: (Stri
 @Composable
 private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int, Int) -> Unit, onDismiss: () -> Unit) {
     var threshold by rememberSaveable { mutableIntStateOf(thresholdDeg) }
-    var period by rememberSaveable { mutableIntStateOf(periodMs) }
+    var period by rememberSaveable { mutableIntStateOf(periodChoiceFor(periodMs)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.profile_device_settings)) },
@@ -568,12 +570,13 @@ private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int,
                 )
                 Text(stringResource(R.string.profile_period), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.profile_period_body), style = MaterialTheme.typography.bodySmall, color = InkMuted)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Sığmayan seçenek alt satıra geçer: büyük yazı boyutunda "400 ms" bölünmez ya da kırpılmaz
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PERIOD_CHOICES.forEach { choice ->
                         FilterChip(
                             selected = period == choice,
                             onClick = { period = choice },
-                            label = { Text(stringResource(R.string.profile_period_value, choice)) },
+                            label = { Text(stringResource(R.string.profile_period_value, choice), maxLines = 1, softWrap = false) },
                         )
                     }
                 }
@@ -584,7 +587,15 @@ private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int,
     )
 }
 
-private val PERIOD_CHOICES = listOf(200, 400, 1000)
+/**
+ * Fuzzy kas modeli 10 Hz akışa göre kuruldu (Ek C #40): açısal hız art arda
+ * gelen ölçümlerden hesaplanır ve 1 sn'den uzun boşlukta sıfırlanır; bu yüzden
+ * 1000 ms seçeneği kaldırıldı.
+ */
+internal val PERIOD_CHOICES = listOf(100, 200, 400)
+
+/** Kayıtlı aralık seçeneklerden biri değilse (eski 1000 ms gibi) en yakını seçili gelir. */
+internal fun periodChoiceFor(periodMs: Int): Int = PERIOD_CHOICES.minBy { abs(it - periodMs) }
 
 /** Uyarı süresi 1–60 sn (backend sınırı). */
 @Composable
