@@ -164,8 +164,9 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                     Text(stringResource(R.string.profile_anonymous_body), style = MaterialTheme.typography.bodySmall, color = InkMuted)
                     TextButton(onClick = nav.onCreateAccount) { Text(stringResource(R.string.upgrade_title)) }
                 } else {
-                    Text(user?.displayName ?: user?.email.orEmpty(), style = MaterialTheme.typography.titleMedium)
-                    user?.email?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = InkMuted) }
+                    val (title, subtitle) = identityLines(user?.displayName, user?.email)
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = InkMuted) }
                 }
             }
 
@@ -585,6 +586,16 @@ private fun DeviceSettingsDialog(thresholdDeg: Int, periodMs: Int, onSave: (Int,
         confirmButton = { TextButton(onClick = { onSave(threshold, period) }) { Text(stringResource(R.string.action_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+/**
+ * Kimlik kartının başlığı ve alt satırı: ad varsa ad ve altında e-posta; ad
+ * girilmemişse yalnızca e-posta (alt satırda tekrar edilmez).
+ */
+internal fun identityLines(name: String?, email: String?): Pair<String, String?> {
+    val n = name?.trim().orEmpty()
+    val e = email?.trim()?.takeIf { it.isNotEmpty() }
+    return if (n.isEmpty()) e.orEmpty() to null else n to e
 }
 
 /**
