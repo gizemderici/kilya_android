@@ -94,7 +94,7 @@ fun KilyaNavHost(
         }
         composable<Route.GoalsEdit> {
             // Aynı ekran; onboarding'deki "onay ekranına geç" yerine profile geri dönülür
-            GoalsScreen(onNavigate = { navController.popBackStack() })
+            GoalsScreen(onNavigate = { navController.popBackStack() }, editing = true)
         }
         composable<Route.Consent> {
             ConsentScreen(onNavigate = navController::handleAuthNavigation)

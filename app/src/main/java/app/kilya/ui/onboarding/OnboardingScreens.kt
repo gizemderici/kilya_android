@@ -150,10 +150,10 @@ fun RegistrationCompleteScreen(upgrade: Boolean, onDone: () -> Unit) {
 // ---------------------------------------------------------------- 04 Hedef seçimi
 
 @Composable
-fun GoalsScreen(onNavigate: (AuthNavigation) -> Unit, viewModel: GoalsViewModel = hiltViewModel()) {
+fun GoalsScreen(onNavigate: (AuthNavigation) -> Unit, editing: Boolean = false, viewModel: GoalsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectNavigation(viewModel, onNavigate)
-    if (state.loading) KilyaLoading() else GoalsContent(state, viewModel::toggle, viewModel::changeMinutes, viewModel::submit)
+    if (state.loading) KilyaLoading() else GoalsContent(state, viewModel::toggle, viewModel::changeMinutes, viewModel::submit, editing)
 }
 
 internal val GoalType.label: Int
@@ -177,6 +177,7 @@ internal fun GoalsContent(
     onToggle: (GoalType) -> Unit,
     onChangeMinutes: (Int) -> Unit,
     onSubmit: () -> Unit,
+    editing: Boolean = false,
 ) = OnboardingPage(stringResource(R.string.title_goals)) {
     Text(stringResource(R.string.goals_hint), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
     // Tasarımdaki dördüncü "Başka bir şey" kartı yok: sunucu yalnızca bu üç hedefi tanıyor
@@ -189,12 +190,15 @@ internal fun GoalsContent(
     FormErrorCard(state.error)
     Spacer(Modifier.height(8.dp))
     KilyaPrimaryButton(
-        text = stringResource(R.string.action_continue),
+        // Profilden düzenlerken sonraki adım yok, değişiklik kaydedilip geri dönülür
+        text = stringResource(goalsButtonLabel(editing)),
         onClick = onSubmit,
         enabled = state.selected.isNotEmpty(),
         loading = state.submitting,
     )
 }
+
+internal fun goalsButtonLabel(editing: Boolean): Int = if (editing) R.string.action_save else R.string.action_continue
 
 @Composable
 private fun GoalCard(type: GoalType, selected: Boolean, onToggle: () -> Unit) {

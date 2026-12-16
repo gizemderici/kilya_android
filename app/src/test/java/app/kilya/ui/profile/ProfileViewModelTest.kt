@@ -218,6 +218,20 @@ class ProfileViewModelTest {
         assertEquals(Session.SignedOut, session.session.value)
     }
 
+    @Test
+    fun goalsRefreshAfterEditing() = test {
+        users.setGoals(listOf(Goal(GoalType.POSTURE, 240)))
+        val vm = profile()
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.goals.size)
+
+        // Hedef ekranında kaydedildi, profile geri dönüldü
+        users.setGoals(listOf(Goal(GoalType.POSTURE, 240), Goal(GoalType.BACK_PAIN, null)))
+        vm.refreshGoals()
+        advanceUntilIdle()
+        assertEquals(listOf(GoalType.POSTURE, GoalType.BACK_PAIN), vm.state.value.goals.map { it.type })
+    }
+
     // ---- İstatistikler (İş 10.1)
 
     @Test

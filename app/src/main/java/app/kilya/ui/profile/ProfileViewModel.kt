@@ -105,6 +105,13 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    /** Yalnızca hedefler: profil ekranına her dönüşte (hedef düzenleme sonrası) çağrılır. */
+    fun refreshGoals() {
+        viewModelScope.launch {
+            (users.getGoals() as? AppResult.Ok)?.let { ok -> _state.update { it.copy(goals = ok.value) } }
+        }
+    }
+
     fun load() {
         viewModelScope.launch {
             val goals = async { users.getGoals() }

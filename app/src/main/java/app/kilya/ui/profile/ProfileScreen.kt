@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kilya.BuildConfig
 import app.kilya.R
@@ -96,6 +97,11 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val currentNav by rememberUpdatedState(nav)
+    // Hedef düzenlemeden geri dönünce özet güncel olsun
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshGoals()
+        onPauseOrDispose { }
+    }
 
     var editing by rememberSaveable { mutableStateOf<ProfileField?>(null) }
     var changingPassword by rememberSaveable { mutableStateOf(false) }
