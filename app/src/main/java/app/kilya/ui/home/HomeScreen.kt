@@ -83,6 +83,13 @@ import app.kilya.ui.components.CharacterPose
 import app.kilya.ui.components.FrontCharacter
 import app.kilya.ui.components.SideCharacter
 import androidx.compose.foundation.layout.fillMaxHeight
+import android.bluetooth.BluetoothAdapter
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 
 /*
  * Ana ekran (Aşama 9, tasarım 08 ve 09). Tasarımdaki vücut görselleri ve kas
@@ -97,6 +104,8 @@ data class HomeActions(
     val onConsent: () -> Unit,
     /** Cihaz kayıtlı ama izleme kapalıyken: izlemeyi başlat. */
     val onStartTracking: () -> Unit = {},
+    /** Bluetooth kapalıyken: açma isteği (açılınca izleme kendiliğinden döner). */
+    val onEnableBluetooth: () -> Unit = {},
 )
 
 @Composable
@@ -104,8 +113,22 @@ fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel())
     val state by viewModel.state.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
     val pose by viewModel.characterPose.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
     val gender by viewModel.gender.collectAsStateWithLifecycle()
-    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking), gender, pose) {
+    HomeContent(state, live, viewModel::refresh, actions.copy(
+            onStartTracking = viewModel::startTracking,
+            onEnableBluetooth = {
+                // Android'in "Bluetooth açılsın mı?" penceresi; izin yoksa ayarlar
+                try {
+                    enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+                } catch (_: SecurityException) {
+                    context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                } catch (_: ActivityNotFoundException) {
+                    context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                }
+            },
+        ), gender, pose) {
         if (FallFeature.AVAILABLE) FallPrompt()
     }
 }
@@ -175,6 +198,7 @@ internal fun showCalibrationShortcut(hasDevice: Boolean?, live: LiveStatus): Boo
 private fun LiveChip(live: LiveStatus) {
     val (text, color) = when (live) {
         LiveStatus.NOT_TRACKING -> R.string.live_not_tracking to InkMuted
+        LiveStatus.BLUETOOTH_OFF -> R.string.live_bluetooth_off to Warning
         LiveStatus.CONNECTING -> R.string.live_connecting to Warning
         LiveStatus.RECONNECTING -> R.string.live_reconnecting to Warning
         LiveStatus.WAITING -> R.string.live_waiting to Success
@@ -203,8 +227,10 @@ private fun ProblemCard(state: HomeState, live: LiveStatus, actions: HomeActions
     val (message, action, onAction) = when {
         state.problem == HomeProblem.CONSENT_REQUIRED ->
             Triple(R.string.home_problem_consent, R.string.home_problem_consent_action, actions.onConsent)
-        state.hasDevice == false && live == LiveStatus.NOT_TRACKING ->
+        state.hasDevice == false && (live == LiveStatus.NOT_TRACKING || live == LiveStatus.BLUETOOTH_OFF) ->
             Triple(R.string.home_no_device, R.string.home_no_device_action, actions.onConnectDevice)
+        live == LiveStatus.BLUETOOTH_OFF ->
+            Triple(R.string.home_bluetooth_off, R.string.home_bluetooth_off_action, actions.onEnableBluetooth)
         live == LiveStatus.NEEDS_CALIBRATION ->
             Triple(R.string.home_needs_calibration, R.string.home_needs_calibration_action, actions.onCalibrate)
         state.hasDevice == true && live == LiveStatus.NOT_TRACKING ->

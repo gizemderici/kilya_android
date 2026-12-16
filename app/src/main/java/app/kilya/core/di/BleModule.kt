@@ -3,6 +3,8 @@ package app.kilya.core.di
 import android.content.Context
 import app.kilya.BuildConfig
 import app.kilya.data.ble.AndroidBleClient
+import app.kilya.data.ble.AndroidBluetoothPower
+import app.kilya.data.ble.BluetoothPower
 import app.kilya.data.ble.BleClient
 import app.kilya.data.ble.RoutingBleClient
 import app.kilya.data.ble.fake.FakeBleDevice
@@ -31,6 +33,10 @@ object BleModule {
     @Singleton
     @ApplicationScope
     fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @Provides
+    @Singleton
+    fun bluetoothPower(impl: AndroidBluetoothPower): BluetoothPower = impl
 
     /**
      * Gerçek kart (protokol v1) ve sahte cihaz; bağlanılan adrese göre seçilir.

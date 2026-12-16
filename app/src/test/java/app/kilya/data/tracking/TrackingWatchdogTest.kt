@@ -1,5 +1,6 @@
 package app.kilya.data.tracking
 
+import app.kilya.data.ble.BluetoothPower
 import app.kilya.data.device.DeviceManager
 import app.kilya.domain.repository.AuthRepository
 import io.mockk.coEvery
@@ -24,7 +25,9 @@ class TrackingWatchdogTest {
     private val state = MutableStateFlow<TrackingState>(TrackingState.Idle)
     private val controller = mockk<TrackingController> { every { this@mockk.state } returns this@TrackingWatchdogTest.state }
     private val devices = mockk<DeviceManager> { coEvery { resumeTracking() } returns true }
-    private val watchdog = TrackingWatchdog(auth, preference, controller, devices)
+    private val btOn = MutableStateFlow(true)
+    private val bluetooth = object : BluetoothPower { override val on = btOn }
+    private val watchdog = TrackingWatchdog(auth, preference, controller, devices, bluetooth)
 
     @Test
     fun restartsWhenEnabledButNotRunning() = runTest {
@@ -43,6 +46,15 @@ class TrackingWatchdogTest {
         enabled = true
         assertFalse("oturum yok", watchdog.heal("oturumsuz"))
         coVerify(exactly = 0) { devices.resumeTracking() }
+    }
+
+    @Test
+    fun waitsForBluetooth() = runTest {
+        btOn.value = false
+        assertFalse(watchdog.heal("bluetooth kapalı"))
+        coVerify(exactly = 0) { devices.resumeTracking() }
+        btOn.value = true
+        assertTrue(watchdog.heal("bluetooth açıldı"))
     }
 
     @Test

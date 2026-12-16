@@ -42,6 +42,9 @@ import kotlinx.coroutines.launch
 import app.kilya.domain.model.Gender
 import app.kilya.ui.components.CharacterPose
 import kotlinx.coroutines.flow.map
+import app.kilya.data.ble.BluetoothPower
+import app.kilya.data.ble.BleError
+import app.kilya.domain.posture.ClassifiedSample
 
 /** Ana ekranın tek seferde göstermesi gereken her şey (İş 9.1–9.4). */
 data class HomeState(
@@ -68,7 +71,30 @@ data class HomeState(
 enum class HomeProblem { OFFLINE, CONSENT_REQUIRED, SERVER }
 
 /** Şu anki duruş, cihazdan anlık (İş 9.1). */
-enum class LiveStatus { NOT_TRACKING, CONNECTING, RECONNECTING, WAITING, GOOD, BAD, MOVING, NEEDS_CALIBRATION }
+enum class LiveStatus { NOT_TRACKING, BLUETOOTH_OFF, CONNECTING, RECONNECTING, WAITING, GOOD, BAD, MOVING, NEEDS_CALIBRATION }
+
+/**
+ * Anlık durum. Bluetooth kapalıysa (izleme başlayamadı ya da bağlantı bu yüzden
+ * koptu) sebep açıkça söylenir; Bluetooth açılınca izleme kendiliğinden döner.
+ */
+internal fun liveStatusOf(
+    tracking: TrackingState,
+    ble: BleConnectionState,
+    sample: ClassifiedSample?,
+    bluetoothOn: Boolean,
+): LiveStatus = when {
+    !bluetoothOn && ble !is BleConnectionState.Streaming -> LiveStatus.BLUETOOTH_OFF
+    tracking is TrackingState.Failed && tracking.reason == BleError.BluetoothOff -> LiveStatus.BLUETOOTH_OFF
+    tracking !is TrackingState.Active -> LiveStatus.NOT_TRACKING
+    ble is BleConnectionState.Reconnecting -> LiveStatus.RECONNECTING
+    ble !is BleConnectionState.Streaming -> LiveStatus.CONNECTING
+    sample == null -> LiveStatus.WAITING
+    sample.ignoreReason == IgnoreReason.NOT_CALIBRATED -> LiveStatus.NEEDS_CALIBRATION
+    sample.ignoreReason == IgnoreReason.MOVING -> LiveStatus.MOVING
+    sample.state == PostureState.BAD -> LiveStatus.BAD
+    sample.state == PostureState.GOOD -> LiveStatus.GOOD
+    else -> LiveStatus.WAITING
+}
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -82,23 +108,14 @@ class HomeViewModel @Inject constructor(
     private val deviceManager: DeviceManager,
     tracking: TrackingController,
     ble: BleClient,
+    bluetooth: BluetoothPower,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
-    val live: StateFlow<LiveStatus> = combine(tracking.state, ble.state, tracking.live) { t, b, sample ->
-        when {
-            t !is TrackingState.Active -> LiveStatus.NOT_TRACKING
-            b is BleConnectionState.Reconnecting -> LiveStatus.RECONNECTING
-            b !is BleConnectionState.Streaming -> LiveStatus.CONNECTING
-            sample == null -> LiveStatus.WAITING
-            sample.ignoreReason == IgnoreReason.NOT_CALIBRATED -> LiveStatus.NEEDS_CALIBRATION
-            sample.ignoreReason == IgnoreReason.MOVING -> LiveStatus.MOVING
-            sample.state == PostureState.BAD -> LiveStatus.BAD
-            sample.state == PostureState.GOOD -> LiveStatus.GOOD
-            else -> LiveStatus.WAITING
-        }
+    val live: StateFlow<LiveStatus> = combine(tracking.state, ble.state, tracking.live, bluetooth.on) { t, b, sample, on ->
+        liveStatusOf(t, b, sample, on)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveStatus.NOT_TRACKING)
 
     /**

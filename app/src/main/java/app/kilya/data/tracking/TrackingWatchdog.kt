@@ -1,5 +1,6 @@
 package app.kilya.data.tracking
 
+import app.kilya.data.ble.BluetoothPower
 import app.kilya.data.device.DeviceManager
 import app.kilya.domain.repository.AuthRepository
 import javax.inject.Inject
@@ -28,9 +29,12 @@ class TrackingWatchdog @Inject constructor(
     private val preference: TrackingPreference,
     private val controller: TrackingController,
     private val devices: DeviceManager,
+    private val bluetooth: BluetoothPower,
 ) : TrackingHealer {
     override suspend fun heal(reason: String): Boolean {
         if (!auth.hasSession || !preference.isEnabled()) return false
+        // Bluetooth kapalıyken izleme başlayamaz; açılınca bu bekçi yeniden çağrılır
+        if (!bluetooth.on.value) return false
         if (controller.state.value is TrackingState.Active) return false
         return try {
             devices.resumeTracking().also { if (it) Timber.i("İzleme geri getirildi (%s)", reason) }
