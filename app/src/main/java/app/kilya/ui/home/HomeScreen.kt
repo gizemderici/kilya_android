@@ -148,7 +148,7 @@ internal fun HomeContent(
             ProblemCard(state, live, actions)
             ScoreCard(state, gender, pose)
             StatsRow(state)
-            LoadCard(state.groups, state.regionLoads)
+            LoadCard(state.groups, state.regionLoads, gender)
             if (state.recommendations.isNotEmpty()) Recommendations(state.recommendations)
             if (showCalibrationShortcut(state.hasDevice, live)) {
                 ShortcutCard(
@@ -367,7 +367,7 @@ private val LoadLevel.label: Int
     }
 
 @Composable
-private fun LoadCard(groups: List<GroupLoad>, regionLoads: Map<String, Double>) {
+private fun LoadCard(groups: List<GroupLoad>, regionLoads: Map<String, Double>, gender: Gender?) {
     HomeCard {
         Text(stringResource(R.string.home_load_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
@@ -375,7 +375,7 @@ private fun LoadCard(groups: List<GroupLoad>, regionLoads: Map<String, Double>) 
             Text(stringResource(R.string.home_load_empty), style = MaterialTheme.typography.bodySmall, color = InkMuted)
             return@HomeCard
         }
-        BodyMap(regionLoads)
+        CharacterLoadMap(gender, regionLoads)
         Spacer(Modifier.height(12.dp))
         groups.firstOrNull { it.level != LoadLevel.LOW && it.heavierSide != null }?.let { g ->
             Text(

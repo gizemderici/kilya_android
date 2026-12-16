@@ -137,9 +137,8 @@
     <string name="region_karin_yan">Karın yan</string>
     <string name="home_map_cd">Kas yükü haritası. Bölgelerin düzeyi aşağıdaki listede.</string>
     <string name="home_map_front">Önden</string>
-    <string name="home_map_back">Arkadan</string>
-    <string name="home_map_right">Sağın</string>
-    <string name="home_map_left">Solun</string>
+    <string name="home_map_right_side">Sağ yanın</string>
+    <string name="home_map_left_side">Sol yanın</string>
     <string name="home_map_no_data">Veri yok</string>
     <string name="home_recs_title">Öneriler</string>
     <string name="home_recs_disclaimer">Bu yalnızca genel bilgidir, tıbbi tavsiye değildir. Ağrın varsa bir doktora danış.</string>
