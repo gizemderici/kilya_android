@@ -66,6 +66,12 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean =
     context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
 
 private fun openBatterySettings(context: Context) {
+    // Xiaomi'de genel liste telefonun pil modlarını açıyor ("Uygulamaları uyut",
+    // "Pilden tasarruf et"); Kilya'nın "Pil tasarrufu → Kısıtlama yok" ayarı uygulama sayfasında
+    if (isXiaomi()) {
+        context.startActivity(appDetails(context))
+        return
+    }
     val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
         context.startActivity(intent)
@@ -86,17 +92,15 @@ private fun openXiaomiAutostart(context: Context) {
     try {
         context.startActivity(autostart)
     } catch (_: ActivityNotFoundException) {
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        context.startActivity(appDetails(context))
     } catch (_: SecurityException) {
-        context.startActivity(
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        context.startActivity(appDetails(context))
     }
 }
+
+private fun appDetails(context: Context) =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 /** Uygulamaları kendi kurallarıyla kapatan üreticiler için ek yönerge. */
 private fun manufacturerHint(): Int? = when (Build.MANUFACTURER.lowercase()) {
