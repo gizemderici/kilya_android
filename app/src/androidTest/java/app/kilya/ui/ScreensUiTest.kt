@@ -29,6 +29,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import app.kilya.ui.device.BackgroundSetupContent
+import org.junit.Assert.assertTrue
 
 /** İş 14.3: onboarding adımları ve ana ekranın boş/hata durumları (sahte durumlarla). */
 @RunWith(AndroidJUnit4::class)
@@ -128,5 +130,29 @@ class ScreensUiTest {
         compose.onNodeWithText(s(R.string.home_problem_offline)).assertIsDisplayed()
         compose.onNodeWithContentDescription(res.getString(R.string.home_score_cd, 72)).assertIsDisplayed()
         compose.onNodeWithText(s(R.string.live_good)).assertIsDisplayed()
+    }
+
+    // ---- Arka planda çalışma adımı (İş 14.4)
+
+    @Test
+    fun backgroundSetupShowsMissingSettingsAndSkips() {
+        var opened = 0
+        var done = false
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent {
+            KilyaTheme {
+                BackgroundSetupContent(
+                    showAutostart = true, autostart = false, battery = true,
+                    onAutostart = { opened++ }, onBattery = {}, onDone = { done = true },
+                )
+            }
+        }
+        compose.onNodeWithText(ctx.getString(R.string.background_setup_off)).assertIsDisplayed()
+        compose.onNodeWithText(ctx.getString(R.string.background_setup_done)).assertIsDisplayed()
+        // Yalnızca kapalı ayarın düğmesi var
+        compose.onNodeWithText(ctx.getString(R.string.background_setup_open)).performClick()
+        assertEquals(1, opened)
+        compose.onNodeWithText(ctx.getString(R.string.background_setup_later)).performScrollTo().performClick()
+        assertTrue(done)
     }
 }

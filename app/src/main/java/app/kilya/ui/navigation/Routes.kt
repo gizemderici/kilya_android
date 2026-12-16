@@ -30,6 +30,9 @@ sealed interface Route {
     /** Hareket aralığı (θmax, Ek C #40); [setup]: kurulumda kalibrasyondan sonra. */
     @Serializable data class ThetaMax(val setup: Boolean = false) : Route
 
+    /** Kurulumun son adımı: arka planda çalışma ayarları (yalnızca eksikse). */
+    @Serializable data object BackgroundSetup : Route
+
     // Alt menüdeki ana bölümler (Aşama 9–10)
     @Serializable data object Home : Route
     @Serializable data object Stats : Route

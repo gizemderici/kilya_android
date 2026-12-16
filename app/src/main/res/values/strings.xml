@@ -359,6 +359,16 @@
     <string name="background_restricted">Pil optimizasyonu açık</string>
     <string name="background_restricted_body">Telefonun izlemeyi ekran kapalıyken durdurabilir. Ayarlardaki listede Kilya\'yı bulup \"Kısıtlama\"yı kapat.</string>
     <string name="background_open_autostart">Otomatik başlatmayı aç</string>
+    <string name="background_setup_title">Arka planda çalışma</string>
+    <string name="background_setup_body">Kilya duruşunu telefon cebindeyken ve ekran kapalıyken de izler. Telefonunun uygulamayı durdurmaması ve izleme bir sebeple durursa kendiliğinden geri gelmesi için bu ayarları aç.</string>
+    <string name="background_setup_autostart">Otomatik başlatma</string>
+    <string name="background_setup_autostart_body">Kilya durursa telefonun onu yeniden başlatabilmesi için. Açılan listede Kilya\'nın anahtarını aç.</string>
+    <string name="background_setup_battery">Pil kısıtlaması yok</string>
+    <string name="background_setup_battery_body">Ekran kapalıyken de ölçüm sürsün diye. Açılan sayfada Pil tasarrufu → Kısıtlama yok seç.</string>
+    <string name="background_setup_done">Açık</string>
+    <string name="background_setup_off">Kapalı</string>
+    <string name="background_setup_open">Ayarı aç</string>
+    <string name="background_setup_later">Sonra yaparım</string>
     <string name="background_open_settings">Pil ayarlarını aç</string>
     <string name="background_hint_xiaomi">Xiaomi/Redmi: Otomatik başlatmayı aç; \"Pil ayarlarını aç\" ile gelen sayfada Pil tasarrufu\'nu \"Kısıtlama yok\" yap. Kapalıyken uygulama durursa izleme kendiliğinden geri gelmez.</string>
     <string name="background_hint_huawei">Huawei/Honor: Ayarlar > Pil > Uygulama başlatma > Kilya\'yı \"Elle yönet\" yapıp üç seçeneği de aç.</string>

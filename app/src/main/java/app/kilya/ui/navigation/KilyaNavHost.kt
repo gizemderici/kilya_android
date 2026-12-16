@@ -26,6 +26,9 @@ import app.kilya.ui.onboarding.RegistrationCompleteScreen
 import app.kilya.ui.profile.ProfileNav
 import app.kilya.ui.profile.ProfileScreen
 import app.kilya.ui.stats.StatsScreen
+import androidx.compose.ui.platform.LocalContext
+import app.kilya.ui.device.BackgroundSettings
+import app.kilya.ui.device.BackgroundSetupScreen
 
 /**
  * Tüm ekranların bağlandığı yer: ekranlar arası geçişler burada, ekranlar
@@ -132,10 +135,23 @@ fun KilyaNavHost(
         }
         composable<Route.ThetaMax> { entry ->
             val setup = entry.toRoute<Route.ThetaMax>().setup
+            val context = LocalContext.current
             ThetaMaxScreen(
-                onDone = { if (setup) navController.navigateToMainClearingStack() else back() },
+                onDone = {
+                    when {
+                        !setup -> back()
+                        // Kurulum: telefon uygulamayı durdurabiliyorsa önce arka plan ayarları
+                        BackgroundSettings.needsSetup(context) -> navController.navigate(Route.BackgroundSetup) {
+                            popUpTo<Route.ThetaMax> { inclusive = true }
+                        }
+                        else -> navController.navigateToMainClearingStack()
+                    }
+                },
                 onBack = back,
             )
+        }
+        composable<Route.BackgroundSetup> {
+            BackgroundSetupScreen(onDone = { navController.navigateToMainClearingStack() })
         }
 
         // --- Ana bölümler (alt menü) ---
