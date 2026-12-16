@@ -140,15 +140,24 @@ internal fun HomeContent(
             StatsRow(state)
             LoadCard(state.groups, state.regionLoads)
             if (state.recommendations.isNotEmpty()) Recommendations(state.recommendations)
-            ShortcutCard(
-                title = stringResource(R.string.home_shortcut_calibration),
-                body = stringResource(R.string.home_shortcut_calibration_body),
-                onClick = actions.onCalibrate,
-            )
+            if (showCalibrationShortcut(state.hasDevice, live)) {
+                ShortcutCard(
+                    title = stringResource(R.string.home_shortcut_calibration),
+                    body = stringResource(R.string.home_shortcut_calibration_body),
+                    onClick = actions.onCalibrate,
+                )
+            }
             Spacer(Modifier.height(8.dp))
         }
     }
 }
+
+/**
+ * "Yeniden kalibre et" kısayolu yalnızca eşleşmiş cihaz varken. Kalibrasyon
+ * gerekiyorsa üstteki sorun kartı zaten "Kalibre et" diyor; ikisi birden görünmez.
+ */
+internal fun showCalibrationShortcut(hasDevice: Boolean?, live: LiveStatus): Boolean =
+    hasDevice == true && live != LiveStatus.NEEDS_CALIBRATION
 
 // ---------------------------------------------------------------- Canlı durum
 
