@@ -1,5 +1,6 @@
 package app.kilya.data.tracking
 
+import app.kilya.data.ble.BleResult
 import app.kilya.data.alert.AlertPreferences
 import app.kilya.data.alert.AlertSink
 import app.kilya.data.ble.BleConnectionState
@@ -94,6 +95,29 @@ class TrackingControllerTest {
         controller.stop()
         assertEquals(BleConnectionState.Idle, device.state.value)
         assertEquals(TrackingState.Idle, controller.state.value)
+    }
+
+    @Test
+    fun newPeriodRestartsOpenStream() = runTest {
+        val device = FakeBleDevice(backgroundScope, clock(), Scenario.good())
+        calibrated(device)
+        val controller = TrackingController(device, store, scheduler, clock(), alertSink, NoQuiet, backgroundScope)
+        assertTrue(controller.start(target))
+        advanceTimeBy(500)
+        assertEquals(100, (device.getInfo() as BleResult.Ok).value.periodMs)
+
+        // Cihaz ayarlarında ölçüm aralığı değişti; akış açıkken yeni ayarla yeniden başlamalı.
+        // Arada "boşta" görünmemeli: ön plan servisi bunu izlemenin bitmesi sayıp kapanır.
+        val seen = mutableListOf<TrackingState>()
+        backgroundScope.launch { controller.state.collect { seen += it } }
+        runCurrent()
+        assertTrue(controller.start(target.copy(periodMs = 200)))
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertTrue(device.state.value is BleConnectionState.Streaming)
+        assertEquals(200, (device.getInfo() as BleResult.Ok).value.periodMs)
+        assertTrue("yeniden başlarken durum: $seen", seen.all { it is TrackingState.Active })
+        controller.stop()
     }
 
     @Test

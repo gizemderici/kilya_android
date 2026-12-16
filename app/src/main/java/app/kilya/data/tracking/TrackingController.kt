@@ -93,7 +93,9 @@ class TrackingController @Inject constructor(
     suspend fun start(target: TrackingTarget): Boolean = lock.withLock {
         val current = _state.value
         if (current is TrackingState.Active && current.target == target) return true
-        stopLocked()
+        // Ayar değişikliğinde izleme sürerken yeniden başlıyor: arada "boşta" görünmesin, yoksa
+        // ön plan servisi izlemenin bittiğini sanıp kapanır ve bu başlatmayı yarıda keser
+        stopLocked(publishIdle = current !is TrackingState.Active)
 
         val t = PostureTracker(
             engine = PostureEngine(target.thresholdDeg, target.periodMs, target.orientation),
@@ -128,8 +130,11 @@ class TrackingController @Inject constructor(
             scope.launch { fuzzy.pipelines().collect { p -> lock.withLock { t.fuzzy = p } } },
         )
         // Akışı bağlantı izleyicisi başlatır (bağlı durum görülünce)
-        if (!isConnected(ble.state.value)) {
-            (ble.connect(target.address) as? BleResult.Err)?.let { return fail(it.error) }
+        when (ble.state.value) {
+            // Akış eski ayarla açık (ör. ölçüm aralığı değişti): durdur, izleyici yeni ayarla başlatır
+            is BleConnectionState.Streaming -> ble.stopStream()
+            is BleConnectionState.Connected -> Unit
+            else -> (ble.connect(target.address) as? BleResult.Err)?.let { return fail(it.error) }
         }
         true
     }
@@ -162,13 +167,13 @@ class TrackingController @Inject constructor(
         }
     }
 
-    private suspend fun stopLocked() {
+    private suspend fun stopLocked(publishIdle: Boolean = true) {
         jobs.forEach { it.cancel() }
         jobs = emptyList()
         tracker?.stop()
         tracker = null
         _live.value = null
-        _state.value = TrackingState.Idle
+        if (publishIdle) _state.value = TrackingState.Idle
     }
 
     private suspend fun fail(error: BleError): Boolean {

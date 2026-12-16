@@ -235,12 +235,14 @@ class AndroidBleClient(
 
     override suspend fun startStream(periodMs: Int, mode: StreamModeCode): BleResult<Unit> {
         val r = commands.startStream(periodMs, mode)
+        Timber.tag(TAG).i("STREAM_START %d ms → %s", periodMs, r)
         if (r is BleResult.Ok) on(BleEvent.StreamStarted)
         return r
     }
 
     override suspend fun stopStream(): BleResult<Unit> {
         val r = commands.stopStream()
+        Timber.tag(TAG).i("STREAM_STOP → %s", r)
         if (r is BleResult.Ok) on(BleEvent.StreamStopped)
         return r
     }
@@ -373,7 +375,10 @@ class AndroidBleClient(
 
     private fun route(uuid: UUID, value: ByteArray) {
         when (uuid) {
-            KilyaProtocol.RESPONSE -> commands.onResponse(value)
+            KilyaProtocol.RESPONSE -> {
+                Timber.tag(TAG).d("yanıt: %s", value.toHex())
+                commands.onResponse(value)
+            }
             KilyaProtocol.DATA -> onData(value)
         }
     }
@@ -403,3 +408,5 @@ class AndroidBleClient(
                 KilyaProtocol.SERVICE in serviceUuids
     }
 }
+
+private fun ByteArray.toHex(): String = joinToString(" ") { (it.toInt() and 0xFF).toString(16).padStart(2, '0').uppercase(java.util.Locale.ROOT) }
