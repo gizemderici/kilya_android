@@ -19,7 +19,12 @@ data class User(
     val timezone: String,
     val hasPassword: Boolean,
     val hasGoogle: Boolean,
+    /** Duruş karakteri (kadın/erkek çizimi); seçilmediyse `null`. */
+    val gender: Gender? = null,
 )
+
+/** Uygulamadaki duruş karakteri için; sağlık verisi değil. */
+enum class Gender { FEMALE, MALE }
 
 /**
  * Kısmi profil güncellemesi: `null` alan **değişmez**. Silinecek alanlar
@@ -31,6 +36,7 @@ data class ProfileUpdate(
     val heightCm: Int? = null,
     val weightKg: Int? = null,
     val timezone: String? = null,
+    val gender: Gender? = null,
     val clear: Set<ClearableProfileField> = emptySet(),
 )
 

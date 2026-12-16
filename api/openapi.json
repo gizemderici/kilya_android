@@ -2029,6 +2029,15 @@
             "nullable": true,
             "example": 65
           },
+          "gender": {
+            "nullable": true,
+            "description": "Duruş karakteri için; seçilmediyse null.",
+            "enum": [
+              "FEMALE",
+              "MALE"
+            ],
+            "type": "string"
+          },
           "timezone": {
             "type": "string",
             "description": "IANA saat dilimi.",
@@ -2055,6 +2064,7 @@
           "birthYear",
           "heightCm",
           "weightKg",
+          "gender",
           "timezone",
           "hasPassword",
           "hasGoogle",
@@ -2091,6 +2101,16 @@
             "example": 65,
             "minimum": 20,
             "maximum": 300
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true,
+            "description": "Uygulamadaki duruş karakteri (kadın/erkek çizimi) için.",
+            "example": "FEMALE",
+            "enum": [
+              "FEMALE",
+              "MALE"
+            ]
           },
           "timezone": {
             "type": "string",
@@ -2226,8 +2246,8 @@
         "properties": {
           "format": {
             "type": "string",
-            "description": "Biçim sürümü; alanlar değişince artırılır (2: θmax eklendi).",
-            "example": "kilya-export/2"
+            "description": "Biçim sürümü; alanlar değişince artırılır (2: θmax, 3: profilde cinsiyet).",
+            "example": "kilya-export/3"
           },
           "exportedAt": {
             "format": "date-time",

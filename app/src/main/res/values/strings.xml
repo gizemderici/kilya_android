@@ -404,6 +404,10 @@
     <string name="consent_continue">Onayla ve devam et</string>
     <string name="consent_required_hint">Devam etmek için sağlık verisi onayı gerekli.</string>
     <string name="profile_info_title">Seni tanıyalım</string>
+    <string name="gender_female">Kadın</string>
+    <string name="gender_male">Erkek</string>
+    <string name="gender_label">Cinsiyet</string>
+    <string name="gender_hint">Duruşun bu karakterle gösterilir.</string>
     <string name="profile_info_body">Hepsi isteğe bağlı. Bu bilgileri istediğin zaman Profil\'den değiştirebilirsin.</string>
     <string name="profile_name_label">Adın</string>
     <string name="profile_birth_year_label">Doğum yılın</string>

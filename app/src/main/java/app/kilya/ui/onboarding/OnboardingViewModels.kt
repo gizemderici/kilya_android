@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import app.kilya.domain.model.Gender
 
 /*
  * Onboarding adımları (Aşama 4): Hedef → KVKK onayı → Profil bilgileri → Cihaz.
@@ -158,6 +159,8 @@ data class ProfileInfoState(
     val birthYear: String = "",
     val heightCm: String = "",
     val weightKg: String = "",
+    /** Duruş karakteri; seçilmeden de geçilebilir. */
+    val gender: Gender? = null,
     val nameError: ProfileFieldError? = null,
     val birthYearError: ProfileFieldError? = null,
     val heightError: ProfileFieldError? = null,
@@ -184,6 +187,7 @@ class ProfileInfoViewModel @Inject constructor(
                     birthYear = user?.birthYear?.toString().orEmpty(),
                     heightCm = user?.heightCm?.toString().orEmpty(),
                     weightKg = user?.weightKg?.toString().orEmpty(),
+                    gender = user?.gender,
                 )
             }
         }
@@ -192,6 +196,7 @@ class ProfileInfoViewModel @Inject constructor(
     fun onName(v: String) = _state.update { it.copy(displayName = v, nameError = null, error = null) }
     fun onBirthYear(v: String) = _state.update { it.copy(birthYear = v.filter(Char::isDigit).take(4), birthYearError = null, error = null) }
     fun onHeight(v: String) = _state.update { it.copy(heightCm = v.filter(Char::isDigit).take(3), heightError = null, error = null) }
+    fun onGender(v: Gender) = _state.update { it.copy(gender = v, error = null) }
     fun onWeight(v: String) = _state.update { it.copy(weightKg = v.filter(Char::isDigit).take(3), weightError = null, error = null) }
 
     /** Hepsi isteğe bağlı: boş alanlar gönderilmez, sunucudaki değer değişmez. */
@@ -211,6 +216,7 @@ class ProfileInfoViewModel @Inject constructor(
             birthYear = s.birthYear.toIntOrNull(),
             heightCm = s.heightCm.toIntOrNull(),
             weightKg = s.weightKg.toIntOrNull(),
+            gender = s.gender,
         )
         if (update == ProfileUpdate()) {
             skip()

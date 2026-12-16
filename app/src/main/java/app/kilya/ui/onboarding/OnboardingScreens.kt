@@ -69,6 +69,8 @@ import app.kilya.ui.components.MessageKind
 import app.kilya.ui.theme.InkMuted
 import app.kilya.ui.theme.KilyaBlue
 import app.kilya.ui.theme.KilyaTheme
+import app.kilya.domain.model.Gender
+import app.kilya.ui.components.GenderSelector
 
 /*
  * Onboarding ekranları (Aşama 4). Mantık OnboardingViewModels.kt'de; bu dosya
@@ -373,6 +375,7 @@ fun ProfileInfoScreen(onNavigate: (AuthNavigation) -> Unit, viewModel: ProfileIn
             onBirthYear = viewModel::onBirthYear,
             onHeight = viewModel::onHeight,
             onWeight = viewModel::onWeight,
+            onGender = viewModel::onGender,
             onSave = viewModel::save,
             onSkip = viewModel::skip,
         )
@@ -393,10 +396,14 @@ private fun ProfileInfoContent(
     onBirthYear: (String) -> Unit,
     onHeight: (String) -> Unit,
     onWeight: (String) -> Unit,
+    onGender: (Gender) -> Unit,
     onSave: () -> Unit,
     onSkip: () -> Unit,
 ) = OnboardingPage(stringResource(R.string.profile_info_title)) {
     Text(stringResource(R.string.profile_info_body), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
+    Text(stringResource(R.string.gender_label), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.gender_hint), style = MaterialTheme.typography.bodySmall, color = InkMuted)
+    GenderSelector(selected = state.gender, onSelect = onGender)
     val number = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next)
     KilyaTextField(
         value = state.displayName,

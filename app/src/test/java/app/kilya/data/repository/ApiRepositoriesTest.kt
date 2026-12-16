@@ -1,5 +1,6 @@
 package app.kilya.data.repository
 
+import app.kilya.domain.model.Gender
 import app.kilya.domain.model.ClearableProfileField
 import app.kilya.data.remote.ProfileClearApi
 import app.kilya.api.endpoint.AuthApi
@@ -136,6 +137,13 @@ class ApiRepositoriesTest {
         user.updateProfile(ProfileUpdate(heightCm = 168))
 
         assertEquals("""{"heightCm":168.0}""", server.takeRequest().body!!.utf8())
+    }
+
+    @Test
+    fun genderIsSentByName() = runBlocking {
+        enqueue(200, USER_JSON)
+        user.updateProfile(ProfileUpdate(gender = Gender.FEMALE))
+        assertEquals("""{"gender":"FEMALE"}""", server.takeRequest().body!!.utf8())
     }
 
     @Test

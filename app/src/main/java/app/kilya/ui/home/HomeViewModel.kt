@@ -39,6 +39,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import app.kilya.domain.model.Gender
+import app.kilya.ui.components.CharacterPose
+import kotlinx.coroutines.flow.map
 
 /** Ana ekranın tek seferde göstermesi gereken her şey (İş 9.1–9.4). */
 data class HomeState(
@@ -97,6 +100,25 @@ class HomeViewModel @Inject constructor(
             else -> LiveStatus.WAITING
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveStatus.NOT_TRACKING)
+
+    /**
+     * Duruş karakterinin pozu: anlık öne ve yana eğilmeye göre; hareket hâlinde de
+     * (egzersiz) eğilmeyi gösterir. İzleme yoksa ya da kalibrasyonsuzken dik.
+     */
+    val characterPose: StateFlow<CharacterPose> = combine(tracking.state, tracking.live) { t, sample ->
+        val threshold = (t as? TrackingState.Active)?.target?.thresholdDeg
+        val angles = sample?.angles
+        if (threshold == null || angles == null || sample.ignoreReason == IgnoreReason.NOT_CALIBRATED) {
+            CharacterPose.UPRIGHT
+        } else {
+            CharacterPose.of(angles.pitch, angles.roll, threshold)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CharacterPose.UPRIGHT)
+
+    /** Karakterin kadın mı erkek mi olacağı (profil); profil değişince güncellenir. */
+    val gender: StateFlow<Gender?> = session.session
+        .map { (it as? Session.SignedIn)?.user?.gender }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val user get() = (session.session.value as? Session.SignedIn)?.user
 

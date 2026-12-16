@@ -33,6 +33,7 @@ import app.kilya.domain.model.FallEvent
 import app.kilya.domain.model.FallStatus
 import app.kilya.domain.model.Goal
 import app.kilya.domain.model.GoalProgress
+import app.kilya.domain.model.Gender
 import app.kilya.domain.model.GoalType
 import app.kilya.domain.model.NewCalibration
 import app.kilya.domain.model.PostureMinute
@@ -77,6 +78,7 @@ internal fun UserResponseDto.toDomain() = User(
     timezone = timezone,
     hasPassword = hasPassword,
     hasGoogle = hasGoogle,
+    gender = gender?.let { Gender.valueOf(it.name) },
 )
 
 internal fun ProfileUpdate.toDto() = UpdateProfileDto(
@@ -85,6 +87,7 @@ internal fun ProfileUpdate.toDto() = UpdateProfileDto(
     heightCm = heightCm?.toDouble(),
     weightKg = weightKg?.toDouble(),
     timezone = timezone,
+    gender = gender?.let { UpdateProfileDto.Gender.valueOf(it.name) },
 )
 
 /** Silinen alanlar açık `null`'la; diğerleri [toDto] ile aynı (Ek C #21). */

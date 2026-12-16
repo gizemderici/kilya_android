@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import app.kilya.domain.model.Gender
 
 /** Profilde düzenlenebilen kişisel bilgiler. */
 enum class ProfileField(val clearable: ClearableProfileField) {
@@ -179,9 +180,16 @@ class ProfileViewModel @Inject constructor(
             ProfileField.HEIGHT -> ProfileUpdate(heightCm = text.toInt())
             ProfileField.WEIGHT -> ProfileUpdate(weightKg = text.toInt())
         }
+        return submit(update)
+    }
+
+    /** Duruş karakteri (kadın/erkek); `true` ise pencere kapanabilir. */
+    suspend fun saveGender(gender: Gender): Boolean =
+        if (_state.value.user?.gender == gender) true else submit(ProfileUpdate(gender = gender))
+
+    private suspend fun submit(update: ProfileUpdate): Boolean {
         _state.update { it.copy(busy = true) }
-        val result = users.updateProfile(update)
-        return when (result) {
+        return when (val result = users.updateProfile(update)) {
             is AppResult.Ok -> {
                 _state.update { it.copy(busy = false, user = result.value, notice = ProfileNotice.SAVED) }
                 session.refresh()

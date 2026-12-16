@@ -71,6 +71,8 @@ import app.kilya.ui.theme.InkMuted
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import app.kilya.ui.components.GenderSelector
+import app.kilya.ui.components.label
 
 /*
  * Profil (İş 10.3, tasarım 12). Cihaz yönetimi (İş 6.5) ve uyarı ayarları
@@ -109,6 +111,7 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
     var deleteStep by rememberSaveable { mutableIntStateOf(0) }
     var confirmAnonymousSignOut by rememberSaveable { mutableStateOf(false) }
     var renamingDevice by rememberSaveable { mutableStateOf(false) }
+    var choosingGender by rememberSaveable { mutableStateOf(false) }
     var editingDeviceSettings by rememberSaveable { mutableStateOf(false) }
     var confirmUnpair by rememberSaveable { mutableStateOf(false) }
     var editingHold by rememberSaveable { mutableStateOf(false) }
@@ -187,6 +190,8 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
                 InfoRow(R.string.profile_height, user?.heightCm?.let { stringResource(R.string.profile_cm, it) } ?: notSet) { editing = ProfileField.HEIGHT }
                 Divider()
                 InfoRow(R.string.profile_weight, user?.weightKg?.let { stringResource(R.string.profile_kg, it) } ?: notSet) { editing = ProfileField.WEIGHT }
+                Divider()
+                InfoRow(R.string.gender_label, user?.gender?.let { stringResource(it.label) } ?: notSet) { choosingGender = true }
                 Divider()
                 InfoRow(R.string.profile_timezone, user?.timezone.orEmpty(), note = stringResource(R.string.profile_timezone_note))
             }
@@ -305,6 +310,24 @@ fun ProfileScreen(nav: ProfileNav, viewModel: ProfileViewModel = hiltViewModel()
     }
 
     // ---------------------------------------------------------------- Pencereler
+
+    if (choosingGender) {
+        AlertDialog(
+            onDismissRequest = { choosingGender = false },
+            title = { Text(stringResource(R.string.gender_label)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.gender_hint), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
+                    GenderSelector(
+                        selected = user?.gender,
+                        onSelect = { g -> scope.launch { if (viewModel.saveGender(g)) choosingGender = false } },
+                    )
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { choosingGender = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
 
     editing?.let { field ->
         EditFieldDialog(

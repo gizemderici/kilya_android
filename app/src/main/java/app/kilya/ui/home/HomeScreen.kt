@@ -78,6 +78,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.kilya.domain.model.Gender
+import app.kilya.ui.components.CharacterPose
+import app.kilya.ui.components.FrontCharacter
+import app.kilya.ui.components.SideCharacter
+import androidx.compose.foundation.layout.fillMaxHeight
 
 /*
  * Ana ekran (Aşama 9, tasarım 08 ve 09). Tasarımdaki vücut görselleri ve kas
@@ -98,7 +103,9 @@ data class HomeActions(
 fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val live by viewModel.live.collectAsStateWithLifecycle()
-    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking)) {
+    val pose by viewModel.characterPose.collectAsStateWithLifecycle()
+    val gender by viewModel.gender.collectAsStateWithLifecycle()
+    HomeContent(state, live, viewModel::refresh, actions.copy(onStartTracking = viewModel::startTracking), gender, pose) {
         if (FallFeature.AVAILABLE) FallPrompt()
     }
 }
@@ -111,6 +118,9 @@ internal fun HomeContent(
     live: LiveStatus,
     onRefresh: () -> Unit,
     actions: HomeActions,
+    /** Duruş karakteri: kadın/erkek ve anlık pozu. */
+    gender: Gender? = null,
+    pose: CharacterPose = CharacterPose.UPRIGHT,
     /** Yanıtlanmamış düşme olayı (Aşama 13); ayrı ViewModel'i olduğu için yuva. */
     fallPrompt: @Composable () -> Unit = {},
 ) {
@@ -136,7 +146,7 @@ internal fun HomeContent(
             }
             fallPrompt()
             ProblemCard(state, live, actions)
-            ScoreCard(state)
+            ScoreCard(state, gender, pose)
             StatsRow(state)
             LoadCard(state.groups, state.regionLoads)
             if (state.recommendations.isNotEmpty()) Recommendations(state.recommendations)
@@ -216,10 +226,19 @@ private fun ProblemCard(state: HomeState, live: LiveStatus, actions: HomeActions
 // ---------------------------------------------------------------- Skor (İş 9.1)
 
 @Composable
-private fun ScoreCard(state: HomeState) {
+private fun ScoreCard(state: HomeState, gender: Gender?, pose: CharacterPose) {
     HomeCard {
+        // Yandan (öne eğilme) ve önden (yana eğilme) karakter, anlık duruşa göre
+        Row(
+            Modifier.fillMaxWidth().height(CHARACTER_HEIGHT),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SideCharacter(gender, pose.side, Modifier.weight(1f).fillMaxHeight())
+            FrontCharacter(gender, pose.front, Modifier.weight(1f).fillMaxHeight())
+        }
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ScoreRing(state.score, Modifier.size(132.dp))
+            ScoreRing(state.score, Modifier.size(112.dp))
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.home_score_label), style = MaterialTheme.typography.titleSmall)
@@ -247,6 +266,8 @@ private fun ScoreCard(state: HomeState) {
         )
     }
 }
+
+private val CHARACTER_HEIGHT = 200.dp
 
 @Composable
 private fun ScoreRing(score: Int?, modifier: Modifier = Modifier) {

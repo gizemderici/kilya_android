@@ -1,5 +1,6 @@
 package app.kilya.ui.profile
 
+import app.kilya.domain.model.Gender
 import app.kilya.data.device.DeviceManager
 import app.kilya.data.local.PostureStore
 import app.kilya.data.local.SyncState
@@ -111,6 +112,20 @@ class ProfileViewModelTest {
         assertTrue("zaten boş: istek yok", vm.saveField(ProfileField.WEIGHT, ""))
         assertEquals(calls, users.calls.count { it == "updateProfile" })
         assertNull(users.user.weightKg)
+    }
+
+    @Test
+    fun genderIsSavedAndSessionRefreshed() = test {
+        val vm = profile()
+        advanceUntilIdle()
+        assertTrue(vm.saveGender(Gender.MALE))
+        advanceUntilIdle()
+        assertEquals(Gender.MALE, users.user.gender)
+        assertEquals(Gender.MALE, (session.session.value as Session.SignedIn).user?.gender)
+
+        val calls = users.calls.count { it == "updateProfile" }
+        assertTrue("aynı seçim: istek yok", vm.saveGender(Gender.MALE))
+        assertEquals(calls, users.calls.count { it == "updateProfile" })
     }
 
     @Test

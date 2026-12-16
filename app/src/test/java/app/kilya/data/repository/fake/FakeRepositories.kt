@@ -138,6 +138,7 @@ class FakeUserRepository : FakeRepository(), UserRepository {
             heightCm = if (ClearableProfileField.HEIGHT in c) null else update.heightCm ?: user.heightCm,
             weightKg = if (ClearableProfileField.WEIGHT in c) null else update.weightKg ?: user.weightKg,
             timezone = update.timezone ?: user.timezone,
+            gender = update.gender ?: user.gender,
         )
         ok(user)
     }

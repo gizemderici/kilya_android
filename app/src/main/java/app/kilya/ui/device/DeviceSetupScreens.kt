@@ -67,6 +67,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.kilya.domain.model.Gender
+import app.kilya.ui.components.CharacterGenderViewModel
+import app.kilya.ui.components.SideCharacter
 
 /*
  * Cihaz kurulumu (Aşama 6): 06 cihaz bağlantısı ve 10 kalibrasyon. Mantık
@@ -192,8 +195,10 @@ fun CalibrationScreen(
     onThetaMax: () -> Unit,
     onBack: () -> Unit,
     viewModel: CalibrationViewModel = hiltViewModel(),
+    characterGender: CharacterGenderViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val gender by characterGender.gender.collectAsStateWithLifecycle()
     val thetaMax by rememberUpdatedState(onThetaMax)
     val back by rememberUpdatedState(onBack)
     LaunchedEffect(viewModel) {
@@ -222,7 +227,7 @@ fun CalibrationScreen(
                 Text(stringResource(R.string.calibration_subtitle), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
             }
             KilyaMessageCard(title = stringResource(R.string.calibration_info), message = "", kind = MessageKind.Empty)
-            Steps()
+            Steps(gender)
             state.problem?.let { KilyaMessageCard(title = calibrationProblemText(it), message = "", kind = MessageKind.Error) }
             if (state.resetDone) {
                 KilyaMessageCard(title = stringResource(R.string.calibration_reset_done), message = "", kind = MessageKind.Empty)
@@ -279,7 +284,7 @@ fun CalibrationScreen(
 }
 
 @Composable
-private fun Steps() {
+private fun Steps(gender: Gender?) {
     val steps = listOf(
         R.string.calibration_step1_title to R.string.calibration_step1_body,
         R.string.calibration_step2_title to R.string.calibration_step2_body,
@@ -291,7 +296,11 @@ private fun Steps() {
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Tasarımdaki gibi: solda referans duruş (dik karakter), sağda adımlar
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            SideCharacter(gender, frame = 0, modifier = Modifier.weight(0.38f).height(220.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(0.62f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             steps.forEachIndexed { i, (title, body) ->
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
@@ -306,6 +315,7 @@ private fun Steps() {
                         Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = InkMuted)
                     }
                 }
+            }
             }
         }
     }
