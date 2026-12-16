@@ -20,6 +20,7 @@ import app.kilya.data.ble.protocol.PacketDecoder
 import app.kilya.data.ble.protocol.StreamModeCode
 import app.kilya.domain.model.AppClock
 import java.util.UUID
+import timber.log.Timber
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
@@ -72,6 +73,9 @@ class AndroidBleClient(
     override val supportsCommands: Boolean = true
 
     private val adapter get() = context.getSystemService(BluetoothManager::class.java)?.adapter
+
+    private val counter = PacketCounter()
+    private var lastStatsLogNanos = 0L
 
     private val gattLock = Mutex()
     @Volatile private var gatt: BluetoothGatt? = null
@@ -184,6 +188,7 @@ class AndroidBleClient(
             val ch = service.getCharacteristic(uuid) ?: return BleResult.Err(BleError.Io("karakteristik yok: $uuid"))
             if (!enableNotifications(g, ch)) return BleResult.Err(BleError.Io("bildirim açılamadı: $uuid"))
         }
+        synchronized(counter) { counter.reset() }
         // Bağlantıdan hemen sonra cihazın durumu (akış açık mı, kalibre mi; İş 5.6)
         return when (val info = commands.getInfo()) {
             is BleResult.Ok -> BleResult.Ok(info.value)
@@ -277,8 +282,20 @@ class AndroidBleClient(
 
     private fun onData(bytes: ByteArray) {
         val packet = PacketDecoder.decodeData(bytes) ?: return
-        _samples.tryEmit(BleSample(receivedAtNanos = clock.elapsedNanos(), packet = packet))
+        val now = clock.elapsedNanos()
+        synchronized(counter) {
+            counter.onPacket(packet.seq)
+            // Ölçüm için logcat'e düzenli özet (İş 5.6): `adb logcat -s KilyaBle`
+            if (now - lastStatsLogNanos >= STATS_LOG_INTERVAL_NANOS) {
+                lastStatsLogNanos = now
+                Timber.tag(TAG).i("akış: %s", counter.summary())
+            }
+        }
+        _samples.tryEmit(BleSample(receivedAtNanos = now, packet = packet))
     }
+
+    /** Kaçan paket sayacı (İş 5.6); bağlantı süresince birikir. */
+    val packetStats: PacketCounter get() = counter
 
     // ---------------------------------------------------------------- Yeniden bağlanma (İş 5.7)
 
@@ -367,6 +384,8 @@ class AndroidBleClient(
     }
 
     companion object {
+        private const val TAG = "KilyaBle"
+        private const val STATS_LOG_INTERVAL_NANOS = 30_000_000_000L
         private val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         private const val CONNECT_ATTEMPTS = 3
         private val CONNECT_TIMEOUT = 10.seconds
