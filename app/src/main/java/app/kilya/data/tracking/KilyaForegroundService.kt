@@ -128,7 +128,7 @@ class KilyaForegroundService : Service() {
             this, 1, Intent(this, KilyaForegroundService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_bluetooth_searching)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.tracking_notification_title))
             .setContentText(getString(text))
             .setContentIntent(open)

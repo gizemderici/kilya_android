@@ -65,7 +65,7 @@ class PhoneAlertSink @Inject constructor(@ApplicationContext private val context
         }
         val open = PendingIntent.getActivity(context, 2, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_bluetooth_searching)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.alert_title))
             .setContentText(context.getString(R.string.alert_body))
             .setContentIntent(open)
