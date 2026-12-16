@@ -12,7 +12,8 @@ Kaynak: Drive `KILYA-Durus-Karakterleri` (yandan, 10 kare) ve
   olarak yeniden adlandırılır). Önden kademeler (`posture_front_*`) aynı
   yöntemle üretildi.
 - `decolor.py`: önden karakterdeki sabit kas renklerini tenle değiştirir.
-- `regions.py`: kas yükü haritası için renksiz önden ve dik yandan taban
-  (`loadmap_*`) ve 8 bölgenin maskeleri (`loadmap_*_<bölge>`).
-
-Arkadan görünüm yok; gelince yandan bel maskelerinin yerini alacak.
+- `regions.py`: kas yükü haritası için renksiz önden ve arkadan taban
+  (`loadmap_front_*`, `loadmap_back_*`) ve 8 bölgenin maskeleri
+  (`loadmap_*_<bölge>`). Arkadan görseller Drive `Arka Duruş`
+  (`kadin-arkadan-referans.png`, `erkek-arkadan-referans.png`); betik bunları
+  `KILYA-Arka-Durus-Karakterleri/{kadin,erkek}-arkadan.png` olarak bekler.

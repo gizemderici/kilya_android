@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,15 +40,16 @@ import app.kilya.ui.theme.Warning
 
 /*
  * Kas yükü haritası, Drive'daki karakterlerle (Ek C #40'taki 8 bölge):
- *  - Önden: renksiz karakter; karın ön ve karın yan, sağ/sol.
- *  - İki yandan: sağa bakan karakter kişinin sol yanını, aynalanmışı sağ yanını
- *    gösterir; sırt tarafında orta bel ve yan bel.
+ *  - Önden: renksiz karakter; karın ön ve karın yan, sağ/sol. Karakter bize
+ *    baktığı için kişinin sağı ekranın solunda.
+ *  - Arkadan: orta bel (omurganın iki yanı) ve yan bel (belin dış kenarları);
+ *    kişinin sağı ekranın sağında.
  * Bölge maskeleri karakterle aynı boyutta beyaz/saydam görseller
- * (`loadmap_*_<bölge>.webp`); düzey rengiyle boyanır, koyuluk katılımla artar.
- * Arkadan görünüm gelince yandan görünümlerin yerini alacak.
+ * (`loadmap_*_<bölge>.webp`, üretimi `tools/characters`); düzey rengiyle
+ * boyanır, koyuluk katılımla artar.
  */
 
-private enum class MapView { FRONT, SIDE }
+private enum class MapView { FRONT, BACK }
 
 private data class RegionMask(val region: RegionSide, val view: MapView, @DrawableRes val female: Int, @DrawableRes val male: Int)
 
@@ -62,15 +62,15 @@ private val FRONT_MASKS = listOf(
     RegionMask(rs(BodyRegion.SIDE_ABDOMEN, Side.LEFT), MapView.FRONT, R.drawable.loadmap_front_female_karin_yan_sol, R.drawable.loadmap_front_male_karin_yan_sol),
 )
 
-/** Yandan görünümün iki bel maskesi; hangi yan olduğu çağıran tarafından verilir. */
-private fun sideMasks(side: Side) = listOf(
-    RegionMask(rs(BodyRegion.MID_BACK, side), MapView.SIDE, R.drawable.loadmap_side_female_orta_bel, R.drawable.loadmap_side_male_orta_bel),
-    RegionMask(rs(BodyRegion.SIDE_BACK, side), MapView.SIDE, R.drawable.loadmap_side_female_yan_bel, R.drawable.loadmap_side_male_yan_bel),
+private val BACK_MASKS = listOf(
+    RegionMask(rs(BodyRegion.MID_BACK, Side.RIGHT), MapView.BACK, R.drawable.loadmap_back_female_orta_bel_sag, R.drawable.loadmap_back_male_orta_bel_sag),
+    RegionMask(rs(BodyRegion.MID_BACK, Side.LEFT), MapView.BACK, R.drawable.loadmap_back_female_orta_bel_sol, R.drawable.loadmap_back_male_orta_bel_sol),
+    RegionMask(rs(BodyRegion.SIDE_BACK, Side.RIGHT), MapView.BACK, R.drawable.loadmap_back_female_yan_bel_sag, R.drawable.loadmap_back_male_yan_bel_sag),
+    RegionMask(rs(BodyRegion.SIDE_BACK, Side.LEFT), MapView.BACK, R.drawable.loadmap_back_female_yan_bel_sol, R.drawable.loadmap_back_male_yan_bel_sol),
 )
 
 /** Haritadaki 8 bölgenin kimlikleri (test için). */
-internal val LOAD_MAP_REGION_IDS: List<String> =
-    (FRONT_MASKS + sideMasks(Side.RIGHT) + sideMasks(Side.LEFT)).map { it.region.id }
+internal val LOAD_MAP_REGION_IDS: List<String> = (FRONT_MASKS + BACK_MASKS).map { it.region.id }
 
 private val LoadLevel.mapColor: Color
     get() = when (this) {
@@ -97,23 +97,19 @@ fun CharacterLoadMap(gender: Gender?, regionLoads: Map<String, Double>, modifier
     val description = stringResource(R.string.home_map_cd)
     val male = gender == Gender.MALE
     Column(modifier.semantics { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth().height(MAP_HEIGHT), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            // Kişinin sağ yanı (aynalı), önü, sol yanı
-            MapColumn(R.string.home_map_right_side, Modifier.weight(0.8f)) {
-                Layered(if (male) R.drawable.loadmap_side_male else R.drawable.loadmap_side_female, sideMasks(Side.RIGHT), male, regionLoads, mirrored = true)
-            }
-            MapColumn(R.string.home_map_front, Modifier.weight(1.2f)) {
+        Row(Modifier.fillMaxWidth().height(MAP_HEIGHT), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MapColumn(R.string.home_map_front, Modifier.weight(1f)) {
                 Layered(if (male) R.drawable.loadmap_front_male else R.drawable.loadmap_front_female, FRONT_MASKS, male, regionLoads)
             }
-            MapColumn(R.string.home_map_left_side, Modifier.weight(0.8f)) {
-                Layered(if (male) R.drawable.loadmap_side_male else R.drawable.loadmap_side_female, sideMasks(Side.LEFT), male, regionLoads)
+            MapColumn(R.string.home_map_back, Modifier.weight(1f)) {
+                Layered(if (male) R.drawable.loadmap_back_male else R.drawable.loadmap_back_female, BACK_MASKS, male, regionLoads)
             }
         }
         Legend()
     }
 }
 
-private val MAP_HEIGHT = 240.dp
+private val MAP_HEIGHT = 260.dp
 
 @Composable
 private fun MapColumn(label: Int, modifier: Modifier, content: @Composable () -> Unit) {
@@ -124,8 +120,8 @@ private fun MapColumn(label: Int, modifier: Modifier, content: @Composable () ->
 }
 
 @Composable
-private fun Layered(@DrawableRes base: Int, masks: List<RegionMask>, male: Boolean, loads: Map<String, Double>, mirrored: Boolean = false) {
-    Box(Modifier.fillMaxSize().graphicsLayer { if (mirrored) scaleX = -1f }) {
+private fun Layered(@DrawableRes base: Int, masks: List<RegionMask>, male: Boolean, loads: Map<String, Double>) {
+    Box(Modifier.fillMaxSize()) {
         Image(painterResource(base), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter)
         masks.forEach { m ->
             Image(
