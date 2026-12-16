@@ -17,3 +17,18 @@ Kaynak: Drive `KILYA-Durus-Karakterleri` (yandan, 10 kare) ve
   (`loadmap_*_<bölge>`). Arkadan görseller Drive `Arka Duruş`
   (`kadin-arkadan-referans.png`, `erkek-arkadan-referans.png`); betik bunları
   `KILYA-Arka-Durus-Karakterleri/{kadin,erkek}-arkadan.png` olarak bekler.
+
+## Rig v1 (17 Aralık 2026): skor kartındaki eğilen karakter
+
+`rig_v1/` (ChatGPT'nin hazırladığı üreteç, yalnızca görüntü işler): dört kaynak
+görseli (yandan dik, renksiz önden; kadın ve erkek) kalçadan sabitlenmiş 2B mesh
+bükmesiyle 3° adımlarla eğer; yandan −30…+45°, önden −30…+30°, 2048×1536.
+Her kare aynı kaynaktan üretildiği için karakter değişmez, kalça altı piksel
+piksel aynı kalır. Uygulamaya alma:
+
+    powershell -File tools/characters/rig_v1/Generate-KilyaRig.ps1 -ReferenceRoot <kaynak> -OutputRoot <çıktı>
+    python -I tools/characters/rig_frames.py <çıktı> app/src/main/res/drawable-nodpi
+
+`rig_frames.py` görünüm başına tek sabit kadraj kullanır (kareye göre kırpma
+yok) ve `posture_side_*_00..25`, `posture_front_*_00..20` üretir. Eski
+`frames.py` ve `front_frames.py` (10 ve 5 karelik ilk çizimler) artık kullanılmıyor.

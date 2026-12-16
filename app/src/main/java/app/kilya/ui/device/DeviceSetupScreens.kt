@@ -69,6 +69,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.kilya.domain.model.Gender
 import app.kilya.ui.components.CharacterGenderViewModel
+import app.kilya.ui.components.SIDE_NEUTRAL
 import app.kilya.ui.components.SideCharacter
 
 /*
@@ -298,7 +299,7 @@ private fun Steps(gender: Gender?) {
     ) {
         // Tasarımdaki gibi: solda referans duruş (dik karakter), sağda adımlar
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            SideCharacter(gender, frame = 0, modifier = Modifier.weight(0.38f).height(220.dp))
+            SideCharacter(gender, frame = SIDE_NEUTRAL, modifier = Modifier.weight(0.38f).height(220.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.62f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             steps.forEachIndexed { i, (title, body) ->
