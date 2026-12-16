@@ -131,6 +131,7 @@
     <string name="home_load_medium">Orta</string>
     <string name="home_load_high">Yüksek</string>
     <string name="home_load_empty">Henüz kas yükü verisi yok.</string>
+    <string name="home_load_note">Kas yükü eğilip doğrulurken hesaplanır; eğik hâlde hareketsiz beklemek yüke eklenmez. Harita günün ortalamasını gösterir.</string>
     <string name="home_load_side_right">Sağ tarafa fazla yük biniyor</string>
     <string name="home_load_side_left">Sol tarafa fazla yük biniyor</string>
     <string name="region_orta_bel">Orta bel</string>

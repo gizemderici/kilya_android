@@ -410,6 +410,8 @@ private fun LoadCard(groups: List<GroupLoad>, regionLoads: Map<String, Double>, 
         Spacer(Modifier.height(8.dp))
         if (groups.isEmpty()) {
             Text(stringResource(R.string.home_load_empty), style = MaterialTheme.typography.bodySmall, color = InkMuted)
+            Spacer(Modifier.height(8.dp))
+            LoadNote()
             return@HomeCard
         }
         CharacterLoadMap(gender, regionLoads)
@@ -441,6 +443,18 @@ private fun LoadCard(groups: List<GroupLoad>, regionLoads: Map<String, Double>, 
                 )
             }
         }
+        Spacer(Modifier.height(8.dp))
+        LoadNote()
+    }
+}
+
+/** Model kas yükünü yalnız eğilip doğrulurken üretir; sabit eğik duruş "geçiş" sayılır (PC istemcisiyle aynı). */
+@Composable
+private fun LoadNote() {
+    Row(verticalAlignment = Alignment.Top) {
+        Icon(painterResource(R.drawable.ic_info_outline), contentDescription = null, tint = InkMuted, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.home_load_note), style = MaterialTheme.typography.labelSmall, color = InkMuted)
     }
 }
 
