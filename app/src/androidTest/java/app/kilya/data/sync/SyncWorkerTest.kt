@@ -89,7 +89,7 @@ class SyncWorkerTest {
         val worker = TestListenableWorkerBuilder<SyncWorker>(context)
             .setWorkerFactory(object : WorkerFactory() {
                 override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                    SyncWorker(appContext, workerParameters, sync, FallSync(NoFalls, NoEvents, clock))
+                    SyncWorker(appContext, workerParameters, sync, FallSync(NoFalls, NoEvents, clock)) { false }
             })
             .build()
         return runBlocking { worker.doWork() } to store

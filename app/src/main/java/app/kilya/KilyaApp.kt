@@ -6,7 +6,11 @@ import androidx.work.Configuration
 import app.kilya.core.logging.Logging
 import app.kilya.data.fall.FallFeature
 import app.kilya.data.fall.FallMonitor
+import app.kilya.core.di.ApplicationScope
 import app.kilya.data.sync.SyncScheduler
+import app.kilya.data.tracking.TrackingWatchdog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -21,6 +25,8 @@ class KilyaApp : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var syncScheduler: SyncScheduler
     @Inject lateinit var fallMonitor: FallMonitor
+    @Inject lateinit var trackingWatchdog: TrackingWatchdog
+    @Inject @ApplicationScope lateinit var appScope: CoroutineScope
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -30,5 +36,8 @@ class KilyaApp : Application(), Configuration.Provider {
         Logging.init(debug = BuildConfig.DEBUG)
         syncScheduler.start()
         if (FallFeature.AVAILABLE) fallMonitor.start()
+        // Süreç hangi sebeple başlarsa başlasın (çökmeden sonra WorkManager işi gibi):
+        // izleme açık ama servis yoksa geri gelsin
+        appScope.launch { trackingWatchdog.heal("süreç başladı") }
     }
 }

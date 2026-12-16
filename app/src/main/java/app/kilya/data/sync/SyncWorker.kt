@@ -26,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import app.kilya.data.tracking.TrackingHealer
 
 /**
  * Bekleyen dakikaları gönderen iş (İş 8.2). Yalnızca ağ varken çalışır.
@@ -38,9 +39,12 @@ class SyncWorker @AssistedInject constructor(
     @Assisted params: WorkerParameters,
     private val sync: PostureSync,
     private val falls: FallSync,
+    private val watchdog: TrackingHealer,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        // 15 dakikalık iş, izleme durmuşsa onu da geri getirir (MIUI servisi yeniden başlatmayabilir)
+        watchdog.heal("eşitleme işi")
         val posture = sync.run()
         log("Duruş", posture)
         // Düşme olayları da aynı işte gider (İş 8.4); biri tekrar isterse iş tekrar denenir

@@ -41,6 +41,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import timber.log.Timber
+import app.kilya.data.tracking.TrackingHealer
+import app.kilya.data.tracking.TrackingWatchdog
 
 /** Yerel veritabanı ve senkron (Aşama 8). */
 @Module
@@ -58,6 +60,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun alertSink(impl: PhoneAlertSink): AlertSink
+
+    @Binds
+    abstract fun trackingHealer(impl: TrackingWatchdog): TrackingHealer
 
     @Binds
     abstract fun trackingPreference(impl: DataStoreTrackingPreference): TrackingPreference
