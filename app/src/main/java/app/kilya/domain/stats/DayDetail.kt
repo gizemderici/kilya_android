@@ -19,6 +19,10 @@ data class DayDetail(
     val points: List<MinutePoint>,
     /** Günün dakika sayısı; yaz saati geçişinde 1380 ya da 1500 olabilir. */
     val dayMinutes: Int,
+    /**
+     * Takılı süre, ölçülen saniyelerden (iyi + kötü), sunucunun günlük istatistiğiyle
+     * aynı. Dakika kaydı sayısı değil: kısmen dolu dakikalar süreyi şişirir, oran tutmaz.
+     */
     val wearMinutes: Int,
     val goodMinutes: Int,
     /** İyi duruş oranı (%), saniyelerden (yuvarlanmış dakikalardan değil); veri yoksa `null`. */
@@ -51,7 +55,7 @@ data class DayDetail(
                     )
                 },
                 dayMinutes = dayMinutes,
-                wearMinutes = chosen.size,
+                wearMinutes = (wornSeconds / 60.0).roundToInt(),
                 goodMinutes = (goodSeconds / 60.0).roundToInt(),
                 goodPercent = if (wornSeconds == 0) null else (goodSeconds * 100.0 / wornSeconds).roundToInt(),
             )

@@ -41,6 +41,23 @@ class DayDetailTest {
     }
 
     @Test
+    fun wearTimeComesFromSecondsNotMinuteCount() {
+        // Kısmen dolu 3 dakika: 3 kayıt ama yalnızca 60 sn ölçüm
+        val d = DayDetail.of(
+            date, istanbul,
+            listOf(
+                minute("2026-11-02T06:00:00Z", 20, 0, 100),
+                minute("2026-11-02T06:01:00Z", 20, 0, 100),
+                minute("2026-11-02T06:02:00Z", 20, 0, 100),
+            ),
+        )
+        assertEquals(3, d.points.size)
+        assertEquals(1, d.wearMinutes)
+        assertEquals(1, d.goodMinutes)
+        assertEquals(100, d.goodPercent) // takılı = iyi, oran tutarlı
+    }
+
+    @Test
     fun sameMinuteFromTwoDevicesCountsOnce() {
         val d = DayDetail.of(
             date, istanbul,
