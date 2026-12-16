@@ -22,6 +22,7 @@ KILYA tıbbi cihaz değildir; tanı veya tedavi amacıyla kullanılamaz.
 |---|---|---|
 | E-posta adresi ve parola (sunucuda yalnızca özeti) | Hesap ve giriş | Hesap açarsan evet; hesapsız da kullanılabilir |
 | Ad, doğum yılı, boy, kilo | Profil, ileride kas yükü tahmini | Hayır |
+| Cinsiyet (kadın/erkek) | Yalnızca uygulamadaki duruş karakterinin kadın ya da erkek çizimle gösterilmesi; hesaplamalarda kullanılmaz | Hayır (seçilmezse kadın karakter gösterilir) |
 | Saat dilimi | Günlük istatistiklerin doğru güne yazılması | Evet (telefondan otomatik) |
 | Hedefler | Günlük hedef ve öneriler | Evet |
 | Onay kayıtları (hangi metin, ne zaman) | KVKK gereği onayın kanıtı | Evet |

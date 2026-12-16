@@ -405,7 +405,7 @@
     <string name="gender_female">Kadın</string>
     <string name="gender_male">Erkek</string>
     <string name="gender_label">Cinsiyet</string>
-    <string name="gender_hint">Duruşun bu karakterle gösterilir.</string>
+    <string name="gender_hint">İsteğe bağlı. Yalnızca duruşunu gösteren karakterin kadın ya da erkek olması için kullanılır.</string>
     <string name="profile_info_body">Hepsi isteğe bağlı. Bu bilgileri istediğin zaman Profil\'den değiştirebilirsin.</string>
     <string name="profile_name_label">Adın</string>
     <string name="profile_birth_year_label">Doğum yılın</string>

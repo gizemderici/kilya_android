@@ -19,7 +19,7 @@
 |---|---|---|---|
 | Kişisel bilgiler → E-posta adresi | Hesap e-postası | İsteğe bağlı (hesapsız kullanım var) | Hesap yönetimi |
 | Kişisel bilgiler → Ad | Görünen ad | İsteğe bağlı | Uygulama işlevi |
-| Kişisel bilgiler → Diğer | Doğum yılı | İsteğe bağlı | Uygulama işlevi |
+| Kişisel bilgiler → Diğer | Doğum yılı; cinsiyet (yalnızca duruş karakterinin görseli için) | İsteğe bağlı | Uygulama işlevi |
 | Sağlık ve fitness → Sağlık bilgileri | Duruş özetleri, skor, bölgesel kas yükü; boy, kilo | Cihaz kullanılırsa zorunlu (boy/kilo isteğe bağlı) | Uygulama işlevi |
 | Uygulama etkinliği → Diğer | Hedefler, onay kayıtları | Zorunlu | Uygulama işlevi, yasal uyum |
 | Cihaz veya diğer kimlikler | Bağlanan duruş cihazının Bluetooth kimliği | Cihaz kullanılırsa zorunlu | Uygulama işlevi |
