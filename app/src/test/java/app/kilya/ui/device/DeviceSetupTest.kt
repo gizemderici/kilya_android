@@ -1,5 +1,6 @@
 package app.kilya.ui.device
 
+import org.junit.Assert.assertFalse
 import androidx.lifecycle.SavedStateHandle
 import app.kilya.data.ble.BleConnectionState
 import app.kilya.data.ble.fake.FakeBleDevice
@@ -195,6 +196,27 @@ class DeviceSetupTest {
         vm.finish(); runCurrent()
         assertEquals(CalibrationExit.THETA_MAX, vm.exits.first())
         assertEquals(1, launched.size)
+    }
+
+    @Test
+    fun resetClearsDeviceAndServerCalibration() = test {
+        val e = env()
+        e.manager.pair(e.ble.scan().first { it.isNotEmpty() }.single())
+        val vm = calibration(e, setup = false)
+        runCurrent()
+        vm.start()
+        advanceTimeBy(6_000); runCurrent()
+        assertEquals(CalibrationPhase.DONE, vm.state.value.phase)
+        assertTrue(vm.state.value.lastCalibratedAt != null)
+
+        vm.reset()
+        advanceTimeBy(1_000); runCurrent()
+
+        assertTrue(vm.state.value.resetDone)
+        assertFalse(e.ble.calibrated)
+        assertNull("profilde eski tarih kalmasın", vm.state.value.lastCalibratedAt)
+        val deviceId = repo.devices.keys.single()
+        assertEquals(AppResult.Err(AppError.NotFound), repo.getActiveCalibration(deviceId))
     }
 
     @Test

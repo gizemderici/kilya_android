@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import timber.log.Timber
 
 // ---------------------------------------------------------------- 06 Cihaz bağlantısı
 
@@ -196,11 +197,27 @@ class CalibrationViewModel @Inject constructor(
         }
     }
 
-    /** "Kalibrasyonu sıfırla" (`CAL_CLEAR`): cihazdaki değerler silinir. */
+    /**
+     * "Kalibrasyonu sıfırla" (`CAL_CLEAR`): cihazdaki değerler silinir, sunucudaki
+     * aktif kayıt da kapatılır. Sunucuya ulaşılamazsa cihaz yine sıfırlanmış sayılır;
+     * yeni kalibrasyon sunucudaki eski kaydı zaten pasifleştirir.
+     */
     fun reset() {
         viewModelScope.launch {
             val ok = connected() && ble.clearCalibration() is BleResult.Ok
-            _state.update { it.copy(resetDone = ok, problem = if (ok) null else CalibrationProblem.NotConnected) }
+            if (ok) {
+                manager.current()?.let { device ->
+                    (devices.clearActiveCalibration(device.id) as? AppResult.Err)
+                        ?.let { Timber.w("Sunucudaki kalibrasyon kapatılamadı: %s", it.error) }
+                }
+            }
+            _state.update {
+                it.copy(
+                    resetDone = ok,
+                    lastCalibratedAt = if (ok) null else it.lastCalibratedAt,
+                    problem = if (ok) null else CalibrationProblem.NotConnected,
+                )
+            }
         }
     }
 

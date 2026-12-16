@@ -1349,6 +1349,36 @@
         "tags": [
           "devices"
         ]
+      },
+      "delete": {
+        "operationId": "DevicesController_clearActiveCalibration_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Aktif kalibrasyon kapatıldı"
+          },
+          "404": {
+            "description": "Cihaz bulunamadı"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aktif kalibrasyonu kapatır: telefon cihazda kalibrasyonu sıfırladığında\n(`CAL_CLEAR`) çağırır. Geçmiş korunur; aktif kayıt yoksa da 204.",
+        "tags": [
+          "devices"
+        ]
       }
     },
     "/api/v1/posture/batch": {

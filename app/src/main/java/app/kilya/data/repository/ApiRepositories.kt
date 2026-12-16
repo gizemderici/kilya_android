@@ -239,6 +239,10 @@ class ApiDeviceRepository @Inject constructor(
 
     override suspend fun getActiveCalibration(deviceId: String) =
         retry.call { devicesApi.getActiveCalibration(deviceId) }.map { it.toDomain() }
+
+    // Tekrar güvenli (aktif kayıt yoksa da 204)
+    override suspend fun clearActiveCalibration(deviceId: String): AppResult<Unit> =
+        retry.call { devicesApi.clearActiveCalibration(deviceId) }
 }
 
 class ApiPostureRepository @Inject constructor(

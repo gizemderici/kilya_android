@@ -233,6 +233,12 @@ class FakeDeviceRepository : FakeRepository(), DeviceRepository {
         found(calibrations[deviceId])
     }
 
+    override suspend fun clearActiveCalibration(deviceId: String) = respond("clearActiveCalibration") {
+        if (deviceId !in devices) return@respond AppResult.Err(AppError.NotFound)
+        calibrations.remove(deviceId)
+        AppResult.Ok(Unit)
+    }
+
     private fun <T> found(value: T?): AppResult<T> = value?.let(::ok) ?: AppResult.Err(AppError.NotFound)
 
     companion object {

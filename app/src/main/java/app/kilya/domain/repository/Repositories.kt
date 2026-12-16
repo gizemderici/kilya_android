@@ -103,6 +103,9 @@ interface DeviceRepository {
      * cihaz bulunamadığında da aynı hata döner, sunucu ikisini ayırmıyor.
      */
     suspend fun getActiveCalibration(deviceId: String): AppResult<Calibration>
+
+    /** Cihazda kalibrasyon sıfırlanınca sunucudaki aktif kaydı kapatır; geçmiş kalır. */
+    suspend fun clearActiveCalibration(deviceId: String): AppResult<Unit>
 }
 
 interface PostureRepository {
