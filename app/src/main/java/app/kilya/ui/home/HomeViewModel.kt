@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import app.kilya.data.ble.BluetoothPower
 import app.kilya.data.ble.BleError
 import app.kilya.domain.posture.ClassifiedSample
+import app.kilya.data.ble.BleEnvironment
 
 /** Ana ekranın tek seferde göstermesi gereken her şey (İş 9.1–9.4). */
 data class HomeState(
@@ -71,7 +72,7 @@ data class HomeState(
 enum class HomeProblem { OFFLINE, CONSENT_REQUIRED, SERVER }
 
 /** Şu anki duruş, cihazdan anlık (İş 9.1). */
-enum class LiveStatus { NOT_TRACKING, BLUETOOTH_OFF, CONNECTING, RECONNECTING, WAITING, GOOD, BAD, MOVING, NEEDS_CALIBRATION }
+enum class LiveStatus { NOT_TRACKING, BLUETOOTH_OFF, PERMISSION_MISSING, CONNECTING, RECONNECTING, WAITING, GOOD, BAD, MOVING, NEEDS_CALIBRATION }
 
 /**
  * Anlık durum. Bluetooth kapalıysa (izleme başlayamadı ya da bağlantı bu yüzden
@@ -82,9 +83,13 @@ internal fun liveStatusOf(
     ble: BleConnectionState,
     sample: ClassifiedSample?,
     bluetoothOn: Boolean,
+    permissionsOk: Boolean = true,
 ): LiveStatus = when {
     !bluetoothOn && ble !is BleConnectionState.Streaming -> LiveStatus.BLUETOOTH_OFF
     tracking is TrackingState.Failed && tracking.reason == BleError.BluetoothOff -> LiveStatus.BLUETOOTH_OFF
+    // İzin yokken "yeniden bağlan" işe yaramaz; sebep söylenir
+    !permissionsOk && ble !is BleConnectionState.Streaming -> LiveStatus.PERMISSION_MISSING
+    tracking is TrackingState.Failed && tracking.reason == BleError.PermissionDenied -> LiveStatus.PERMISSION_MISSING
     tracking !is TrackingState.Active -> LiveStatus.NOT_TRACKING
     ble is BleConnectionState.Reconnecting -> LiveStatus.RECONNECTING
     ble !is BleConnectionState.Streaming -> LiveStatus.CONNECTING
@@ -109,13 +114,17 @@ class HomeViewModel @Inject constructor(
     tracking: TrackingController,
     ble: BleClient,
     bluetooth: BluetoothPower,
+    private val bleEnv: BleEnvironment,
 ) : ViewModel() {
+
+    /** Bluetooth izinleri; ekran her göründüğünde yenilenir (ayarlardan dönüş). */
+    private val permissionsOk = MutableStateFlow(bleEnv.hasPermissions)
 
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
-    val live: StateFlow<LiveStatus> = combine(tracking.state, ble.state, tracking.live, bluetooth.on) { t, b, sample, on ->
-        liveStatusOf(t, b, sample, on)
+    val live: StateFlow<LiveStatus> = combine(tracking.state, ble.state, tracking.live, bluetooth.on, permissionsOk) { t, b, sample, on, perms ->
+        liveStatusOf(t, b, sample, on, perms)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveStatus.NOT_TRACKING)
 
     /**
@@ -180,6 +189,13 @@ class HomeViewModel @Inject constructor(
     /** "Yeniden bağlan": kayıtlı cihazla izlemeyi başlatır. */
     fun startTracking() {
         viewModelScope.launch { deviceManager.startTracking() }
+    }
+
+    /** Ekran göründükçe: izin yeni verildiyse (ayarlardan dönüş) izleme kendiliğinden başlar. */
+    fun onShown() {
+        val before = permissionsOk.value
+        permissionsOk.value = bleEnv.hasPermissions
+        if (!before && permissionsOk.value) viewModelScope.launch { deviceManager.resumeTracking() }
     }
 
     private fun show(cached: CachedToday) = _state.update {

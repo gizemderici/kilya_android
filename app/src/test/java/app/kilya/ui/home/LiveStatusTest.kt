@@ -28,6 +28,20 @@ class LiveStatusTest {
     }
 
     @Test
+    fun missingPermissionIsNamedInsteadOfReconnect() {
+        assertEquals(
+            LiveStatus.PERMISSION_MISSING,
+            liveStatusOf(TrackingState.Idle, BleConnectionState.Idle, null, bluetoothOn = true, permissionsOk = false),
+        )
+        assertEquals(
+            LiveStatus.PERMISSION_MISSING,
+            liveStatusOf(TrackingState.Failed(BleError.PermissionDenied), BleConnectionState.Idle, null, bluetoothOn = true),
+        )
+        assertEquals("Bluetooth kapalıysa önce o", LiveStatus.BLUETOOTH_OFF,
+            liveStatusOf(TrackingState.Idle, BleConnectionState.Idle, null, bluetoothOn = false, permissionsOk = false))
+    }
+
+    @Test
     fun otherwiseAsBefore() {
         assertEquals(LiveStatus.NOT_TRACKING, liveStatusOf(TrackingState.Idle, BleConnectionState.Idle, null, bluetoothOn = true))
         assertEquals(LiveStatus.RECONNECTING, liveStatusOf(active, BleConnectionState.Reconnecting("a", 2), null, bluetoothOn = true))

@@ -90,6 +90,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 
 /*
  * Ana ekran (Aşama 9, tasarım 08 ve 09). Tasarımdaki vücut görselleri ve kas
@@ -106,6 +107,8 @@ data class HomeActions(
     val onStartTracking: () -> Unit = {},
     /** Bluetooth kapalıyken: açma isteği (açılınca izleme kendiliğinden döner). */
     val onEnableBluetooth: () -> Unit = {},
+    /** Bluetooth izni yokken: izin ekranı (kalıcı reddedildiyse ayarlara yönlendirir). */
+    val onFixPermissions: () -> Unit = {},
 )
 
 @Composable
@@ -115,6 +118,11 @@ fun HomeScreen(actions: HomeActions, viewModel: HomeViewModel = hiltViewModel())
     val pose by viewModel.characterPose.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+    // İzin ekranından ya da ayarlardan dönünce izin durumunu yenile
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onShown()
+        onPauseOrDispose { }
+    }
     val gender by viewModel.gender.collectAsStateWithLifecycle()
     HomeContent(state, live, viewModel::refresh, actions.copy(
             onStartTracking = viewModel::startTracking,
@@ -199,6 +207,7 @@ private fun LiveChip(live: LiveStatus) {
     val (text, color) = when (live) {
         LiveStatus.NOT_TRACKING -> R.string.live_not_tracking to InkMuted
         LiveStatus.BLUETOOTH_OFF -> R.string.live_bluetooth_off to Warning
+        LiveStatus.PERMISSION_MISSING -> R.string.live_permission_missing to Warning
         LiveStatus.CONNECTING -> R.string.live_connecting to Warning
         LiveStatus.RECONNECTING -> R.string.live_reconnecting to Warning
         LiveStatus.WAITING -> R.string.live_waiting to Success
@@ -231,6 +240,8 @@ private fun ProblemCard(state: HomeState, live: LiveStatus, actions: HomeActions
             Triple(R.string.home_no_device, R.string.home_no_device_action, actions.onConnectDevice)
         live == LiveStatus.BLUETOOTH_OFF ->
             Triple(R.string.home_bluetooth_off, R.string.home_bluetooth_off_action, actions.onEnableBluetooth)
+        state.hasDevice != false && live == LiveStatus.PERMISSION_MISSING ->
+            Triple(R.string.home_permission_missing, R.string.home_permission_missing_action, actions.onFixPermissions)
         live == LiveStatus.NEEDS_CALIBRATION ->
             Triple(R.string.home_needs_calibration, R.string.home_needs_calibration_action, actions.onCalibrate)
         state.hasDevice == true && live == LiveStatus.NOT_TRACKING ->

@@ -20,6 +20,9 @@ class BleEnvironment @Inject constructor(@ApplicationContext private val context
     fun isGranted(permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
+    /** Bağlanmak için gereken izinlerin hepsi verilmiş mi. */
+    val hasPermissions: Boolean get() = requiredPermissions.all(::isGranted)
+
     /** Bluetooth donanımı yoksa da `false`. */
     val bluetoothOn: Boolean
         get() = context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true

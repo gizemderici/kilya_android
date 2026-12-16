@@ -118,6 +118,7 @@
     <string name="home_tip_no_data">Cihazını takıp izlemeyi başlatınca skorun burada görünecek.</string>
     <string name="live_not_tracking">İzleme kapalı</string>
     <string name="live_bluetooth_off">Bluetooth kapalı</string>
+    <string name="live_permission_missing">Bluetooth izni yok</string>
     <string name="live_connecting">Bağlanılıyor</string>
     <string name="live_reconnecting">Yeniden bağlanılıyor</string>
     <string name="live_waiting">Bağlı</string>
@@ -150,6 +151,8 @@
     <string name="home_no_device_action">Cihaz bağla</string>
     <string name="home_bluetooth_off">Bluetooth kapalı; duruşun izlenemiyor. Açınca izleme kendiliğinden başlar.</string>
     <string name="home_bluetooth_off_action">Bluetooth\'u aç</string>
+    <string name="home_permission_missing">Kilya\'nın Bluetooth izni kapalı; cihazına bağlanamıyor.</string>
+    <string name="home_permission_missing_action">İzin ver</string>
     <string name="home_not_tracking">Cihazın bağlı değil; duruşun şu an izlenmiyor.</string>
     <string name="home_not_tracking_action">Yeniden bağlan</string>
     <string name="home_needs_calibration">Cihaz kalibre edilmemiş; ölçümler sayılmıyor.</string>

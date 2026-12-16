@@ -27,7 +27,8 @@ class TrackingWatchdogTest {
     private val devices = mockk<DeviceManager> { coEvery { resumeTracking() } returns true }
     private val btOn = MutableStateFlow(true)
     private val bluetooth = object : BluetoothPower { override val on = btOn }
-    private val watchdog = TrackingWatchdog(auth, preference, controller, devices, bluetooth)
+    private val env = mockk<app.kilya.data.ble.BleEnvironment> { every { hasPermissions } returns true }
+    private val watchdog = TrackingWatchdog(auth, preference, controller, devices, bluetooth, env)
 
     @Test
     fun restartsWhenEnabledButNotRunning() = runTest {
@@ -55,6 +56,13 @@ class TrackingWatchdogTest {
         coVerify(exactly = 0) { devices.resumeTracking() }
         btOn.value = true
         assertTrue(watchdog.heal("bluetooth açıldı"))
+    }
+
+    @Test
+    fun skipsWithoutBluetoothPermission() = runTest {
+        every { env.hasPermissions } returns false
+        assertFalse(watchdog.heal("izin yok"))
+        coVerify(exactly = 0) { devices.resumeTracking() }
     }
 
     @Test

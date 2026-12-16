@@ -6,6 +6,7 @@ import app.kilya.domain.repository.AuthRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import timber.log.Timber
+import app.kilya.data.ble.BleEnvironment
 
 /**
  * İzleme açık ama servis çalışmıyorsa geri getirir (İş 7.5, 14.4).
@@ -30,11 +31,14 @@ class TrackingWatchdog @Inject constructor(
     private val controller: TrackingController,
     private val devices: DeviceManager,
     private val bluetooth: BluetoothPower,
+    private val bleEnv: BleEnvironment,
 ) : TrackingHealer {
     override suspend fun heal(reason: String): Boolean {
         if (!auth.hasSession || !preference.isEnabled()) return false
         // Bluetooth kapalıyken izleme başlayamaz; açılınca bu bekçi yeniden çağrılır
         if (!bluetooth.on.value) return false
+        // İzin yokken başlayamaz; ana ekran izin istemeyi gösteriyor
+        if (!bleEnv.hasPermissions) return false
         if (controller.state.value is TrackingState.Active) return false
         return try {
             devices.resumeTracking().also { if (it) Timber.i("İzleme geri getirildi (%s)", reason) }

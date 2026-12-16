@@ -161,6 +161,7 @@ fun KilyaNavHost(
                     onConnectDevice = { navController.navigate(Route.DeviceConnect) },
                     onCalibrate = { navController.navigate(Route.Calibration()) },
                     onConsent = { navController.navigate(Route.Consent) },
+                    onFixPermissions = { navController.navigate(Route.Permissions) },
                 ),
             )
         }

@@ -84,7 +84,7 @@ class HomeViewModelTest {
         val ble = FakeBleDevice(backgroundScope, clock, Scenario.good())
         val tracking = TrackingController(ble, store, mockk<SyncScheduler>(relaxed = true), clock, { }, NoQuiet, backgroundScope)
         val sync = PostureSync(store, posture, clock) { }
-        return HomeViewModel(stats, devices, sync, store, cache, session, clock, mockk<DeviceManager>(relaxed = true), tracking, ble, object : app.kilya.data.ble.BluetoothPower { override val on = kotlinx.coroutines.flow.MutableStateFlow(true) })
+        return HomeViewModel(stats, devices, sync, store, cache, session, clock, mockk<DeviceManager>(relaxed = true), tracking, ble, object : app.kilya.data.ble.BluetoothPower { override val on = kotlinx.coroutines.flow.MutableStateFlow(true) }, mockk<app.kilya.data.ble.BleEnvironment> { io.mockk.every { hasPermissions } returns true })
     }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(dispatcher) { block() }
