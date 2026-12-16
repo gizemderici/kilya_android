@@ -51,7 +51,7 @@ enum class ProfileFieldError { NOT_A_NUMBER, OUT_OF_RANGE, TOO_LONG }
 
 /**
  * İsteğe bağlı profil alanları (İş 4.3); sınırlar backend `update-profile.dto.ts`
- * ile aynı. Boş alan geçerli: gönderilmez, sunucudaki değer değişmez.
+ * ile aynı. Boş alan geçerli: onboarding'de gönderilmez; profilde alanı siler (Ek C #21).
  */
 object ProfileRules {
     const val NAME_MAX = 60

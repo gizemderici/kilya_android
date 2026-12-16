@@ -1,6 +1,7 @@
 package app.kilya.data.repository
 
 import app.kilya.api.ApiJson
+import app.kilya.data.remote.ProfileClearApi
 import app.kilya.api.endpoint.AuthApi
 import app.kilya.api.endpoint.DevicesApi
 import app.kilya.api.endpoint.EventsApi
@@ -147,6 +148,7 @@ class ApiAuthRepository @Inject constructor(
 
 class ApiUserRepository @Inject constructor(
     private val meApi: MeApi,
+    private val profileClear: ProfileClearApi,
     private val tokenStore: TokenStore,
     private val retry: RetryPolicy,
     @param:ApiUserAgent private val userAgent: String,
@@ -155,7 +157,9 @@ class ApiUserRepository @Inject constructor(
     override suspend fun getProfile() = retry.call { meApi.getProfile() }.map { it.toDomain() }
 
     override suspend fun updateProfile(update: ProfileUpdate) =
-        apiCall { meApi.updateProfile(update.toDto()) }.map { it.toDomain() }
+        apiCall {
+            if (update.clear.isEmpty()) meApi.updateProfile(update.toDto()) else profileClear.updateProfile(update.toClearingBody())
+        }.map { it.toDomain() }
 
     override suspend fun getGoals() = retry.call { meApi.getGoals() }.map { r -> r.goals.map { it.toDomain() } }
 

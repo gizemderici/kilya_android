@@ -13,6 +13,7 @@ import app.kilya.data.session.SessionManager
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
 import app.kilya.domain.model.AuthValidation
+import app.kilya.domain.model.ClearableProfileField
 import app.kilya.domain.model.CONSENT_VERSION
 import app.kilya.domain.model.ConsentType
 import app.kilya.domain.model.Device
@@ -40,7 +41,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Profilde düzenlenebilen kişisel bilgiler. */
-enum class ProfileField { NAME, BIRTH_YEAR, HEIGHT, WEIGHT }
+enum class ProfileField(val clearable: ClearableProfileField) {
+    NAME(ClearableProfileField.DISPLAY_NAME),
+    BIRTH_YEAR(ClearableProfileField.BIRTH_YEAR),
+    HEIGHT(ClearableProfileField.HEIGHT),
+    WEIGHT(ClearableProfileField.WEIGHT),
+}
 
 /** Kısa bilgi mesajı (snackbar). */
 enum class ProfileNotice { SAVED, PASSWORD_CHANGED, EXPORTED }
@@ -139,9 +145,19 @@ class ProfileViewModel @Inject constructor(
     fun clearFieldError() = _state.update { it.copy(fieldError = null) }
 
     /**
-     * Alanı kaydeder; `true` ise pencere kapanabilir. Boş değer "değiştirme" demek:
-     * bu istemciyle alan boşaltılamaz (Ek C #21).
+     * Alanı kaydeder; `true` ise pencere kapanabilir. Boş değer alanı siler
+     * (zaten boşsa istek yok; Ek C #21).
      */
+    private fun currentValue(field: ProfileField): Any? {
+        val u = _state.value.user ?: return null
+        return when (field) {
+            ProfileField.NAME -> u.displayName?.takeIf { it.isNotBlank() }
+            ProfileField.BIRTH_YEAR -> u.birthYear
+            ProfileField.HEIGHT -> u.heightCm
+            ProfileField.WEIGHT -> u.weightKg
+        }
+    }
+
     suspend fun saveField(field: ProfileField, value: String): Boolean {
         val text = value.trim()
         val error = when (field) {
@@ -154,8 +170,10 @@ class ProfileViewModel @Inject constructor(
             _state.update { it.copy(fieldError = error) }
             return false
         }
-        if (text.isEmpty()) return true
-        val update = when (field) {
+        val update = if (text.isEmpty()) {
+            if (currentValue(field) == null) return true
+            ProfileUpdate(clear = setOf(field.clearable))
+        } else when (field) {
             ProfileField.NAME -> ProfileUpdate(displayName = text)
             ProfileField.BIRTH_YEAR -> ProfileUpdate(birthYear = text.toInt())
             ProfileField.HEIGHT -> ProfileUpdate(heightCm = text.toInt())

@@ -107,8 +107,24 @@ class ProfileViewModelTest {
         assertEquals("Ayşe", (session.session.value as Session.SignedIn).user?.displayName)
         assertEquals(ProfileNotice.SAVED, vm.state.value.notice)
 
-        assertTrue("boş: değişiklik yok", vm.saveField(ProfileField.WEIGHT, ""))
+        val calls = users.calls.count { it == "updateProfile" }
+        assertTrue("zaten boş: istek yok", vm.saveField(ProfileField.WEIGHT, ""))
+        assertEquals(calls, users.calls.count { it == "updateProfile" })
         assertNull(users.user.weightKg)
+    }
+
+    @Test
+    fun emptyValueClearsField() = test {
+        val vm = profile()
+        advanceUntilIdle()
+        assertTrue(vm.saveField(ProfileField.NAME, "Ayşe"))
+        advanceUntilIdle()
+
+        assertTrue(vm.saveField(ProfileField.NAME, "   "))
+        advanceUntilIdle()
+        assertNull(users.user.displayName)
+        assertNull(vm.state.value.user?.displayName)
+        assertNull((session.session.value as Session.SignedIn).user?.displayName)
     }
 
     @Test

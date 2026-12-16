@@ -1,5 +1,7 @@
 package app.kilya.data.repository
 
+import app.kilya.domain.model.ClearableProfileField
+import app.kilya.data.remote.ProfileClearApi
 import app.kilya.api.endpoint.AuthApi
 import app.kilya.api.endpoint.DevicesApi
 import app.kilya.api.endpoint.EventsApi
@@ -54,7 +56,7 @@ class ApiRepositoriesTest {
     private lateinit var retrofit: Retrofit
 
     private val auth by lazy { ApiAuthRepository(retrofit.create(AuthApi::class.java), tokenStore, UA) }
-    private val user by lazy { ApiUserRepository(retrofit.create(MeApi::class.java), tokenStore, fastRetry, UA) }
+    private val user by lazy { ApiUserRepository(retrofit.create(MeApi::class.java), retrofit.create(ProfileClearApi::class.java), tokenStore, fastRetry, UA) }
     private val devices by lazy { ApiDeviceRepository(retrofit.create(DevicesApi::class.java), fastRetry) }
     private val posture by lazy { ApiPostureRepository(retrofit.create(PostureApi::class.java), fastRetry) }
     private val stats by lazy {
@@ -134,6 +136,17 @@ class ApiRepositoriesTest {
         user.updateProfile(ProfileUpdate(heightCm = 168))
 
         assertEquals("""{"heightCm":168.0}""", server.takeRequest().body!!.utf8())
+    }
+
+    @Test
+    fun clearedFieldIsSentAsExplicitNull() = runBlocking {
+        enqueue(200, USER_JSON)
+
+        user.updateProfile(ProfileUpdate(clear = setOf(ClearableProfileField.DISPLAY_NAME)))
+
+        val request = server.takeRequest()
+        assertEquals("PATCH", request.method)
+        assertEquals("""{"displayName":null}""", request.body!!.utf8())
     }
 
     @Test

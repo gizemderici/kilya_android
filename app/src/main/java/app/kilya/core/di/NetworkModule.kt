@@ -1,5 +1,6 @@
 package app.kilya.core.di
 
+import app.kilya.data.remote.ProfileClearApi
 import android.os.Build
 import app.kilya.BuildConfig
 import app.kilya.api.endpoint.AuthApi
@@ -54,6 +55,7 @@ object NetworkModule {
 
     @Provides fun authApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
     @Provides fun meApi(retrofit: Retrofit): MeApi = retrofit.create(MeApi::class.java)
+    @Provides fun profileClearApi(retrofit: Retrofit): ProfileClearApi = retrofit.create(ProfileClearApi::class.java)
     @Provides fun devicesApi(retrofit: Retrofit): DevicesApi = retrofit.create(DevicesApi::class.java)
     @Provides fun postureApi(retrofit: Retrofit): PostureApi = retrofit.create(PostureApi::class.java)
     @Provides fun statsApi(retrofit: Retrofit): StatsApi = retrofit.create(StatsApi::class.java)

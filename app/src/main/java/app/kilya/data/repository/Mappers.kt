@@ -25,6 +25,7 @@ import app.kilya.domain.model.BatchResult
 import app.kilya.domain.model.Calibration
 import app.kilya.domain.model.Consent
 import app.kilya.domain.model.ConsentType
+import app.kilya.domain.model.ClearableProfileField
 import app.kilya.domain.model.DailyStat
 import app.kilya.domain.model.Device
 import app.kilya.domain.model.DeviceSettings
@@ -47,6 +48,11 @@ import app.kilya.domain.model.toAppInstant
 import app.kilya.domain.model.toIsoUtc
 import java.time.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonNull
+import app.kilya.api.ApiJson
 
 /*
  * Üretilen API modelleri ↔ uygulama modelleri. Spec'te tam sayılar `number`
@@ -80,6 +86,20 @@ internal fun ProfileUpdate.toDto() = UpdateProfileDto(
     weightKg = weightKg?.toDouble(),
     timezone = timezone,
 )
+
+/** Silinen alanlar açık `null`'la; diğerleri [toDto] ile aynı (Ek C #21). */
+internal fun ProfileUpdate.toClearingBody(): JsonObject = buildJsonObject {
+    ApiJson.encodeToJsonElement(UpdateProfileDto.serializer(), toDto()).jsonObject.forEach { (k, v) -> put(k, v) }
+    clear.forEach { put(it.jsonKey, JsonNull) }
+}
+
+private val ClearableProfileField.jsonKey: String
+    get() = when (this) {
+        ClearableProfileField.DISPLAY_NAME -> "displayName"
+        ClearableProfileField.BIRTH_YEAR -> "birthYear"
+        ClearableProfileField.HEIGHT -> "heightCm"
+        ClearableProfileField.WEIGHT -> "weightKg"
+    }
 
 internal fun ThetaMaxResponseDto.toDomain() =
     ThetaMax(forward = forwardDeg, backward = backwardDeg, right = rightDeg, left = leftDeg)

@@ -1,5 +1,6 @@
 package app.kilya.data.repository.fake
 
+import app.kilya.domain.model.ClearableProfileField
 import app.kilya.domain.fuzzy.ThetaMax
 import app.kilya.domain.model.AppError
 import app.kilya.domain.model.AppResult
@@ -129,12 +130,13 @@ class FakeUserRepository : FakeRepository(), UserRepository {
     override suspend fun getProfile() = respond("getProfile") { ok(user) }
 
     override suspend fun updateProfile(update: ProfileUpdate) = respond("updateProfile") {
-        // Backend gibi: null alan değişmez
+        // Backend gibi: null alan değişmez, açıkça temizlenen silinir
+        val c = update.clear
         user = user.copy(
-            displayName = update.displayName ?: user.displayName,
-            birthYear = update.birthYear ?: user.birthYear,
-            heightCm = update.heightCm ?: user.heightCm,
-            weightKg = update.weightKg ?: user.weightKg,
+            displayName = if (ClearableProfileField.DISPLAY_NAME in c) null else update.displayName ?: user.displayName,
+            birthYear = if (ClearableProfileField.BIRTH_YEAR in c) null else update.birthYear ?: user.birthYear,
+            heightCm = if (ClearableProfileField.HEIGHT in c) null else update.heightCm ?: user.heightCm,
+            weightKg = if (ClearableProfileField.WEIGHT in c) null else update.weightKg ?: user.weightKg,
             timezone = update.timezone ?: user.timezone,
         )
         ok(user)

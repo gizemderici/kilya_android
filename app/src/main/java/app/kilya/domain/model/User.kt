@@ -22,8 +22,8 @@ data class User(
 )
 
 /**
- * Kısmi profil güncellemesi: `null` alan **değişmez**. Bir alanı silmek bu
- * istemciyle mümkün değil (Ek C #21).
+ * Kısmi profil güncellemesi: `null` alan **değişmez**. Silinecek alanlar
+ * [clear]'da açıkça verilir (Ek C #21).
  */
 data class ProfileUpdate(
     val displayName: String? = null,
@@ -31,7 +31,11 @@ data class ProfileUpdate(
     val heightCm: Int? = null,
     val weightKg: Int? = null,
     val timezone: String? = null,
+    val clear: Set<ClearableProfileField> = emptySet(),
 )
+
+/** Kullanıcının boşaltabileceği profil alanları (saat dilimi boşaltılamaz). */
+enum class ClearableProfileField { DISPLAY_NAME, BIRTH_YEAR, HEIGHT, WEIGHT }
 
 enum class GoalType { POSTURE, BACK_PAIN, KYPHOSIS }
 
