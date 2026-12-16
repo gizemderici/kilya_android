@@ -1,11 +1,16 @@
 package app.kilya.core.di
 
+import android.content.Context
+import app.kilya.BuildConfig
+import app.kilya.data.ble.AndroidBleClient
 import app.kilya.data.ble.BleClient
+import app.kilya.data.ble.RoutingBleClient
 import app.kilya.data.ble.fake.FakeBleDevice
 import app.kilya.domain.model.AppClock
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Qualifier
 import javax.inject.Singleton
@@ -28,11 +33,19 @@ object BleModule {
     fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
-     * Geçici: gerçek istemci (İş 5.3–5.4) ve dummy kart istemcisi yazılana kadar
-     * yalnızca sahte cihaz var. Onlar gelince taramada görülen servis UUID'sine
-     * göre seçim ve debug'da "Sahte cihaz kullan" anahtarı eklenecek (İş 5.9).
+     * Gerçek kart (protokol v1) ve sahte cihaz; bağlanılan adrese göre seçilir.
+     * Sahte cihaz taramada yalnızca debug sürümünde görünür (İş 5.9).
      */
     @Provides
     @Singleton
-    fun bleClient(@ApplicationScope scope: CoroutineScope, clock: AppClock): BleClient = FakeBleDevice(scope, clock)
+    fun bleClient(
+        @ApplicationContext context: Context,
+        @ApplicationScope scope: CoroutineScope,
+        clock: AppClock,
+    ): BleClient = RoutingBleClient(
+        real = AndroidBleClient(context, scope, clock),
+        fake = FakeBleDevice(scope, clock),
+        includeFake = BuildConfig.DEBUG,
+        scope = scope,
+    )
 }
