@@ -35,7 +35,7 @@ import org.junit.Test
 class StatsViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val now = Instant.parse("2026-11-02T09:30:00Z") // İstanbul 12:30
+    private var now = Instant.parse("2026-11-02T09:30:00Z") // İstanbul 12:30
     private val today = LocalDate.of(2026, 11, 2)
     private val clock = object : AppClock {
         override fun now() = now
@@ -117,6 +117,34 @@ class StatsViewModelTest {
         vm.selectRange(StatsRange.WEEK)
         runCurrent()
         assertEquals("aralık dışında kalan gün bugüne döner", today, vm.state.value.detailDate)
+    }
+
+    /** Uygulama gece yarısından önce açık kaldıysa ayrıntı dünde takılı kalmaz. */
+    @Test
+    fun followsTodayAfterMidnight() = test {
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(today, vm.state.value.detailDate)
+
+        now = Instant.parse("2026-11-03T06:00:00Z") // ertesi gün İstanbul 09:00
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(today.plusDays(1), vm.state.value.detailDate)
+        assertFalse("yeni gün aralığın sonu", vm.state.value.canGoForward)
+    }
+
+    /** Kullanıcı başka bir güne gittiyse gece yarısı geçince de o gün korunur. */
+    @Test
+    fun keepsChosenDayAfterMidnight() = test {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.shiftDetail(-1)
+        runCurrent()
+
+        now = Instant.parse("2026-11-03T06:00:00Z")
+        vm.refresh()
+        advanceUntilIdle()
+        assertEquals(today.minusDays(1), vm.state.value.detailDate)
     }
 
     @Test

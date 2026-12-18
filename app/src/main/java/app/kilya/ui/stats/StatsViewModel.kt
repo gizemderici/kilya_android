@@ -69,6 +69,8 @@ class StatsViewModel @Inject constructor(
     val state: StateFlow<StatsState> = _state.asStateFlow()
     private var detailJob: Job? = null
     private var shown = false
+    /** Son yüklemedeki "bugün"; gece yarısı geçince ayrıntının yeni güne kayması için. */
+    private var lastToday: LocalDate? = null
 
     init {
         load()
@@ -107,8 +109,11 @@ class StatsViewModel @Inject constructor(
         viewModelScope.launch {
             val today = clock.now().atZone(zone()).toLocalDate()
             val dates = range.dates(today)
-            // Ayrıntı günü aralığın dışında kaldıysa (aralık kısaldı) bugüne dön
-            val detailDate = _state.value.detailDate?.takeIf { it in dates } ?: today
+            // Kullanıcı bugündeyken gün değiştiyse yeni güne geç; başka bir güne gittiyse
+            // o gün korunur. Aralığın dışında kaldıysa (aralık kısaldı) bugüne dön.
+            val selected = _state.value.detailDate?.takeIf { it != lastToday }
+            val detailDate = selected?.takeIf { it in dates } ?: today
+            lastToday = today
             loadDetail(detailDate)
             val previous = dates.start.minusDays(range.days.toLong())..dates.start.minusDays(1)
 
