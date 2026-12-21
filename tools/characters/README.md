@@ -32,3 +32,17 @@ piksel aynı kalır. Uygulamaya alma:
 `rig_frames.py` görünüm başına tek sabit kadraj kullanır (kareye göre kırpma
 yok) ve `posture_side_*_00..25`, `posture_front_*_00..20` üretir. Eski
 `frames.py` ve `front_frames.py` (10 ve 5 karelik ilk çizimler) artık kullanılmıyor.
+
+## Erkek atlet (21 Aralık 2026)
+
+Erkek önden ve arkadan kaynaklarda kadın karakterin kısa üstü (büstiyer) vardı;
+yandan görünümdeki gibi bele inen beyaz atlete çevrildi:
+
+    python -I tools/characters/tank_top.py erkek-onden-renksiz.png erkek-onden-renksiz-atlet.png front
+    python -I tools/characters/tank_top.py erkek-arkadan.png erkek-arkadan-atlet.png back
+
+Rig'e `erkek-onden-renksiz.png` adıyla atletli önden kaynak verilir
+(`posture_front_male_*`). Kas yükü tabanları (`loadmap_front_male`,
+`loadmap_back_male`) atletli kaynaktan aynı kırpmayla (saydam olmayan alanın
+kutusu, 720 px yükseklik) üretildi; bölge maskeleri değişmedi.
+Atletli kaynaklar: `Karakter-Referans/erkek-*-atlet.png`.
