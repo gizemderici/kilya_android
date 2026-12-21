@@ -41,6 +41,11 @@ val keystoreProps = Properties().apply {
 
 val devHost = devSetting("kilya.devHost", "10.0.2.2")
 val devPort = devSetting("kilya.devPort", "3000")
+// İnternetteki sunucu (ör. https://31-57-156-132.sslip.io/): verilirse debug ve
+// staging yerel sunucu yerine buna bağlanır; telefonun kabloya ihtiyacı kalmaz.
+// -Pkilya.apiUrl=... ya da local.properties içinde kilya.apiUrl=...
+val apiUrl = devSetting("kilya.apiUrl", "").let { if (it.isEmpty() || it.endsWith("/")) it else "$it/" }
+val devBaseUrl = apiUrl.ifEmpty { "http://$devHost:$devPort/" }
 
 android {
     namespace = "app.kilya"
@@ -72,7 +77,7 @@ android {
     buildTypes {
         // Sunucu kökü: üretilen API yolları zaten /api/v1/ ile başlıyor (:api modülü)
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://$devHost:$devPort/\"")
+            buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
         }
         release {
             // Aşama 15.4: üretim sunucusu yayına alınınca gerçek adres yazılacak
@@ -91,7 +96,7 @@ android {
         create("staging") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
-            buildConfigField("String", "BASE_URL", "\"http://$devHost:$devPort/\"")
+            buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
             matchingFallbacks += "release"
         }
     }
